@@ -64,6 +64,22 @@
 ]
 },
 {
+"id": "co",
+"label": "Colorado",
+"where": "Colorado",
+"state": true,
+"n": 270,
+"grid": "DM78",
+"us": 80,
+"aspect": 1.3465,
+"edges": [
+-109.11,
+-101.992,
+36.943,
+41.053
+]
+},
+{
 "id": "ct",
 "label": "Connecticut",
 "where": "Connecticut",
@@ -93,6 +109,22 @@
 -94.538,
 36.943,
 40.053
+]
+},
+{
+"id": "mt",
+"label": "Montana",
+"where": "Montana",
+"state": true,
+"n": 245,
+"grid": "DN46",
+"us": 90,
+"aspect": 1.7523,
+"edges": [
+-116.099,
+-103.99,
+44.308,
+49.051
 ]
 },
 {
