@@ -368,6 +368,22 @@
 ]
 },
 {
+"id": "mn",
+"label": "Minnesota",
+"where": "Minnesota",
+"state": true,
+"n": 326,
+"grid": "EN36",
+"us": 110,
+"aspect": 0.9047,
+"edges": [
+-97.289,
+-89.433,
+43.449,
+49.434
+]
+},
+{
 "id": "ms",
 "label": "Mississippi",
 "where": "Mississippi",
@@ -381,6 +397,22 @@
 -88.048,
 30.124,
 35.046
+]
+},
+{
+"id": "mo",
+"label": "Missouri",
+"where": "Missouri",
+"state": true,
+"n": 554,
+"grid": "EM38",
+"us": 70,
+"aspect": 1.127,
+"edges": [
+-95.824,
+-89.049,
+35.946,
+40.664
 ]
 },
 {
@@ -448,6 +480,22 @@
 ]
 },
 {
+"id": "nj",
+"label": "New Jersey",
+"where": "New Jersey",
+"state": true,
+"n": 127,
+"grid": "FN20",
+"us": 270,
+"aspect": 0.5344,
+"edges": [
+-75.61,
+-73.844,
+38.88,
+41.407
+]
+},
+{
 "id": "nm",
 "label": "New Mexico",
 "where": "New Mexico",
@@ -461,6 +509,22 @@
 -102.952,
 31.282,
 37.05
+]
+},
+{
+"id": "ny",
+"label": "New York",
+"where": "New York",
+"state": true,
+"n": 845,
+"grid": "FN22",
+"us": 270,
+"aspect": 1.2733,
+"edges": [
+-79.812,
+-71.806,
+40.446,
+45.066
 ]
 },
 {
@@ -592,6 +656,22 @@
 ]
 },
 {
+"id": "tn",
+"label": "Tennessee",
+"where": "Tennessee",
+"state": true,
+"n": 273,
+"grid": "EM75",
+"us": 280,
+"aspect": 3.9683,
+"edges": [
+-90.36,
+-81.597,
+34.933,
+36.728
+]
+},
+{
 "id": "tx",
 "label": "Texas",
 "where": "Texas",
@@ -685,6 +765,22 @@
 -76.859,
 38.742,
 39.046
+]
+},
+{
+"id": "wv",
+"label": "West Virginia",
+"where": "West Virginia",
+"state": true,
+"n": 167,
+"grid": "EM98",
+"us": 270,
+"aspect": 1.1054,
+"edges": [
+-82.695,
+-77.669,
+37.151,
+40.689
 ]
 },
 {
