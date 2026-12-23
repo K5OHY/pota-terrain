@@ -30,14 +30,15 @@ if not os.path.exists('work/pad_all.pkl'):
             except Exception as ex: err=ex; time.sleep(5*(k+1))
         raise err
     ids=ask(); print('PAD ids',len(ids))
+    AK=STATE=='US-AK'; n=1 if AK else 25      # Alaska's shapes are few but enormous
     def g(c):
-        for k in range(4):
+        for k in range(2 if AK else 4):
             time.sleep(3*k)
-            try: return requests.post(U,data=dict(objectIds=','.join(map(str,c)),outFields='Unit_Nm,Des_Tp,Pub_Access,GIS_Acres,Own_Type',outSR=4326,maxAllowableOffset=.001 if STATE=='US-AK' else .0001,f='geojson'),timeout=90).json()['features']
+            try: return requests.post(U,data=dict(objectIds=','.join(map(str,c)),outFields='Unit_Nm,Des_Tp,Pub_Access,GIS_Acres,Own_Type',outSR=4326,maxAllowableOffset=.002 if AK else .0001,f='geojson'),timeout=90).json()['features']
             except Exception as ex: err=ex
         if len(c)>1: return g(c[:len(c)//2])+g(c[len(c)//2:])      # one oversized shape shouldn't cost its neighbors
         print('fail',c,err); return []
-    with ThreadPoolExecutor(6) as p: F=sum(p.map(g,[ids[i:i+25] for i in range(0,len(ids),25)]),[])
+    with ThreadPoolExecutor(6) as p: F=sum(p.map(g,[ids[i:i+n] for i in range(0,len(ids),n)]),[])
     pickle.dump(F,open('work/pad_all.pkl','wb'))
 F=[(f['properties'],valid(shape(f['geometry']))) for f in pickle.load(open('work/pad_all.pkl','rb')) if f.get('geometry') and f['properties']['Unit_Nm']]
 t=pq.read_table('work/lu.parquet',columns=['class','names','geometry']); t=t.append_column('n',pc.struct_field(t['names'].combine_chunks(),'primary')); t=t.filter(pc.is_valid(t['n']))

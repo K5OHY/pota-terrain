@@ -41,7 +41,7 @@ def park(f):
     im.save(f'work/p/{ref}.jpg',quality=74)
     r1=lambda v:round(v,1)
     def sp(s): return dict(a=s['lat'],o=s['lon'],k=s['kind'],r=s['road'],e=r1(s['us']),d=r1(s['dx']),el=[r1(s['emin']),r1(s['emax'])],dl=[r1(s['dmin']),r1(s['dmax'])],g={k:r1(v) for k,v in s['reg'].items()},z=round(s['elev']*3.28084),x=round((s['lon']-W)/(E-W)*100,2),y=round((N-s['lat'])/(N-So)*100,2))
-    return dict(id=ref,n=o['name'],p=o['pin'],src=o['src'],acc=o['acc'],km2=round(o['km2'],2),mi=round(hx*111.32*.621371,2),
+    return dict(id=ref,n=o['name'],p=o['pin'],src=o['src'],acc=o['acc'],km2=round(o['km2'],2),mi=round(hx*111.32*.621371,2),bb=[round(v,5) for v in(W,So,E,N)],
         m={m:dict(**{q:{**sp(v[b]),**({'gt':gate(ref,v[b])} if m=='drive' else {})} for q,b in(('e','best_us'),('d','best_dx'),('b','best_both'),('we','worst_us'),('wd','worst_dx'),('wb','worst_both'))},te=r1(v['typ_us']),td=r1(v['typ_dx']),n=v['n']) for m,v in o['res'].items()})
 if __name__=='__main__':
     os.makedirs('work/p',exist_ok=True)

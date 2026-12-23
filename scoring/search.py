@@ -149,6 +149,10 @@ def one(ref,out='work/res'):
         inf={k:info(k) for k in set(pick.values())}
         res[mode]=dict(n=len(I),spots=list(inf.values()),typ_us=float(np.median([full['u'][k] for k in ran])),typ_dx=float(np.median([full['x'][k] for k in ran])),**{a:inf[k] for a,k in pick.items()})
     o=dict(ref=ref,name=p['name'],pin=(float(p['latitude']),float(p['longitude'])),src=src,acc=acc,km2=km2,res=res,hole=any(z.hole for z in dem.values()),heads=H,sec=time.time()-t0,runs=runs[0])
+    # a sample of the quick-formula scores for coloring the roads, and every full engine score, to check them against
+    est={q:PC[q].sum(0) for q in'ux'}; Q=np.flatnonzero(~np.isnan(est['u']+est['x'])); Q=np.sort(np.random.default_rng(1).choice(Q,2500,replace=False)) if len(Q)>2500 else Q
+    o['heat']=dict(lat=la[Q].astype(np.float32),lon=lo[Q].astype(np.float32),walk=Q>=len(d),us=est['u'][Q].astype(np.float16),dx=est['x'][Q].astype(np.float16))
+    o['full']={q:[(round(float(la[k]),5),round(float(lo[k]),5),k>=len(d),round(v,2),round(float(est[q][k]),2)) for k,v in full[q].items()] for q in'ux'}
     if out:
         os.makedirs(out,exist_ok=True); f=f'{out}/{ref}.pkl'; pickle.dump(o,open(f+'.tmp','wb')); os.replace(f+'.tmp',f)
     return o
