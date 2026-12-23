@@ -2,6 +2,7 @@
 // with its best spots, the spots to avoid, and dots colored by score along the roads and trails.
 import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
+import {ground, shade} from './ground.js';
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
@@ -55,29 +56,6 @@ async function dots(url) {
     const b = await r.arrayBuffer(), n = b.byteLength / 7;
     return {n, x: new Uint16Array(b, 0, n), y: new Uint16Array(b, 2 * n, n), e: new Int8Array(b, 4 * n, n), d: new Int8Array(b, 5 * n, n), walk: new Uint8Array(b, 6 * n, n)};
   } catch { return null; }
-}
-
-/** Scores for the whole park (scoring/ground.py), or null for a park that has none yet. */
-async function ground(url) {
-  try {
-    const r = await fetch(url); if (!r.ok) return null;
-    const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    const [nx, ny, n] = new Uint16Array(b, 0, 3), k = nx * ny;
-    return {nx, ny, ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 6, n))), E: new Int8Array(b, 6 + n, k), D: new Int8Array(b, 6 + n + k, k)};
-  } catch { return null; }
-}
-
-/** The ground scores as a small picture, clear where nothing was scored. */
-function shade(G, target, color) {
-  const c = document.createElement('canvas'); c.width = G.nx; c.height = G.ny;
-  const g = c.getContext('2d'), im = g.createImageData(G.nx, G.ny), q = new T.Color(), seen = {};
-  for (let i = 0; i < G.E.length; i++) {
-    if (G.E[i] === -128) continue;
-    const v = target === 'e' ? G.E[i] : target === 'd' ? G.D[i] : (G.E[i] + G.D[i]) / 2;
-    const p = seen[v] ??= (q.setStyle(color(v / 10)).convertLinearToSRGB(), [q.r * 255, q.g * 255, q.b * 255]);
-    im.data.set([...p, 255], 4 * i);
-  }
-  g.putImageData(im, 0, 0); return c;
 }
 
 /**
@@ -155,9 +133,15 @@ export async function open(box, o) {
 
   const size = () => { const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches; ctl.autoRotate = !still; ctl.autoRotateSpeed = .6; ctl.addEventListener('start', () => { ctl.autoRotate = false; });
+  
+  const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges
+    const el = document.createElement('b'); el.className = 'side' + (t === 'N' ? ' n' : ''); el.textContent = t; box.append(el);
+    return {el, at: new T.Vector3(x * (w / 2 + 4), 0, z * (dep / 2 + 4))};
+  });
   const frame = () => {
     if (!live) return; requestAnimationFrame(frame); ctl.update(); R.render(scene, cam);
+    o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
+    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
     const put = [];
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
       for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
@@ -166,5 +150,8 @@ export async function open(box, o) {
   };
   frame();
   if (G && pts) pts.visible = false;
-  return {auto, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  const north = () => {                        // turn back to north at the same distance and tilt
+    const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); cam.position.set(ctl.target.x, cam.position.y, ctl.target.z + r); ctl.update();
+  };
+  return {auto, north, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
