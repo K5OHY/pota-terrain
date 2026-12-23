@@ -38,11 +38,12 @@ async function heights([W, S, E, N]) {
   await Promise.all(jobs);
   const d = g.getImageData(0, 0, c.width, c.height).data;
   const at = (x, y) => { const i = 4 * (Math.min(c.height - 1, Math.max(0, y)) * c.width + Math.min(c.width - 1, Math.max(0, x))); return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
-  const H = new Float32Array(NX * NY);
+  const H = new Float32Array(NX * NY), below = N < 38 && S > 32 && W > -119 && E < -114;     // the tiles include the sea floor; only the California deserts really lie below sea level
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
     const x = px(W + (E - W) * i / (NX - 1)) - x0 * 256 - .5, y = py(N - (N - S) * j / (NY - 1)) - y0 * 256 - .5;
     const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
     H[j * NX + i] = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
+    if (!below) H[j * NX + i] = Math.max(0, H[j * NX + i]);
   }
   return H;
 }
@@ -73,9 +74,9 @@ export async function open(box, o) {
 
   const R = new T.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio)); box.append(R.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 1000), ctl = new OrbitControls(cam, R.domElement);
-  scene.background = new T.Color('#0e151c'); scene.fog = new T.Fog('#0e151c', 190, 420);
+  scene.background = new T.Color('#0e151c'); 
   scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
-  cam.position.set(0, 50, dep * .5 + 44); ctl.target.set(0, 3, 0); ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 260; ctl.enableDamping = true;
+  ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
 
   const c = document.createElement('canvas'); c.width = 720; c.height = 460; c.getContext('2d').drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, 720, 460);
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
@@ -89,7 +90,7 @@ export async function open(box, o) {
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
   land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
 
-  let pts = null;
+  let pts = null; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
   if (D && D.n) {
     const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
     for (let i = 0; i < D.n; i++) {
@@ -98,7 +99,7 @@ export async function open(box, o) {
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
     const dot = document.createElement('canvas'); dot.width = dot.height = 32; const h = dot.getContext('2d'); h.fillStyle = '#fff'; h.beginPath(); h.arc(16, 16, 14, 0, 7); h.fill();
-    pts = new T.Points(g, new T.PointsMaterial({size: 1.15, map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
+    pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
   }
 
   const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c'}, marks = o.pins.map(p => {
@@ -111,8 +112,11 @@ export async function open(box, o) {
   });
   let ex = 1; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; };
   height(auto);
+  const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
+  const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
+  ctl.target.set(0, tall * .4, 0); cam.position.set(0, tall * .4 + far * .57, far * .82); scene.fog = new T.Fog('#0e151c', far * 1.7, far * 4); ctl.maxDistance = far * 2.2;
 
-  const size = () => { const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 74 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  const size = () => { const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches; ctl.autoRotate = !still; ctl.autoRotateSpeed = .6; ctl.addEventListener('start', () => { ctl.autoRotate = false; });
   const frame = () => {
@@ -120,7 +124,7 @@ export async function open(box, o) {
     const put = [];
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
       for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
-      put.push(m); m.m.el.style.transform = `translate(-50%,-100%) translate(${m.x}px,${m.y}px)`; m.m.el.hidden = m.z > 1;
+      m.y = Math.max(m.y, 104); m.x = Math.min(box.clientWidth - 74, Math.max(74, m.x)); put.push(m); m.m.el.style.transform = `translate(-50%,-100%) translate(${m.x}px,${m.y}px)`; m.m.el.hidden = m.z > 1;
     }
   };
   frame();
