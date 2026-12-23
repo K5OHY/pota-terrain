@@ -1,5 +1,5 @@
 """Per-park close-up relief pictures and the page's data file."""
-import cfg
+import cfg,dem
 import sys,os,pickle,json,math,glob; 
 import numpy as np,shapely
 from shapely import wkb
@@ -34,7 +34,7 @@ def frame(o,g):
 def picture(ref,g,W,So,E,N):
     """Shaded relief with the park's outline, roads and trails."""
     import score as S; k=math.cos(math.radians((So+N)/2)); hy=N-So
-    X,Y=np.meshgrid(np.linspace(W,E,PW),np.linspace(N,So,PH)); D=S.Dem(W,So,E,N,pad=200); Z=D.at(Y.ravel(),X.ravel()).reshape(PH,PW)
+    X,Y=np.meshgrid(np.linspace(W,E,PW),np.linspace(N,So,PH)); D=S.Dem(W,So,E,N,pad=200) if E-W<1.5 else dem.Wide(W,So,E,N,PW); Z=D.at(Y.ravel(),X.ravel()).reshape(PH,PW)
     mpp=hy*111320/PH; rel=max(np.percentile(Z,98)-np.percentile(Z,2),12); ex=min(6,max(1.2,.16*hy*111320/2/rel/1.6)); gy,gx=np.gradient(Z,mpp); gx*=ex;gy*=ex
     sh=np.clip((gx*.5+gy*.5+.707)/np.sqrt(gx**2+gy**2+1),0,1); t=np.clip((Z-np.percentile(Z,2))/rel,0,1)
     st=np.array([[0,34,58,62],[.35,62,80,68],[.7,112,104,78],[1,178,158,124]]); C=np.stack([np.interp(t,st[:,0],st[:,i]) for i in(1,2,3)],-1)*(.4+.9*sh[...,None])
@@ -45,10 +45,11 @@ def picture(ref,g,W,So,E,N):
         for h in p.interiors: d.polygon(q(h.coords),fill=0)
     im=Image.composite(im,Image.blend(im,Image.new('RGB',(PW,PH),(14,21,28)),.5),mask); d=ImageDraw.Draw(im); box=shapely.box(W,So,E,N)
     for cl,n,ar,b in RD.get(ref,[]):
+        if E-W>.8 and cl not in('primary','secondary','tertiary'): continue      # a wide picture would be all roads
         l=wkb.loads(b)
         if not l.intersects(box): continue
         trail=cl in('path','footway','steps','bridleway','cycleway','pedestrian')
-        for z in(l.geoms if hasattr(l,'geoms') else [l]): d.line(q(z.coords),fill=(150,165,150) if trail else (225,230,232),width=1 if trail else 2)
+        for z in(l.geoms if hasattr(l,'geoms') else [l]): d.line(q(z.coords),fill=(150,165,150) if trail else (225,230,232),width=1 if trail or E-W>.8 else 2)
     for p in polys: d.line(q(p.exterior.coords),fill=(94,200,216),width=2)
     return im
 def park(f):

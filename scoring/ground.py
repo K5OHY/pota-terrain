@@ -153,5 +153,13 @@ if __name__ == "__main__":
     L = sys.argv[3:] or sorted(os.path.basename(f)[:-4] for f in glob.glob("work/res/*.pkl"))
     L.sort(key=lambda r: -export.B[r][1].area)
     with ProcessPoolExecutor(cfg.CORES) as p:
-        for f in as_completed([p.submit(ground, r) for r in L[i::n]]):
-            print(*f.result(), flush=True)
+        jobs = {p.submit(ground, r): r for r in L[i::n]}
+        bad = []
+        for f in as_completed(jobs):
+            try:
+                print(*f.result(), flush=True)
+            except Exception as ex:                        # one odd park must not cost the rest their colors
+                bad.append(jobs[f])
+                print(jobs[f], "FAILED", repr(ex)[:300], flush=True)
+    if len(bad) > max(3, len(jobs) / 20):
+        sys.exit(f"{len(bad)} of {len(jobs)} parks failed")

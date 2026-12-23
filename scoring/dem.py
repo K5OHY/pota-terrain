@@ -41,6 +41,29 @@ def fetch(t):
     raise RuntimeError(f"tile {t}: {err}")
 
 
+class Wide:
+    """Coarse elevation for a picture several degrees across, where full tiles would fill the memory. Used like score.Dem."""
+    def __init__(s, w, so, e, n, width):
+        import math
+        from concurrent.futures import ThreadPoolExecutor
+        import numpy as np
+        s.k = k = max(16, min(1200, math.ceil(width / (e - w))))      # points per degree
+        s.x0, s.y0 = math.floor(w), math.floor(n) + 1
+        nx, ny = math.floor(e) + 1 - s.x0, s.y0 - math.floor(so)
+        s.z = np.zeros((ny * k, nx * k), np.float32)
+        T = [(r, c) for r in range(ny) for c in range(nx)]
+        with ThreadPoolExecutor(12) as p:
+            for (r, c), v in zip(T, p.map(lambda t: overview(tile(s.y0 - 1 - t[0], s.x0 + t[1]), k), T)):
+                if v is not None:
+                    s.z[r * k:(r + 1) * k, c * k:(c + 1) * k] = np.nan_to_num(v)
+
+    def at(s, lat, lon):
+        import numpy as np
+        r = np.clip(((s.y0 - lat) * s.k).astype(int), 0, s.z.shape[0] - 1)
+        c = np.clip(((lon - s.x0) * s.k).astype(int), 0, s.z.shape[1] - 1)
+        return s.z[r, c]
+
+
 def overview(t, n):
     """The whole tile averaged down to n x n, read from the server without downloading it all. None where there is no tile."""
     import numpy as np, rasterio
