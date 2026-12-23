@@ -44,7 +44,7 @@ That averages about 66 core-seconds a park on a 4-core cloud machine. POTA lists
 
 ## Where the time goes
 
-Three parks timed one by one, on roughly 3,000 to 4,000 engine runs each:
+Three parks timed side by side, each on its own core:
 
 | Park | Total | Engine | Fast screening | Engine runs |
 | --- | --- | --- | --- | --- |
