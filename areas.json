@@ -64,6 +64,22 @@
 ]
 },
 {
+"id": "ok",
+"label": "Oklahoma",
+"where": "Oklahoma",
+"state": true,
+"n": 199,
+"grid": "EM05",
+"us": 70,
+"aspect": 2.0325,
+"edges": [
+-103.052,
+-94.381,
+33.569,
+37.052
+]
+},
+{
 "id": "tx",
 "label": "Texas",
 "where": "Texas",
