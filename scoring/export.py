@@ -13,6 +13,16 @@ def gate(ref,s):
     p=shapely.Point(s['lon'],s['lat']); L=[(wkb.loads(x[3]).distance(p),i) for i,x in enumerate(RD.get(ref,[])) if x[0] in CAR]
     i=min(L)[1] if L else None
     return 0 if i is None or i in REACH[ref][1] else 1 if i in REACH[ref][0] else 2
+def dots(o,ref,W,So,E,N):
+    """Colored dots for the 3D view: h/<park>.bin holds x and y (0-65535 across the picture), then US and DX scores in 0.1 dB, then 1 for on foot."""
+    if 'heat' not in o: return
+    h=o['heat']; x=(h['lon']-W)/(E-W); y=(N-h['lat'])/(N-So); ok=(x>=0)&(x<=1)&(y>=0)&(y<=1)
+    if 'drive' not in o['res']: h=dict(h,walk=np.ones(len(x),bool))
+    v=[]
+    for q,k in(('u','us'),('x','dx')):      # shift the quick estimates by their average error at the spots the engine has scored
+        e=np.array([(a[3],a[4]) for a in o['full'][q]]); v.append(np.clip(np.rint((h[k]+np.mean(e[:,0]-e[:,1]))*10),-120,120).astype(np.int8)[ok])
+    os.makedirs(cfg.SITE+'/h',exist_ok=True)
+    open(f'{cfg.SITE}/h/{ref}.bin','wb').write(b''.join(a.tobytes() for a in(np.rint(x[ok]*65535).astype('<u2'),np.rint(y[ok]*65535).astype('<u2'),v[0],v[1],h['walk'][ok].astype(np.uint8))))
 def park(f):
     import score as S
     o=pickle.load(open(f,'rb')); ref=o['ref']; g=B[ref][1]
@@ -39,6 +49,7 @@ def park(f):
         for z in(l.geoms if hasattr(l,'geoms') else [l]): d.line(q(z.coords),fill=(150,165,150) if trail else (225,230,232),width=1 if trail else 2)
     for p in polys: d.line(q(p.exterior.coords),fill=(94,200,216),width=2)
     im.save(f'work/p/{ref}.jpg',quality=74)
+    dots(o,ref,W,So,E,N)
     r1=lambda v:round(v,1)
     def sp(s): return dict(a=s['lat'],o=s['lon'],k=s['kind'],r=s['road'],e=r1(s['us']),d=r1(s['dx']),el=[r1(s['emin']),r1(s['emax'])],dl=[r1(s['dmin']),r1(s['dmax'])],g={k:r1(v) for k,v in s['reg'].items()},z=round(s['elev']*3.28084),x=round((s['lon']-W)/(E-W)*100,2),y=round((N-s['lat'])/(N-So)*100,2))
     return dict(id=ref,n=o['name'],p=o['pin'],src=o['src'],acc=o['acc'],km2=round(o['km2'],2),mi=round(hx*111.32*.621371,2),bb=[round(v,5) for v in(W,So,E,N)],

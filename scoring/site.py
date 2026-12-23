@@ -36,8 +36,11 @@ if __name__ == "__main__":
     for aid, src in zip(sys.argv[1::2], sys.argv[2::2]):
         for f in glob.glob(f"s/{aid}-*.jpg"):
             os.remove(f)
+        os.makedirs("h", exist_ok=True)
         for f in [f"{aid}.json", f"{aid}.jpg", *(os.path.relpath(p, src) for p in glob.glob(f"{src}/s/*.jpg"))]:
             shutil.copy(f"{src}/{f}", f)
+        for p in glob.glob(f"{src}/h/*.bin"):              # a park in two states has a picture, and so dots, for each
+            shutil.copy(p, f"h/{aid}-{os.path.basename(p)}")
     have = [os.path.basename(f)[:-5] for f in glob.glob("areas/*.json") if not f.endswith(".names.json")]
     A = [entry(a) for a in have if os.path.exists(a + ".json")]
     A.sort(key=lambda a: (a["state"], a["label"]))

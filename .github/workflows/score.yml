@@ -73,7 +73,7 @@ jobs:
       - name: Draw the maps and write the page's data
         run: |
           export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/out
-          mkdir -p out/s; cd "run/${AREA#score/}"
+          mkdir -p out/s out/h; cd "run/${AREA#score/}"
           for s in export sheets relief; do python ../../scoring/$s.py; done
           tar czf ../../out/scores.tgz work/res
       - name: Save to the results branch
@@ -81,4 +81,4 @@ jobs:
           a="${AREA#score/}"; mv out /tmp/out
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan "results/$a"; git rm -rqf . ; cp -r /tmp/out/. .
-          git add ./*.json ./*.jpg s scores.tgz; git commit -qm "Scores for $a from ${GITHUB_SHA::7}"; git push -qf origin "results/$a"
+          git add ./*.json ./*.jpg s h scores.tgz; git commit -qm "Scores for $a from ${GITHUB_SHA::7}"; git push -qf origin "results/$a"
