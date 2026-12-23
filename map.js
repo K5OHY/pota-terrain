@@ -59,7 +59,7 @@ export function create(el, o) {
   L.control.attribution({prefix: false}).addTo(map); L.control.zoom({zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out'}).addTo(map);
   const relief = new Relief(); relief.range = [0, 1000];
   const usgs = {maxZoom: 17, maxNativeZoom: 16, attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'};
-  const base = {Relief: relief};
+  const base = {Relief: relief, Topo: L.tileLayer(USGS + 'USGSTopo/MapServer/tile/{z}/{y}/{x}', usgs), Satellite: L.tileLayer(USGS + 'USGSImageryOnly/MapServer/tile/{z}/{y}/{x}', usgs)};
   for (const [name, z, events] of [['borders', 250, 'none'], ['shapes', 300, 'none'], ['words', 450, 'none'], ['spots', 660, 'none']]) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = events; }
   let kind = 'Relief', A = null, all = [], list = [], target = 'e', sel = null, home = null, places = [];
   const marks = new Map(), shapes = new Map(), loaded = new Map(), group = L.layerGroup().addTo(map), spots = L.layerGroup().addTo(map);
@@ -69,7 +69,7 @@ export function create(el, o) {
     const d = L.DomUtil.create('div', 'mbar'); L.DomEvent.disableClickPropagation(d);
     d.innerHTML = Object.keys(base).map(k => `<button data-k="${k}">${k}</button>`).join('');
     d.onclick = e => e.target.dataset.k && look(e.target.dataset.k); return d;
-  }; bar.addTo(map); bar.getContainer().hidden = Object.keys(base).length < 2;
+  }; bar.addTo(map);
   const back = L.control({position: 'topleft'}); back.onAdd = () => {
     const d = L.DomUtil.create('div', 'mbar'); L.DomEvent.disableClickPropagation(d); d.innerHTML = '<button>Whole area</button>'; d.onclick = () => map.fitBounds(home); d.hidden = true; return d;
   }; back.addTo(map);
@@ -98,7 +98,7 @@ export function create(el, o) {
     const near = seen.length <= 45 || z >= 10.5; let n = 0;
     if (near) for (const p of [...seen].sort((x, y) => (y.id === sel) - (x.id === sel))) if (n < 60 && (put(p.n, [p.la, p.lo], 'pn', 15, 6.6) || put(p.n, [p.la, p.lo], 'pn', -15, 6.6))) n++;
     n = 0; const small = z < 6 ? 3e5 : z < 7 ? 9e4 : z < 8 ? 35000 : z < 9 ? 12000 : z < 10 ? 4000 : 1000;
-    if (kind === 'Relief') for (const [name, la, lo, pop] of places) {
+    if (kind !== 'Topo') for (const [name, la, lo, pop] of places) {
       if (pop < small || n >= 40) break;
       if (b.contains([la, lo]) && put(name, [la, lo], 'tn', 0, 6)) n++;
     }
