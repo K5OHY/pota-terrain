@@ -27,7 +27,7 @@ def km(a,b,c,d):
 # VOACAP results on 20 m: how often the band is open and at which arrival angles (1..40 deg)
 _us={int(k):v for k,v in json.load(open(HERE+'/data/us20.json')).items()}; KM=sorted(_us)
 _open=np.array([_us[k]['open'] for k in KM]); _ang=np.array([_us[k]['pct'] for k in KM])
-_dx=np.load(HERE+'/data/dx20.npz'); CELL={(int(a),int(b)):i for i,(a,b) in enumerate(_dx['cells'])}; REG=[str(r) for r in _dx['regions']]
+_dx=dict(np.load(HERE+'/data/dx20.npz')); CELL={(int(a),int(b)):i for i,(a,b) in enumerate(_dx['cells'])}; REG=[str(r) for r in _dx['regions']]
 def us_angles(d): return np.array([np.interp(d,KM,_ang[:,i]) for i in range(40)])
 def dx_angles(lat,lon,reg):
     """Blend of the four surrounding 10 deg cells, or the nearest cell where those are ocean."""
