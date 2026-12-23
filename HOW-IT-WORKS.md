@@ -12,7 +12,7 @@ For every Parks on the Air (POTA) park in an area, find the spot where the groun
 - Scoring math: https://raw.githubusercontent.com/K5OHY/pota-terrain/main/scoring/score.py
 - Spot search: https://raw.githubusercontent.com/K5OHY/pota-terrain/main/scoring/search.py
 - The terrain engine we call: https://github.com/RioDXGroup/openhfta
-- The parent app, HFTA Terrain Lab: https://hfta-lab.web.app/ (its repository is private; nothing from it is needed here)
+- The parent app, HF Terrain Lab: https://hfta-lab.web.app/ (its repository is private; nothing from it is needed here)
 
 ## Status
 
@@ -72,7 +72,7 @@ One engine run takes about 50 to 60 ms. **The engine is 67% to 97% of the time.*
 ## What we checked
 
 - At four Texas parks, the search found a spot at least as good as running the full engine on an even sample of the road candidates.
-- Compared with HFTA Terrain Lab using a different elevation dataset, single headings differ by 0.4 to 2.8 dB in Texas and 0.2 to 1.8 dB at three Washington spots.
+- Compared with HF Terrain Lab using a different elevation dataset, single headings differ by 0.4 to 2.8 dB in Texas and 0.2 to 1.8 dB at three Washington spots.
 - The engine itself matched the original HFTA within 0.1 dB (0.2 dB in deep nulls) over 1,508 cases.
 - **Not checked yet:** any comparison with on-air reports, and any park by someone who knows it.
 
