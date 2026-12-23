@@ -51,6 +51,10 @@ def regions(aid, src):
     os.makedirs("r", exist_ok=True)
     os.makedirs("q", exist_ok=True)
     parks = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f"{src}/r/*.json"))}
+    for v in parks.values():                               # the two searches score different places, so on a tiny trail "worst" can win
+        for m in [m for r in v.values() for n, m in r.items() if n != "any"]:
+            if m["w"][5] > m["b"][5]:
+                m["b"], m["w"] = m["w"], m["b"]
     for k in score.REG:
         json.dump({p: v[k] for p, v in parks.items() if k in v}, open(f"r/{aid}-{k}.json", "w"), separators=(",", ":"), ensure_ascii=False)
     for f in glob.glob(f"{src}/q/*.gz"):
