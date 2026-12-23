@@ -87,16 +87,22 @@ def ground(ref):
 
     est["b"] = (est["e"] + est["d"]) / 2                    # both together
 
-    def engine(y, x, c, q):
+    order = {q: sorted((h for h in H if any(a[0] == q for a in H[h])), key=lambda h: -sum(a[2] for a in H[h] if a[0] == q)) for q in "ed"}
+    share = {q: np.cumsum([sum(a[2] for a in H[h] if a[0] == q) for h in order[q]]) / total[q] for q in "ed"}
+    ran = {}
+
+    def engine(y, x, c, q, rough=False):
+        """dB vs flat ground. rough: only the headings that carry the first 60% of the weight, to choose between points."""
         if q == "b":
-            return (engine(y, x, c, "e") + engine(y, x, c, "d")) / 2
+            return (engine(y, x, c, "e", rough) + engine(y, x, c, "d", rough)) / 2
+        n = int(np.searchsorted(share[q], .6)) + 1 if rough else len(order[q])
         s = 0
-        for h, v in H.items():
-            w = [a for a in v if a[0] == q]
-            if w:
-                G = S.run_engine(S.profiles_for(block(c), np.array([y]), np.array([x]), h)[0])
-                s += sum(wt / total[q] * max(float(S.fom(G, pc)) - f, -S.BLOCK) for _, pc, wt, f in w)
-        return s
+        for h in order[q][:n]:
+            k = (round(y, 6), round(x, 6), h)
+            if k not in ran:
+                ran[k] = S.run_engine(S.profiles_for(block(c), np.array([y]), np.array([x]), h)[0])
+            s += sum(wt / total[q] * max(float(S.fom(ran[k], pc)) - f, -S.BLOCK) for o, pc, wt, f in H[h] if o == q)
+        return s / share[q][n - 1]
 
     def finer(k, q, sign):
         """The best point near grid point k: a 9 x 9 search inside its grid square, down to about 30 m."""
@@ -115,7 +121,7 @@ def ground(ref):
     ends = {}
     for q in "edb":
         ends[q] = []
-        for sign, tries in ((1, 5), (-1, 8)):
+        for sign, tries in ((1, 6), (-1, 6)) if q != "b" else ((1, 3), (-1, 3)):
             use = []
             for k in dry[np.argsort(-sign * est[q][dry])]:  # leaders from different places, not one hilltop
                 if all(math.hypot((la[k] - la[j]) * 111320, (lo[k] - lo[j]) * 111320 * math.cos(math.radians(la[k]))) > 150 for j in use):
@@ -123,13 +129,16 @@ def ground(ref):
                 if len(use) == tries:
                     break
             P = [(*finer(k, q, sign), cell[k]) for k in use]
-            y, x, c = max(P, key=lambda p: sign * engine(*p, q))
-            dy = 20 / 111320
-            dx = dy / math.cos(math.radians(y))
-            v = [engine(y + a * dy, x + b * dx, c, q) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
-            v = (sum(v) - min(v) - max(v)) / 3             # trimmed mean, as for the road spots
+            P.sort(key=lambda p: -sign * engine(*p, q, True))
+            y, x, c = max(P[:2], key=lambda p: sign * engine(*p, q))
             road = max((m["spots"][j] for m in o["res"].values() for j in range(len(m["spots"]))), key=lambda t: sign * db[q](t))
             t = db[q](road)
+            v = engine(y, x, c, q)
+            if sign * (v - t) > -1.5:                      # else the road spot is clearly ahead
+                dy = 20 / 111320
+                dx = dy / math.cos(math.radians(y))
+                v = [engine(y + a * dy, x + b * dx, c, q) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+                v = (sum(v) - min(v) - max(v)) / 3             # trimmed mean, as for the road spots
             if sign * t >= sign * v:                       # the road search looks closer, so it can win
                 y, x, v = road["lat"], road["lon"], t
             ends[q].append([round(float(y), 5), round(float(x), 5), round(float(v), 1)])
