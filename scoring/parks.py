@@ -46,7 +46,7 @@ for n,cl,g in zip(t['n'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pyl
     g=wkb.loads(g)
     if g.geom_type in('Polygon','MultiPolygon'): A.setdefault(n,[]).append((cl,valid(g)))
 AB={'st':'saint','sp':'state park','wma':'wildlife management area','wa':'wildlife area','wra':'wildlife recreation area','nwr':'national wildlife refuge','mt':'mount','ft':'fort','rec':'recreation','gpa':'game production area','sna':'state natural area','sra':'state recreation area','whma':'wildlife habitat management area'}
-GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness'.split())
+GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness multiple use mua natl'.split())
 def tok(s):
     s=re.sub(r"['’.]",'',s.lower()); s=re.sub(r'[^a-z0-9]+',' ',s); return ' '.join(AB.get(w,w) for w in s.split()).split()
 kind=lambda x:'refuge' if 'refuge' in x else 'forest' if 'forest' in x or 'grassland' in x or 'grasslands' in x else 'wild' if {'wildlife','game','habitat'}&x else 'nat' if 'national' in x or 'monument' in x and 'state' not in x else 'other'
@@ -76,11 +76,14 @@ for p in P:
     if not use and h is None:   # the smallest protected area holding the pin that shares a proper word
         q=[x for x in IDX if (x[1]-GEN)&core and x[2].distance(pt)<.001 and kind(x[1])==kind(t)]
         if q: x=min(q,key=lambda x:x[2].area); use=[(0,x[0],x[2],x[3],0)]; go,gp=(use,[]) if x[3]=='ov' else ([],use)
+    if not use and h is None and core:   # the pin is inside a place with the same proper name under another title (Wildlife vs Conservation Area)
+        q=[x for x in IDX if x[1]-GEN==core and x[2].distance(pt)<.001]
+        if q: use=[(0,x[0],x[2],x[3],0) for x in q]; go,gp=[x for x in use if x[3]=='ov'],[x for x in use if x[3]=='pad']
     fo=kind(t)=='forest'
-    if gp and (fo or not go): g,src=unary_union([x[2] for x in gp]),'USGS PAD-US'
+    a=km2(unary_union([x[2] for x in go])) if go else 0; b=km2(unary_union([x[2] for x in gp])) if gp else 0
+    if gp and (fo or a<.1*b): g,src=unary_union([x[2] for x in gp]),'USGS PAD-US'
     elif go: g,src=unary_union([x[2] for x in go]),'Overture/OSM'
     else: g=affinity.scale(pt.buffer(250/111320),1/math.cos(math.radians(pt.y)),1); src='pin'; miss.append(r)
-    a=km2(unary_union([x[2] for x in go])) if go else 0; b=km2(unary_union([x[2] for x in gp])) if gp else 0
     if h and h[0]=='nearest' and hasattr(g,'geoms'): g=min(g.geoms,key=lambda x:x.distance(pt))      # one unit of a scattered park
     g=g.intersection(box); B[r]=(p,g,src,acc,{'use':[x[1] for x in use],'a':a,'b':b})
 pickle.dump(B,open('work/bounds.pkl','wb'))
