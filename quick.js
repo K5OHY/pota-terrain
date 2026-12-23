@@ -48,7 +48,7 @@ function targets(lat, lon) {
     (cities[heading(bearing(lat, lon, la, lo))] ??= []).push(['e', a, w]); total += w;
   }
   for (const [h, l] of Object.entries(cities)) if (sum(l.map(c => c[2])) >= .02 * total) out[h] = l;
-  table.centers.forEach(([la, lo], r) => (out[heading(bearing(lat, lon, la, lo))] ??= []).push(['d', overseas(lat, lon, r), 1]));
+  table.centers.forEach(([la, lo], r) => (out[heading(bearing(lat, lon, la, lo))] ??= []).push(['d', overseas(lat, lon, r), 1, table.names[r]]));
   return out;
 }
 
@@ -99,7 +99,7 @@ function pattern(z) {
   return out;
 }
 
-/** {e, d}: quick US and DX scores in dB over flat ground at this spot. */
+/** {e, d, r: {EU, JA, ...}}: quick US and DX scores in dB over flat ground at this spot, and each DX region alone. */
 export async function quick(lat, lon) {
   table ??= await fetch('lib/quick.json').then(r => r.json());
   const T = targets(lat, lon), H = Object.keys(T), la = lat * RAD, pts = [];
@@ -108,10 +108,10 @@ export async function quick(lat, lon) {
     pts.push([p / RAD, lon + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(p)) / RAD]);
   }
   const Z = await heights(pts, Math.ceil(Math.log2(156543 * Math.cos(la) / 31))), flat = pattern(new Array(N).fill(0));
-  const got = {e: 0, d: 0}, all = {e: 0, d: 0}, dB = (g, a) => 10 * Math.log10(g.reduce((s, v, i) => s + v * a[i], 0));
+  const one = {}, got = {e: 0, d: 0}, all = {e: 0, d: 0}, dB = (g, a) => 10 * Math.log10(g.reduce((s, v, i) => s + v * a[i], 0));
   H.forEach((h, k) => {
     const g = pattern(Z.slice(k * N, (k + 1) * N));
-    for (const [q, a, w] of T[h]) { got[q] += w * Math.max(-BLOCK, dB(g, a) - dB(flat, a)); all[q] += w; }
+    for (const [q, a, w, name] of T[h]) { const v = Math.max(-BLOCK, dB(g, a) - dB(flat, a)); got[q] += w * v; all[q] += w; if (name) one[name] = lerp(v, ...table.cal.one); }
   });
-  return {e: lerp(got.e / all.e, ...table.cal.us), d: lerp(got.d / all.d, ...table.cal.dx)};
+  return {e: lerp(got.e / all.e, ...table.cal.us), d: lerp(got.d / all.d, ...table.cal.dx), r: one};
 }

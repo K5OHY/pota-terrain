@@ -46,7 +46,20 @@ def anywhere(aid):
         o.write("[\n" + ",\n".join(json.dumps(p, separators=(",", ":"), ensure_ascii=False) for p in parks) + "\n]\n")
 
 
+def regions(aid, src):
+    """Put region.py's results on the page: r/<area>-<region>.json with every park's spots, and q/<area>-<park>.gz with the colors."""
+    os.makedirs("r", exist_ok=True)
+    os.makedirs("q", exist_ok=True)
+    parks = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f"{src}/r/*.json"))}
+    for k in score.REG:
+        json.dump({p: v[k] for p, v in parks.items() if k in v}, open(f"r/{aid}-{k}.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    for f in glob.glob(f"{src}/q/*.gz"):
+        shutil.copy(f, f"q/{aid}-{os.path.basename(f)}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["regions"]:                       # site.py regions AREA FOLDER
+        sys.exit(regions(*sys.argv[2:4]))
     for aid, src in zip(sys.argv[1::2], sys.argv[2::2]):
         for f in glob.glob(f"s/{aid}-*.jpg"):
             os.remove(f)

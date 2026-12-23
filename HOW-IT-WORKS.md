@@ -96,6 +96,12 @@ The quick formula reads much too low on poor ground: a spot it puts at -7 dB usu
 
 To make them: push `main` to `ground/<area>` once `results/<area>` exists. The colors land on `shade/<area>`.
 
+## One DX region at a time
+
+The long-haul score averages six regions, but the side of a hill that helps toward Europe can hurt toward Japan. `scoring/region.py` repeats the search for each region alone: every mapped spot gets the quick formula, the leaders race on the engine, and the winner gets the same five-point average as the main scores. The best spot the full search had already tried for that region is always one of the candidates. One region is one heading, so its quick estimates are rougher: half are within 0.7 dB of the full score and nine in ten within 2.5 dB. The labeled spots have the full score.
+
+To make them: push `main` to `region/<area>` once `results/<area>` exists. They land on `regions/<area>`, and `python scoring/site.py regions <area> <folder>` puts them on the page as `r/<area>-<region>.json` (spots) and `q/<area>-<park>.gz` (colors).
+
 ## Parks with the same name
 
 Some states have several unrelated parks of one name, such as New York's two Beaver Creek state forests. Only the pieces around the park's own pin are used: starting from the pin, pieces are joined while the next one is within 10 km. National parks, forests and refuges, trails and rivers keep all their pieces. After a boundary change, push `main` to `fix/<area>` to score only the parks it touched.

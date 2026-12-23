@@ -52,6 +52,7 @@ async function heights([W, S, E, N]) {
 
 /** Colored dots, or null for an area scored before they were kept. */
 async function dots(url) {
+  if (!url) return null;
   try {
     const r = await fetch(url); if (!r.ok) return null;
     const b = await r.arrayBuffer(), n = b.byteLength / 7;
@@ -60,13 +61,13 @@ async function dots(url) {
 }
 
 /**
- * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
+ * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
  */
 export async function open(box, o) {
-  const G = o.ground && await ground(o.ground), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const [H, sheet, D] = await Promise.all([heights(B), image(G?.own ? o.wide : o.sheet), dots(o.dots)]);
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
@@ -114,7 +115,7 @@ export async function open(box, o) {
   }
 
   const pins = o.pins.map(p => ({...p}));
-  if (G) G[o.target].forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
+  if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
     const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40);
     if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
     else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
@@ -175,7 +176,7 @@ export async function open(box, o) {
     const near = [];                            // the colors around here: their squares can be very wide, so they only say whether this is in the park
     if (G) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) near.push(G.E[(Math.floor(y * G.ny) + a) * G.nx + Math.floor(x * G.nx) + b]);
     s.out = near.every(e => e === undefined || e === -128) && !!G; s.wait = true;
-    const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : (q.e + q.d) / 2)} dB`;
+    const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : o.target === 'b' ? (q.e + q.d) / 2 : q.r[o.target])} dB`;
     drop({a: s.a, o: s.o, kind: 'here', text: 'Working it out…'}); o.click?.(s);
     quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => {
       if (!live || n !== turnNo) return;

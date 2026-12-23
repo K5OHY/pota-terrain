@@ -6,7 +6,7 @@ Where to set up in a Parks on the Air park, and where not to, judged by how the 
 
 It covers all 50 states and Washington, DC, plus the Black Hills and the country around Walla Walla as areas of their own. Click a park's picture for a 3D view with the whole park colored by score.
 
-Every park has its best spot by car, on a trail and anywhere in the park, and the spot to avoid, for the US population and for long-haul DX. All the spots are also in [pota-spots.csv](pota-spots.csv).
+Every park has its best spot by car, on a trail and anywhere in the park, and the spot to avoid, for the US population and for long-haul DX, either all six DX regions averaged or just one, such as Europe or Japan. All the spots are also in [pota-spots.csv](pota-spots.csv).
 
 ## How it works
 

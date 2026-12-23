@@ -123,7 +123,7 @@ export function create(el, o) {
     const T = target, was = A;
     await Promise.all([...want].map(async id => {
       if (shapes.has(id)) return;
-      const p = all.find(q => q.id === id), key = A.id + id; if (p && !loaded.has(key)) loaded.set(key, ground(o.url(p)));
+      const p = all.find(q => q.id === id), key = A.id + id + target; if (p && !loaded.has(key)) loaded.set(key, ground(o.url(p), o.region?.(p)));
       const G = p && await loaded.get(key); if (!G || shapes.has(id) || T !== target || was !== A || !want.has(id)) return;
       const [w, s, e, n] = G.bb, im = L.imageOverlay(warp(shade(G, target, o.color), G.bb, size(id)), [[s, w], [n, e]], {pane: 'shapes', opacity: thin(G), interactive: false});
       im.G = G; im.size = size(id); shapes.set(id, im); im.addTo(map); if (id === sel) pins();
@@ -139,7 +139,7 @@ export function create(el, o) {
   };
 
   async function whole(p) {                     // zoom to all of a park
-    const key = A.id + p.id, url = o.url(p); if (url && !loaded.has(key)) loaded.set(key, ground(url));
+    const key = A.id + p.id + target, url = o.url(p); if (url && !loaded.has(key)) loaded.set(key, ground(url, o.region?.(p)));
     const G = url && await loaded.get(key); let [w, s, e, n] = edges(p);
     if (G) {
       let x0 = G.nx, x1 = 0, y0 = G.ny, y1 = 0;
