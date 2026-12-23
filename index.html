@@ -121,7 +121,7 @@ footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margi
 <div class="ctl"><label>Height<input id="v3h" type="range" min="1" max="6" step="0.1"><span id="v3x"></span></label><label id="v3m" hidden><input id="v3g" type="checkbox" checked>Color the whole park</label><label id="v3l"><input id="v3d" type="checkbox" checked>Color roads and trails</label><div class="key"><span>−12</span><i></i><span>+7 dB</span></div></div></dialog>
 <script src="lib/leaflet.js"></script>
 <script>{
-const LAB='https://hfta-terrain-lab-912545390947.us-central1.run.app/';      // HFTA Terrain Lab's address: change it here only
+const LAB='https://hfta-lab.web.app/';      // HFTA Terrain Lab's address: change it here only
 document.querySelectorAll('[data-lab]').forEach(a=>a.href=LAB);
 const fresh='?v='+Date.parse(document.lastModified);      // a new page must not run a saved copy of an older script
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
