@@ -86,7 +86,7 @@ function shade(G, target, color) {
  * Returns {height(k), free()}.
  */
 export async function open(box, o) {
-  const G = await ground(o.ground), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  const G = o.ground && await ground(o.ground), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const [H, sheet, D] = await Promise.all([heights(B), image(G?.own ? o.wide : o.sheet), dots(o.dots)]);
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
