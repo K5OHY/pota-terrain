@@ -157,8 +157,8 @@ export async function open(box, o) {
     if (here) { marks.splice(marks.indexOf(here), 1); scene.remove(here.g); here.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); here.el.remove(); here = null; }
     if (p) { marks.push(here = mark(p)); height(ex); }
   };
-  R.domElement.addEventListener('pointerdown', e => { down = down || !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
-  const up = e => { const d = down; if (d && --d.n < 1) down = null; return d && !d.far && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.timeStamp - d.t < 700; };
+  R.domElement.addEventListener('pointerdown', e => { down = !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
+  const up = e => { const d = down; if (d && --d.n < 1) down = null; return d && !d.far && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.timeStamp - d.t < 1000; };
   R.domElement.addEventListener('pointercancel', up);
   R.domElement.addEventListener('pointerup', e => {
     if (!up(e) || e.button) return;
