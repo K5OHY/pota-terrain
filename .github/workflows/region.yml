@@ -1,0 +1,88 @@
+# Best spots toward each DX region. Push a branch named region/<area> once results/<area> exists; they land on
+# regions/<area>. Parks already there are left alone.
+name: Score DX regions
+on:
+  push:
+    branches: ["region/*"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  AREA: ${{ github.ref_name }}
+  SHARDS: 4
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: scoring/prep.sh "${AREA#region/}"
+      - name: Get the scores
+        run: |
+          a="${AREA#region/}"; git fetch -q --depth 1 origin "results/$a"
+          git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
+          git show FETCH_HEAD:redo.txt > /tmp/redo.txt 2>/dev/null || true
+          if git fetch -q --depth 1 origin "regions/$a"; then
+            for r in $(git ls-tree --name-only FETCH_HEAD r/ | sed -n 's/^r\/\(.*\)\.json$/\1/p'); do grep -qx "$r" /tmp/redo.txt || rm -f "run/$a/work/res/$r.pkl"; done
+          fi
+          ls "run/$a/work/res" | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-data
+          retention-days: 1
+          path: |
+            run/*/work/bounds.pkl
+            run/*/work/roads.pkl
+            run/*/work/reach.pkl
+            run/*/work/res/*.pkl
+  region:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
+      - run: scoring/engine.sh
+      - uses: actions/download-artifact@v4
+        with: { name: map-data, path: run }
+      - name: Score this share of the parks
+        run: |
+          export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/run/${AREA#region/}/work
+          cd "run/${AREA#region/}"
+          python ../../scoring/region.py ${{ matrix.shard }} $SHARDS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "region-${{ matrix.shard }}"
+          retention-days: 7
+          path: |
+            run/*/work/r/*
+            run/*/work/q/*
+  finish:
+    needs: region
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "region-*", merge-multiple: true, path: /tmp/run }
+      - name: Save to the regions branch
+        run: |
+          a="${AREA#region/}"; mkdir -p /tmp/run
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "regions/$a"; git rm -rqf .
+          if git fetch -q --depth 1 origin "regions/$a"; then git archive FETCH_HEAD | tar x; fi
+          for d in $(find /tmp/run -type d \( -name r -o -name q \)); do cp -r "$d" .; done
+          git add r q; git commit -qm "DX region spots for $a from ${GITHUB_SHA::7}"; git push -qf origin "regions/$a"
