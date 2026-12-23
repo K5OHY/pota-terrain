@@ -2,8 +2,9 @@ import cfg
 import os,math,pickle,numpy as np,rasterio
 from PIL import Image,ImageDraw
 from rasterio.enums import Resampling
-import json; AR=json.load(open('area.json')); la0,lo0=AR['center']; hr=AR['miles']/69.05*1.045; kx=math.cos(math.radians(la0))
-W,E,S_,N=lo0-hr/kx,lo0+hr/kx,la0-hr,la0+hr; P=1400/(2*hr)     
+import json; AR=json.load(open('area.json')); STATE=AR.get('state')
+if STATE: W,S_,E,N=AR['bbox']; kx=math.cos(math.radians((S_+N)/2)); P=1500/max(N-S_,(E-W)*kx)
+else: la0,lo0=AR['center']; hr=AR['miles']/69.05*1.045; kx=math.cos(math.radians(la0)); W,E,S_,N=lo0-hr/kx,lo0+hr/kx,la0-hr,la0+hr; P=1400/(2*hr)
 Z=np.full((int((N-S_)*P),int((E-W)*P)),np.nan,np.float32)
 n=math.ceil(P)+1
 for la in range(math.floor(S_)+1,math.floor(N)+2):
@@ -26,15 +27,16 @@ import pyarrow.parquet as pq
 from PIL import ImageFont
 w,h=round((E-W)*P*kx),Z.shape[0]; im=Image.fromarray(np.clip(C,0,255).astype(np.uint8)).resize((w,h),Image.LANCZOS)
 q=lambda c:[((x-W)*P*kx,(N-y)*P) for x,y in c]
-mask=Image.new('L',(w,h),0); r=AR['miles']/69.05*P; ImageDraw.Draw(mask).ellipse((w/2-r,h/2-r,w/2+r,h/2+r),fill=255)
+t=pq.read_table('work/div.parquet'); G=[(r,wkb.loads(g)) for sub,cl,r,g in zip(*[t[c].to_pylist() for c in('subtype','class','region','geometry')]) if sub=='region' and cl=='land']
+rings=lambda g:[q(p.exterior.coords) for p in(g.geoms if hasattr(g,'geoms') else [g]) if p.area>.001]
+mask=Image.new('L',(w,h),0); m=ImageDraw.Draw(mask)
+if STATE:
+    for r,g in G:
+        if r==STATE: [m.polygon(c,fill=255) for c in rings(g)]
+else: r=AR['miles']/69.05*P; ring=(w/2-r,h/2-r,w/2+r,h/2+r); m.ellipse(ring,fill=255)
 out=Image.composite(im,Image.blend(im,Image.new('RGB',(w,h),(14,21,28)),.78),mask); d=ImageDraw.Draw(out)
-t=pq.read_table('work/div.parquet')
-for sub,cl,g in zip(t['subtype'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pylist()):
-    if sub!='region' or cl!='land': continue
-    g=wkb.loads(g)
-    for p in(g.geoms if hasattr(g,'geoms') else [g]):
-        if p.area>.001: d.line(q(p.exterior.coords),fill=(143,170,185),width=2)
-d.ellipse((w/2-r,h/2-r,w/2+r,h/2+r),outline=(94,200,216),width=2)
+for _,g in G: [d.line(c,fill=(143,170,185),width=2) for c in rings(g)]
+if not STATE: d.ellipse(ring,outline=(94,200,216),width=2)
 import glob; ft=ImageFont.truetype(next(iter(glob.glob('/usr/share/fonts/**/DejaVuSans.ttf',recursive=True)+glob.glob('/usr/share/fonts/**/*ans*.ttf',recursive=True))),26)
 for n,la,lo in AR['towns']:
     x,y=q([(lo,la)])[0]; d.rectangle((x-5,y-5,x+5,y+5),fill=(255,255,255),outline=(0,0,0)); d.text((x+11,y-15),n,font=ft,fill=(255,255,255),stroke_width=3,stroke_fill=(10,16,22))

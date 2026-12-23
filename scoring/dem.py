@@ -39,9 +39,12 @@ def get(t):
 if __name__ == "__main__":
     if sys.argv[1:] == ["area"]:                  # every tile under the overview map
         a = json.load(open("area.json"))
-        r = a["miles"] / 69.05 * 1.05
-        (la, lo), k = a["center"], math.cos(math.radians(a["center"][0]))
-        need = tiles((lo - r / k, la - r, lo + r / k, la + r), 0)
+        if a.get("state"):
+            need = tiles(a["bbox"], 0)
+        else:
+            r = a["miles"] / 69.05 * 1.05
+            (la, lo), k = a["center"], math.cos(math.radians(a["center"][0]))
+            need = tiles((lo - r / k, la - r, lo + r / k, la + r), 0)
         sys.argv[1:] = []
     else:
         need = set()

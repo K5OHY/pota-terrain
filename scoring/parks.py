@@ -1,13 +1,23 @@
-"""Area version of prep + match + bounds: park list by radius, boundaries from Overture/OSM and USGS PAD-US."""
+"""Park list for a circle or a whole state, with boundaries from Overture/OSM and USGS PAD-US -> work/bounds.pkl"""
 import csv,json,re,math,pickle,collections,sys,os,requests,shapely
 from concurrent.futures import ThreadPoolExecutor
 from shapely import wkb; from shapely.geometry import Point,shape; from shapely.ops import unary_union; from shapely import affinity
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
-AR=json.load(open('area.json')); la0,lo0=AR['center']; HAND=json.load(open('hand.json')) if os.path.exists('hand.json') else {}
+AR=json.load(open('area.json')); STATE=AR.get('state'); HAND=json.load(open('hand.json')) if os.path.exists('hand.json') else {}
+def valid(g):
+    try: return shapely.make_valid(g)
+    except shapely.errors.GEOSException: return shapely.make_valid(g,method='structure')
 def mi(a,b,c,d):
     r=math.radians;x=math.sin(r(c-a)/2)**2+math.cos(r(a))*math.cos(r(c))*math.sin(r(d-b)/2)**2;return 7917.5*math.asin(math.sqrt(x))
-P=[r for r in csv.DictReader(open('work/all_parks_ext.csv')) if r['active']=='1' and r['reference'].startswith('US-') and r['latitude'] and mi(la0,lo0,float(r['latitude']),float(r['longitude']))<=AR['miles']]
-W,So,E,N=AR['bbox']; box=shapely.box(W,So,E,N).intersection(affinity.scale(Point(lo0,la0).buffer((AR['miles']+4)/69.05,64),1/math.cos(math.radians(la0)),1))   # nothing beyond the search circle
+P=[r for r in csv.DictReader(open('work/all_parks_ext.csv')) if r['active']=='1' and r['reference'].startswith('US-') and r['latitude']]
+W,So,E,N=AR['bbox']
+if STATE:      # parks listed for the state, and only the land inside it
+    P=[r for r in P if STATE in r['locationDesc'].split(',')]; d=pq.read_table('work/div.parquet',columns=['subtype','region','geometry']).to_pylist()
+    box=unary_union([valid(wkb.loads(x['geometry'])) for x in d if x['subtype']=='region' and x['region']==STATE])
+    if box.is_empty: sys.exit('no outline for '+STATE)
+else:          # nothing beyond the search circle
+    la0,lo0=AR['center']; P=[r for r in P if mi(la0,lo0,float(r['latitude']),float(r['longitude']))<=AR['miles']]
+    box=shapely.box(W,So,E,N).intersection(affinity.scale(Point(lo0,la0).buffer((AR['miles']+4)/69.05,64),1/math.cos(math.radians(la0)),1))
 # --- boundaries
 if not os.path.exists('work/pad_all.pkl'):
     U='https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
@@ -20,13 +30,13 @@ if not os.path.exists('work/pad_all.pkl'):
         print('fail',len(c),err); return []
     with ThreadPoolExecutor(6) as p: F=sum(p.map(g,[ids[i:i+25] for i in range(0,len(ids),25)]),[])
     pickle.dump(F,open('work/pad_all.pkl','wb'))
-F=[(f['properties'],shapely.make_valid(shape(f['geometry']))) for f in pickle.load(open('work/pad_all.pkl','rb')) if f.get('geometry') and f['properties']['Unit_Nm']]
+F=[(f['properties'],valid(shape(f['geometry']))) for f in pickle.load(open('work/pad_all.pkl','rb')) if f.get('geometry') and f['properties']['Unit_Nm']]
 t=pq.read_table('work/lu.parquet',columns=['class','names','geometry']); t=t.append_column('n',pc.struct_field(t['names'].combine_chunks(),'primary')); t=t.filter(pc.is_valid(t['n']))
 ok=['park','nature_reserve','species_management_area','wilderness_area','national_park','state_park','protected_landscape_seascape','forest','natural_monument','protected','recreation_ground','camp_site','aboriginal_land']
 t=t.filter(pc.is_in(t['class'],value_set=pa.array(ok))); A={}
 for n,cl,g in zip(t['n'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pylist()):
     g=wkb.loads(g)
-    if g.geom_type in('Polygon','MultiPolygon'): A.setdefault(n,[]).append((cl,shapely.make_valid(g)))
+    if g.geom_type in('Polygon','MultiPolygon'): A.setdefault(n,[]).append((cl,valid(g)))
 AB={'st':'saint','sp':'state park','wma':'wildlife management area','wa':'wildlife area','wra':'wildlife recreation area','nwr':'national wildlife refuge','mt':'mount','ft':'fort','rec':'recreation','gpa':'game production area','sna':'state natural area','sra':'state recreation area','whma':'wildlife habitat management area'}
 GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness'.split())
 def tok(s):
@@ -63,6 +73,7 @@ for p in P:
     elif go: g,src=unary_union([x[2] for x in go]),'Overture/OSM'
     else: g=affinity.scale(pt.buffer(250/111320),1/math.cos(math.radians(pt.y)),1); src='pin'; miss.append(r)
     a=km2(unary_union([x[2] for x in go])) if go else 0; b=km2(unary_union([x[2] for x in gp])) if gp else 0
+    if h and h[0]=='nearest' and hasattr(g,'geoms'): g=min(g.geoms,key=lambda x:x.distance(pt))      # one unit of a scattered park
     g=g.intersection(box); B[r]=(p,g,src,acc,{'use':[x[1] for x in use],'a':a,'b':b})
 pickle.dump(B,open('work/bounds.pkl','wb'))
 print(len(P),collections.Counter(b[2] for b in B.values()),collections.Counter(b[3] for b in B.values()))
