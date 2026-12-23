@@ -48,6 +48,22 @@
 ]
 },
 {
+"id": "ak",
+"label": "Alaska",
+"where": "Alaska",
+"state": true,
+"n": 159,
+"grid": "BP21",
+"us": 80,
+"aspect": 1.1755,
+"edges": [
+-180,
+-129.9,
+51,
+71.5
+]
+},
+{
 "id": "az",
 "label": "Arizona",
 "where": "Arizona",
@@ -589,6 +605,22 @@
 -94.381,
 33.569,
 37.052
+]
+},
+{
+"id": "or",
+"label": "Oregon",
+"where": "Oregon",
+"state": true,
+"n": 414,
+"grid": "CN94",
+"us": 80,
+"aspect": 1.3393,
+"edges": [
+-124.616,
+-116.413,
+41.943,
+46.341
 ]
 },
 {
