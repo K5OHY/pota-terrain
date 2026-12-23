@@ -85,3 +85,11 @@ One engine run takes about 50 to 60 ms. **The engine is 67% to 97% of the time.*
 ## Run it yourself
 
 Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on a branch named `results/<id>`, and `scoring/site.py` puts them on the page. `areas/*.names.json` holds boundary matches that were set by hand.
+
+## Colors for the whole park (3D view)
+
+`scoring/ground.py` puts a grid of points over the whole park, roads or not, and scores each with the quick formula. Open water is left out. It then searches around the leaders and losers and checks them on the engine, which gives the "Best in the park" and "Worst in the park" labels. If a road or trail spot scores better, that one takes the label. In very large parks the grid points are far apart, so a better spot can sit between them.
+
+The quick formula reads much too low on poor ground: a spot it puts at -7 dB usually scores about -2 dB on the engine. A correction curve from about 54,000 spots scored both ways in Kansas, Oklahoma and New Mexico is applied to the colors. Rankings and labels never use the quick numbers.
+
+To make them: push `main` to `ground/<area>` once `results/<area>` exists. The colors land on `shade/<area>`.

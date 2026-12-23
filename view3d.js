@@ -57,13 +57,37 @@ async function dots(url) {
   } catch { return null; }
 }
 
+/** Scores for the whole park (scoring/ground.py), or null for a park that has none yet. */
+async function ground(url) {
+  try {
+    const r = await fetch(url); if (!r.ok) return null;
+    const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const [nx, ny, n] = new Uint16Array(b, 0, 3), k = nx * ny;
+    return {nx, ny, ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 6, n))), E: new Int8Array(b, 6 + n, k), D: new Int8Array(b, 6 + n + k, k)};
+  } catch { return null; }
+}
+
+/** The ground scores as a small picture, clear where nothing was scored. */
+function shade(G, target, color) {
+  const c = document.createElement('canvas'); c.width = G.nx; c.height = G.ny;
+  const g = c.getContext('2d'), im = g.createImageData(G.nx, G.ny), q = new T.Color(), seen = {};
+  for (let i = 0; i < G.E.length; i++) {
+    if (G.E[i] === -128) continue;
+    const v = target === 'e' ? G.E[i] : target === 'd' ? G.D[i] : (G.E[i] + G.D[i]) / 2;
+    const p = seen[v] ??= (q.setStyle(color(v / 10)).convertLinearToSRGB(), [q.r * 255, q.g * 255, q.b * 255]);
+    im.data.set([...p, 255], 4 * i);
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+
 /**
- * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{x, y, text, kind}]}
+ * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
+ * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
  * Returns {height(k), free()}.
  */
 export async function open(box, o) {
-  const B = edges(o.park), k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
-  const [H, sheet, D] = await Promise.all([heights(B), image(o.sheet), dots(o.dots)]);
+  const G = await ground(o.ground), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  const [H, sheet, D] = await Promise.all([heights(B), image(G?.own ? o.wide : o.sheet), dots(o.dots)]);
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
   const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
@@ -78,7 +102,13 @@ export async function open(box, o) {
   scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
   ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
 
-  const c = document.createElement('canvas'); c.width = 720; c.height = 460; c.getContext('2d').drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, 720, 460);
+  const c = document.createElement('canvas'), tint = G && shade(G, o.target, o.color); c.width = 1440; c.height = 920;
+  const paint = on => {                         // the park's picture, with the ground scores over it
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
+    if (G?.own) g.drawImage(sheet, 0, 0, 1440, 920); else g.drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, 1440, 920);
+    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, 1440, 920); }
+  };
+  paint(true);
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
   const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
   const geo = new T.PlaneGeometry(w, dep, NX - 1, NY - 1); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
@@ -90,11 +120,12 @@ export async function open(box, o) {
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
   land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
 
+  const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
   let pts = null; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
   if (D && D.n) {
     const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
     for (let i = 0; i < D.n; i++) {
-      const x = D.x[i] / 65535, y = D.y[i] / 65535, v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
+      const [x, y] = put(B0[0] + D.x[i] / 65535 * (B0[2] - B0[0]), B0[3] - D.y[i] / 65535 * (B0[3] - B0[1])), v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
       pos.set([(x - .5) * w, at(x, y), (y - .5) * dep], 3 * i); q.setStyle(o.color(v)); col.set([q.r, q.g, q.b], 3 * i);
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
@@ -102,8 +133,14 @@ export async function open(box, o) {
     pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
   }
 
-  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c'}, marks = o.pins.map(p => {
-    const x = p.x / 100, y = p.y / 100, g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
+  const pins = o.pins.map(p => ({...p}));
+  if (G) G[o.target].forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
+    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40);
+    if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst in the park ' : ', best in the park ');
+    else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} in the park ${o.db(v)} dB`});
+  });
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff'}, marks = pins.map(p => {
+    const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
     const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
     const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
     g.add(ring, pole); g.position.set((x - .5) * w, 0, (y - .5) * dep); scene.add(g);
@@ -128,5 +165,6 @@ export async function open(box, o) {
     }
   };
   frame();
-  return {auto, dots: !!pts, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  if (G && pts) pts.visible = false;
+  return {auto, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }

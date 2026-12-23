@@ -1,0 +1,81 @@
+# Color the whole of each park for the 3D view. Push a branch named ground/<area> once results/<area> exists;
+# the colors land on shade/<area>.
+name: Color the ground
+on:
+  push:
+    branches: ["ground/*"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  AREA: ${{ github.ref_name }}
+  SHARDS: 4
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: scoring/prep.sh "${AREA#ground/}"
+      - name: Get the scores
+        run: |
+          a="${AREA#ground/}"; git fetch -q --depth 1 origin "results/$a"
+          git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-data
+          retention-days: 1
+          path: |
+            run/*/work/bounds.pkl
+            run/*/work/roads.pkl
+            run/*/work/reach.pkl
+            run/*/work/res/*.pkl
+  color:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
+      - run: scoring/engine.sh
+      - uses: actions/download-artifact@v4
+        with: { name: map-data, path: run }
+      - name: Color this share of the parks
+        run: |
+          export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/run/${AREA#ground/}/work
+          cd "run/${AREA#ground/}"
+          python ../../scoring/ground.py ${{ matrix.shard }} $SHARDS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "ground-${{ matrix.shard }}"
+          retention-days: 7
+          path: |
+            run/*/work/g/*
+            run/*/work/h/*
+  finish:
+    needs: color
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "ground-*", merge-multiple: true, path: /tmp/run }
+      - name: Save to the shade branch
+        run: |
+          a="${AREA#ground/}"; ls /tmp/run
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "shade/$a"; git rm -rqf . ; d=$(dirname "$(find /tmp/run -type d -name g | head -1)"); cp -r "$d/g" "$d/h" .
+          git add g h; git commit -qm "Ground colors for $a from ${GITHUB_SHA::7}"; git push -qf origin "shade/$a"

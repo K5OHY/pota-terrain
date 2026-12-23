@@ -41,6 +41,9 @@ if __name__ == "__main__":
             shutil.copy(f"{src}/{f}", f)
         for p in glob.glob(f"{src}/h/*.bin"):              # a park in two states has a picture, and so dots, for each
             shutil.copy(p, f"h/{aid}-{os.path.basename(p)}")
+        os.makedirs("g", exist_ok=True)
+        for p in glob.glob(f"{src}/g/*"):                  # colors for the whole park, from ground.py
+            shutil.copy(p, f"g/{aid}-{os.path.basename(p)}")
     have = [os.path.basename(f)[:-5] for f in glob.glob("areas/*.json") if not f.endswith(".names.json")]
     A = [entry(a) for a in have if os.path.exists(a + ".json")]
     A.sort(key=lambda a: (a["state"], a["label"]))

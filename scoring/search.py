@@ -55,6 +55,10 @@ def proxy34(prof):
     a=S.ANG; S.ANG=a[IDX]
     try: return S.proxy(prof)
     finally: S.ANG=a
+# Average engine score at each quick score, from 54,000 spots in Kansas, Oklahoma and New Mexico: the quick formula reads far too low on poor ground
+CAL={'us':([-11.8,-10.5,-9.5,-8.5,-7.5,-6.5,-5.5,-4.5,-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5,5.5,8],[-9.4,-7,-4.8,-3.9,-2.6,-2,-1.6,-1.1,-.8,-.5,-.1,.2,.7,1.7,2.6,3.2,3.5,3.9,4.7]),
+'dx':([-11.8,-10.5,-9.5,-8.5,-7.5,-6.5,-5.5,-4.5,-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5,5.5,8],[-9.8,-8,-6.9,-5.3,-4,-3.3,-2.2,-1.4,-.7,-.1,.3,.6,1.1,2.1,2.8,3.5,4,4.4,5.4])}
+def fair(v,k): return np.interp(v,*CAL[k])
 def one(ref,out='work/res'):
     t0=time.time(); p,g,src,acc,_=B[ref]; d,w,km2=cands(ref); rs=np.random.default_rng(int(ref[3:]))
     T=S.targets(g.centroid.y,g.centroid.x); H=S.plan(T); allp=d+w; la=np.array([a[0] for a in allp]); lo=np.array([a[1] for a in allp])

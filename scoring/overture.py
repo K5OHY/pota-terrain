@@ -29,7 +29,11 @@ class F(io.RawIOBase):
         e=min(s.n,s.p+k); ts=s.n-len(s.t)
         d=s.t[s.p-ts:e-ts] if s.p>=ts else rng(s.u,s.p,e)
         s.p=e; return d
-r=requests.get(B,params={"list-type":2,"prefix":REL+theme+"/"}).text
+for k in range(6):                      # the list of files, asked for again if the server is busy
+    r=requests.get(B,params={"list-type":2,"prefix":REL+theme+"/"},timeout=60)
+    if r.ok and "<Key>" in r.text: break
+    time.sleep(2**k)
+r=r.text
 files=[(k,int(z)) for k,z in re.findall(r"<Key>([^<]+\.parquet)</Key>.*?<Size>(\d+)</Size>",r)]
 def meta(f):
     u=B+f[0]; t=rng(u,f[1]-8,f[1]); n=struct.unpack("<I",t[:4])[0]
