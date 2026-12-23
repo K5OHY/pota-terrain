@@ -11,7 +11,7 @@ Every park has its best spot by car, on a trail and anywhere in the park, and th
 ## How it works
 
 - Scores are dB compared with the same antenna over flat ground: a dipole at 30 ft on 20 m, broadside to each target.
-- Terrain comes from USGS 3DEP elevation data and is run through [OpenHFTA](https://github.com/RioDXGroup/openhfta), the engine behind [HFTA Terrain Lab](https://hfta-terrain-lab.onrender.com/).
+- Terrain comes from USGS 3DEP elevation data and is run through [OpenHFTA](https://github.com/RioDXGroup/openhfta), the engine behind [HFTA Terrain Lab](https://hfta-terrain-lab-912545390947.us-central1.run.app/).
 - US population is 54 metro areas, each weighted by its population and by how often 20 m is open at that distance. Long-haul DX is the average of six regions.
 - −12 dB is the lowest score given and means a hill blocks the path.
 - These are terrain calculations, not signal reports. Noise, trees, conditions and power aren't included. Compare parks within an area, not between areas.
