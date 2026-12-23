@@ -61,7 +61,8 @@ async function dots(url) {
 /**
  * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
- * Returns {height(k), free()}.
+ * click(s): called with {a, o, m: elevation in meters, e and d: quick scores where there are any, label: the pin's text if one was clicked}.
+ * Returns {height(k), clear(), free()}.
  */
 export async function open(box, o) {
   const G = o.ground && await ground(o.ground), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
@@ -117,14 +118,14 @@ export async function open(box, o) {
     if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
     else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
   });
-  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff'}, marks = pins.map(p => {
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', here: '#7dff9b'}, mark = p => {
     const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
     const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
     const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
     g.add(ring, pole); g.position.set((x - .5) * w, 0, (y - .5) * dep); scene.add(g);
     const el = document.createElement('b'); el.className = 'tag ' + p.kind; el.textContent = p.text; box.append(el);
-    return {g, el, y0};
-  });
+    return {g, el, y0, p};
+  }, marks = pins.map(mark);
   let ex = 1; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; };
   height(auto);
   const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
@@ -149,9 +150,34 @@ export async function open(box, o) {
     }
   };
   frame();
+
+  // A click, not a drag: on a label it picks that spot, on the ground the place under the pointer.
+  let down = null, here = null; const ray = new T.Raycaster(), ground3 = land.children[0];
+  const drop = p => {
+    if (here) { marks.splice(marks.indexOf(here), 1); scene.remove(here.g); here.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); here.el.remove(); here = null; }
+    if (p) { marks.push(here = mark(p)); height(ex); }
+  };
+  R.domElement.addEventListener('pointerdown', e => { down = down || !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
+  const up = e => { const d = down; if (d && --d.n < 1) down = null; return d && !d.far && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.timeStamp - d.t < 700; };
+  R.domElement.addEventListener('pointercancel', up);
+  R.domElement.addEventListener('pointerup', e => {
+    if (!up(e) || e.button) return;
+    const tag = marks.find(m => { const b = m.el.getBoundingClientRect(); return m !== here && !m.el.hidden && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; });
+    const c = R.domElement.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), cam);
+    const hit = !tag && ray.intersectObject(ground3)[0]; if (!tag && !hit) return;
+    const x = tag ? put(tag.p.o, tag.p.a)[0] : hit.point.x / w + .5, y = tag ? put(tag.p.o, tag.p.a)[1] : hit.point.z / dep + .5;
+    const s = {a: tag ? tag.p.a : B[3] - y * (B[3] - B[1]), o: tag ? tag.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: tag?.p.text};
+    if (G) {
+      const i = Math.min(G.ny - 1, Math.max(0, Math.floor(y * G.ny))) * G.nx + Math.min(G.nx - 1, Math.max(0, Math.floor(x * G.nx)));
+      if (G.E[i] !== -128) { s.e = G.E[i] / 10; s.d = G.D[i] / 10; }
+    }
+    drop(tag ? null : {a: s.a, o: s.o, kind: 'here', text: s.e == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? s.e : o.target === 'd' ? s.d : (s.e + s.d) / 2)} dB`});
+    o.click?.(s);
+  });
   if (G && pts) pts.visible = false;
   const north = () => {                        // turn back to north at the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); cam.position.set(ctl.target.x, cam.position.y, ctl.target.z + r); ctl.update();
   };
-  return {auto, north, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, north, clear: () => drop(null), dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
