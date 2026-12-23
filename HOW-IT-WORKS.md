@@ -93,3 +93,7 @@ Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on 
 The quick formula reads much too low on poor ground: a spot it puts at -7 dB usually scores about -2 dB on the engine. A correction curve from about 54,000 spots scored both ways in Kansas, Oklahoma and New Mexico is applied to the colors. Rankings and labels never use the quick numbers.
 
 To make them: push `main` to `ground/<area>` once `results/<area>` exists. The colors land on `shade/<area>`.
+
+## Parks with the same name
+
+Some states have several unrelated parks of one name, such as New York's two Beaver Creek state forests. Only the pieces around the park's own pin are used: starting from the pin, pieces are joined while the next one is within 10 km. National parks, forests and refuges, trails and rivers keep all their pieces. After a boundary change, push `main` to `fix/<area>` to score only the parks it touched.

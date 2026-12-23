@@ -35,9 +35,16 @@ def ground(ref):
     g = export.B[ref][1]
     (W, So, E, N), own = whole(o, g)
     shapely.prepare(g)
-    lon, lat = np.meshgrid(W + (np.arange(NX) + .5) / NX * (E - W), N - (np.arange(NY) + .5) / NY * (N - So))
-    lon, lat = lon.ravel(), lat.ravel()
-    inside = np.flatnonzero(shapely.contains_xy(g, lon, lat))
+
+    def points(W, So, E, N):
+        lon, lat = np.meshgrid(W + (np.arange(NX) + .5) / NX * (E - W), N - (np.arange(NY) + .5) / NY * (N - So))
+        lon, lat = lon.ravel(), lat.ravel()
+        return lon, lat, np.flatnonzero(shapely.contains_xy(g, lon, lat))
+
+    lon, lat, inside = points(W, So, E, N)
+    if len(inside) < 60 and own:                           # small pieces far apart: show the ones around the road spots
+        (W, So, E, N), own = export.frame(o, g), 0
+        lon, lat, inside = points(W, So, E, N)
     if len(inside) < 12:
         return ref, 0, 0
     la, lo = lat[inside], lon[inside]

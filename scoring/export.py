@@ -34,7 +34,7 @@ def frame(o,g):
 def picture(ref,g,W,So,E,N):
     """Shaded relief with the park's outline, roads and trails."""
     import score as S; k=math.cos(math.radians((So+N)/2)); hy=N-So
-    X,Y=np.meshgrid(np.linspace(W,E,PW),np.linspace(N,So,PH)); D=S.Dem(W,So,E,N,pad=200) if E-W<1.5 else dem.Wide(W,So,E,N,PW); Z=D.at(Y.ravel(),X.ravel()).reshape(PH,PW)
+    X,Y=np.meshgrid(np.linspace(W,E,PW),np.linspace(N,So,PH)); D=S.Dem(W,So,E,N,pad=200) if E-W<.8 else dem.Wide(W,So,E,N,PW); Z=D.at(Y.ravel(),X.ravel()).reshape(PH,PW)
     mpp=hy*111320/PH; rel=max(np.percentile(Z,98)-np.percentile(Z,2),12); ex=min(6,max(1.2,.16*hy*111320/2/rel/1.6)); gy,gx=np.gradient(Z,mpp); gx*=ex;gy*=ex
     sh=np.clip((gx*.5+gy*.5+.707)/np.sqrt(gx**2+gy**2+1),0,1); t=np.clip((Z-np.percentile(Z,2))/rel,0,1)
     st=np.array([[0,34,58,62],[.35,62,80,68],[.7,112,104,78],[1,178,158,124]]); C=np.stack([np.interp(t,st[:,0],st[:,i]) for i in(1,2,3)],-1)*(.4+.9*sh[...,None])

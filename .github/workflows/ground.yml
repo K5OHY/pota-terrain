@@ -26,6 +26,13 @@ jobs:
         run: |
           a="${AREA#ground/}"; git fetch -q --depth 1 origin "results/$a"
           git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
+          git show FETCH_HEAD:redo.txt > /tmp/redo.txt 2>/dev/null || true
+          if git fetch -q --depth 1 origin "shade/$a"; then      # only parks scored again or without colors yet
+            git ls-tree --name-only FETCH_HEAD g/ | sed -n 's/^g\/\(.*\)\.gz$/\1/p' | sort > /tmp/have.txt
+            for f in "run/$a"/work/res/*.pkl; do r=$(basename "$f" .pkl)
+              if grep -qx "$r" /tmp/have.txt && ! grep -qx "$r" /tmp/redo.txt; then rm "$f"; fi; done
+          fi
+          mkdir -p "run/$a/work/g"; ls "run/$a/work/res" | wc -l
       - uses: actions/upload-artifact@v4
         with:
           name: map-data
@@ -38,7 +45,7 @@ jobs:
   color:
     needs: prep
     runs-on: ubuntu-24.04
-    timeout-minutes: 340
+    timeout-minutes: 90
     strategy:
       matrix:
         shard: [0, 1, 2, 3]
@@ -75,7 +82,9 @@ jobs:
         with: { pattern: "ground-*", merge-multiple: true, path: /tmp/run }
       - name: Save to the shade branch
         run: |
-          a="${AREA#ground/}"; ls /tmp/run
+          a="${AREA#ground/}"; mkdir -p /tmp/run
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan "shade/$a"; git rm -rqf . ; d=$(dirname "$(find /tmp/run -type d -name g | head -1)"); cp -r "$d/g" "$d/h" .
+          git checkout -q --orphan "shade/$a"; git rm -rqf .
+          if git fetch -q --depth 1 origin "shade/$a"; then git archive FETCH_HEAD | tar x; fi
+          for d in $(find /tmp/run -type d \( -name g -o -name h \)); do cp -r "$d" .; done
           git add g h; git commit -qm "Ground colors for $a from ${GITHUB_SHA::7}"; git push -qf origin "shade/$a"

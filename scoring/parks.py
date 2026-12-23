@@ -58,6 +58,20 @@ D=collections.defaultdict(list); AC=collections.defaultdict(set)
 for p,g in F: D[p['Unit_Nm']].append(g); AC[p['Unit_Nm']].add(p['Pub_Access'])
 IDX+=[(n,set(tok(n)),unary_union(v),'pad') for n,v in D.items()]
 km2=lambda g:g.area*111.32**2*math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
+def here(g,pt,gap=10,most=.5):
+    """Only the pieces that belong with the pin. Many states have several unrelated parks of one name; pieces are joined
+    outward from the pin while the next is within `gap` km. A pin farther than `most` degrees from everything keeps it all."""
+    L=list(g.geoms) if hasattr(g,'geoms') else [g]
+    if len(L)<2: return g
+    k=math.cos(math.radians(pt.y)); flat=[affinity.scale(x,k,1,origin=(pt.x,pt.y)) for x in L]; lim=gap/111.32
+    d=[x.distance(pt) for x in flat]; i=min(range(len(L)),key=d.__getitem__)
+    if d[i]>most: return g
+    kept={i}|{j for j in range(len(L)) if d[j]<=lim}; todo=list(kept); tree=shapely.STRtree(flat)
+    while todo:
+        for j in tree.query(flat[todo.pop()],predicate='dwithin',distance=lim):
+            if j not in kept: kept.add(j); todo.append(j)
+    return g if len(kept)==len(L) else unary_union([L[j] for j in kept])
+SPREAD=re.compile(r'National|Trail|Refuge|River|Greenway|Parkway|Grassland')      # these really are in many pieces
 LINE=re.compile(r'Historic Trail|Scenic Trail|River$|Rail.?[Tt]rail|National Trail|Scenic River|Heritage Trail')
 B={}; miss=[]
 for p in P:
@@ -88,6 +102,9 @@ for p in P:
     elif go: g,src=unary_union([x[2] for x in go]),'Overture/OSM'
     else: g=affinity.scale(pt.buffer(250/111320),1/math.cos(math.radians(pt.y)),1); src='pin'; miss.append(r)
     if h and h[0]=='nearest' and hasattr(g,'geoms'): g=min(g.geoms,key=lambda x:x.distance(pt))      # one unit of a scattered park
+    if src!='pin' and h is None and not SPREAD.search(p['name']):
+        w=here(g,pt)
+        if w is not g: print('SPLIT',r,p['name'],round(km2(g),2),'->',round(km2(w),2)); g=w
     g=g.intersection(box); B[r]=(p,g,src,acc,{'use':[x[1] for x in use],'a':a,'b':b})
 pickle.dump(B,open('work/bounds.pkl','wb'))
 print(len(P),collections.Counter(b[2] for b in B.values()),collections.Counter(b[3] for b in B.values()))
