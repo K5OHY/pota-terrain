@@ -126,3 +126,12 @@ def proxy(prof):
     return 10*np.log10(E+1e-3)
 def run_engine(prof_row):
     return engine.dipole(DIST*FT,prof_row*FT,ANT_FT,FREQ)
+_fast=None
+def fast(P):
+    """Gains (dB, one row of 140 per profile) from the C port of the engine, scoring/fast: about nine times faster, and
+    within 0.3 dB of run_engine nine times out of ten. For screening and colors; published spots are scored with run_engine."""
+    global _fast
+    import ctypes as C
+    if _fast is None: _fast=C.CDLL(os.environ.get('HFTA_FAST',HERE+'/fast/hfta.so')); _fast.many.restype=None
+    P=np.ascontiguousarray(np.float32(np.asarray(P)*FT),float); o=np.zeros((len(P),140)); d=C.c_double; p=lambda a:a.ctypes.data_as(C.c_void_p)
+    _fast.many(len(P),P.shape[1],p(P),d(STEP*FT),d(ANT_FT),d(FREQ),d(13),d(.005),p(o)); return 10*np.log10(o)

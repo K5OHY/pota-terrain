@@ -1,0 +1,95 @@
+# Colors from the terrain engine itself. Push a branch named colors/<area> once shade/<area> (ground.yml) and
+# regions/<area> (region.yml) exist; the new colors and spots go back onto those two. Parks already done are left alone.
+name: Color with the engine
+on:
+  push:
+    branches: ["colors/*"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  AREA: ${{ github.ref_name }}
+  SHARDS: 4
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: scoring/prep.sh "${AREA#colors/}"
+      - name: Get the scores
+        run: |
+          a="${AREA#colors/}"; git fetch -q --depth 1 origin "results/$a"
+          git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
+          git show FETCH_HEAD:redo.txt > /tmp/redo.txt 2>/dev/null || true
+          mkdir -p "run/$a/work/old"
+          git fetch -q --depth 1 origin "regions/$a"; git archive FETCH_HEAD r | tar x --strip-components 1 -C "run/$a/work/old"
+          git fetch -q --depth 1 origin "shade/$a"; git archive FETCH_HEAD g | tar x --strip-components 1 -C "run/$a/work/old" --wildcards 'g/*.gz'
+          for f in "run/$a"/work/old/*.gz; do if zcat "$f" | head -c 2000 | grep -aq '"c":1'; then rm "$f"; fi; done
+          ls "run/$a"/work/old/*.gz | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-data
+          retention-days: 1
+          path: |
+            run/*/work/bounds.pkl
+            run/*/work/roads.pkl
+            run/*/work/reach.pkl
+            run/*/work/res/*.pkl
+            run/*/work/old/*
+  color:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
+      - run: scoring/engine.sh
+      - run: scoring/fast/build.sh so
+      - uses: actions/download-artifact@v4
+        with: { name: map-data, path: run }
+      - name: Score this share of the parks
+        run: |
+          export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/run/${AREA#colors/}/work
+          cd "run/${AREA#colors/}"
+          python ../../scoring/colors.py ${{ matrix.shard }} $SHARDS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: "color-${{ matrix.shard }}"
+          retention-days: 7
+          path: |
+            run/*/work/r/*
+            run/*/work/q/*
+            run/*/work/g/*
+  finish:
+    needs: color
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "color-*", merge-multiple: true, path: /tmp/run }
+      - name: Save to the shade and regions branches
+        run: |
+          a="${AREA#colors/}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          save() {                                 # save BRANCH FOLDERS: the new files over what the branch holds
+            git fetch -q --depth 1 origin "$1"; git checkout -q --orphan "new" ; git rm -rqf .; git archive FETCH_HEAD | tar x
+            for k in $2; do for d in $(find /tmp/run -type d -name "$k"); do cp -r "$d" .; done; done
+            git add -A; git commit -qm "Engine colors for $a from ${GITHUB_SHA::7}"; git push -qf origin "new:$1"
+            git checkout -q -f "$GITHUB_SHA"; git branch -qD new
+          }
+          save "shade/$a" g; save "regions/$a" "r q"
