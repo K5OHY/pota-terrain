@@ -1,5 +1,5 @@
 """Park list for a circle or a whole state, with boundaries from Overture/OSM and USGS PAD-US -> work/bounds.pkl"""
-import csv,json,time,re,math,pickle,collections,sys,os,requests,shapely
+import csv,json,time,re,unicodedata,math,pickle,collections,sys,os,requests,shapely
 from concurrent.futures import ThreadPoolExecutor
 from shapely import wkb; from shapely.geometry import Point,shape; from shapely.ops import unary_union; from shapely import affinity
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
@@ -23,6 +23,7 @@ else:          # nothing beyond the search circle
 if not os.path.exists('work/pad_all.pkl'):
     U='https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
     q=dict(where="Own_Type IN ('FED','STAT','LOC','JNT','TRIB','DIST','NGO') AND Des_Tp NOT IN ('LP','PREC','PCON','PPRK')",geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects')
+    if STATE: q=dict(where=q['where']+f" AND State_Nm='{STATE[3:]}'")      # much faster than a box, and the box query never ends for Alaska
     def ask():
         for k in range(6):
             try: return requests.post(U,data=dict(q,returnIdsOnly='true',f='json'),timeout=100).json()['objectIds'] or []
@@ -32,7 +33,7 @@ if not os.path.exists('work/pad_all.pkl'):
     def g(c):
         for k in range(4):
             time.sleep(3*k)
-            try: return requests.post(U,data=dict(objectIds=','.join(map(str,c)),outFields='Unit_Nm,Des_Tp,Pub_Access,GIS_Acres,Own_Type',outSR=4326,maxAllowableOffset=0.0001,f='geojson'),timeout=90).json()['features']
+            try: return requests.post(U,data=dict(objectIds=','.join(map(str,c)),outFields='Unit_Nm,Des_Tp,Pub_Access,GIS_Acres,Own_Type',outSR=4326,maxAllowableOffset=.001 if STATE=='US-AK' else .0001,f='geojson'),timeout=90).json()['features']
             except Exception as ex: err=ex
         if len(c)>1: return g(c[:len(c)//2])+g(c[len(c)//2:])      # one oversized shape shouldn't cost its neighbors
         print('fail',c,err); return []
@@ -48,7 +49,7 @@ for n,cl,g in zip(t['n'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pyl
 AB={'st':'saint','sp':'state park','wma':'wildlife management area','wa':'wildlife area','wra':'wildlife recreation area','nwr':'national wildlife refuge','mt':'mount','ft':'fort','rec':'recreation','gpa':'game production area','sna':'state natural area','sra':'state recreation area','whma':'wildlife habitat management area'}
 GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness multiple use mua natl'.split())
 def tok(s):
-    s=re.sub(r"['’.]",'',s.lower()); s=re.sub(r'[^a-z0-9]+',' ',s); return ' '.join(AB.get(w,w) for w in s.split()).split()
+    s=''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c)); s=re.sub(r"['’‘ʻ`.]",'',s.lower()); s=re.sub(r'[^a-z0-9]+',' ',s); return ' '.join(AB.get(w,w) for w in s.split()).split()
 kind=lambda x:'refuge' if 'refuge' in x else 'forest' if 'forest' in x or 'grassland' in x or 'grasslands' in x else 'wild' if {'wildlife','game','habitat'}&x else 'nat' if 'national' in x or 'monument' in x and 'state' not in x else 'other'
 IDX=[(n,set(tok(n)),unary_union([g for cl,g in v if cl!='camp_site'] or [v[0][1]]),'ov') for n,v in A.items()]
 D=collections.defaultdict(list); AC=collections.defaultdict(set)

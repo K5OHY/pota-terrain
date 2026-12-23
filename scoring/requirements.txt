@@ -1,5 +1,4 @@
 duckdb==2.0.1
-global-land-mask==1.0.0
 numpy==2.5.3
 pillow==12.3.0
 pyarrow==27.0.0

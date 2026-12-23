@@ -50,6 +50,14 @@ def targets(lat,lon):
     for m in M: by.setdefault(hd(m),[]).append(m)
     out=[m for v in by.values() if sum(m[4] for m in v)>=.02*tot for m in v]      # headings with under 2% of the people are dropped
     return out+[(r,'DX',bearing(lat,lon,*CENTERS[r]),dx_angles(lat,lon,r),1.) for r in REG]
+LAND=None
+def is_land(la,lo):
+    """1 km land mask of the US and its surroundings, cut from the global-land-mask package (which needs 1 GB of memory per process)."""
+    global LAND
+    if LAND is None: LAND=dict(np.load(HERE+'/data/land.npz'))
+    L=LAND; r=((la-L['lat0'])/L['dlat']).astype(int)-int(L['row0']); c=((np.maximum(lo,-179.999)-L['lon0'])/L['dlon']).astype(int)
+    r=np.clip(r,0,L['bits'].shape[0]-1); c=np.clip(c,0,L['bits'].shape[1]*8-1)
+    return (L['bits'][r,c>>3]>>(7-(c&7))&1).astype(bool)
 class Dem:
     """USGS 3DEP 1 arc-second tiles mosaicked for one area plus the profile length."""
     def __init__(s,w,so,e,n,pad=4600):
@@ -70,8 +78,7 @@ class Dem:
                     t=s.z[a-r0:b-r0,g-c0:h-c0]; m=np.isnan(t)&~np.isnan(v); t[m]=v[m]
         s.hole=False; m=np.isnan(s.z)
         if m.any():                            # open sea is 0 m; land with no elevation is an error, never a cliff
-            from global_land_mask import globe
-            r,c=np.nonzero(m); la=np.clip(n-(r+.5)/3600,-89.9,89.9); lo=w+(c+.5)/3600; land=globe.is_land(la,lo)
+            r,c=np.nonzero(m); la=np.clip(n-(r+.5)/3600,-89.9,89.9); lo=w+(c+.5)/3600; land=is_land(la,lo)
             s.z[m]=0; s.z[r[land],c[land]]=np.nan; s.hole=bool(land.any())
     def at(s,lat,lon):
         fx=lon*3600-s.x0-.5; fy=s.y0-lat*3600-.5

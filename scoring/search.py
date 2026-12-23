@@ -44,7 +44,7 @@ def cands(ref):
     elif not d and hw: d=along(hw,60,la0)
     elif not d and near:
         # no road inside: ground within 150 m of an outside road
-        u=shapely.union_all(near).buffer(150/111320); q=g.intersection(u); d=[(y,x,('edge near road','')) for y,x,_ in grid(q,60)] if not q.is_empty else []
+        near=[l for l in near if l.dwithin(g,150/111320)]; q=g.intersection(shapely.union_all([l.buffer(150/111320) for l in near])); d=[(y,x,('edge near road','')) for y,x,_ in grid(q,60)] if not q.is_empty else []
     w=along(wk,60,la0) if km2>=.4 else []
     if not d and not w: w=[(y,x,('no road or trail mapped','')) for y,x,_ in grid(g,max(100,math.sqrt(km2*1e6/400)))]
     return d,w,km2
@@ -154,9 +154,9 @@ def one(ref,out='work/res'):
     return o
 if __name__=='__main__':
     # search.py SHARD SHARDS: parks are dealt out in order of size so shards take about as long
-    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor, as_completed      # unlike a Pool, this fails at once if a worker is killed
     i,n=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (0,1)
     L=sorted([r for r in B if B[r][1] is not None and not B[r][1].is_empty],key=lambda r:(-len(RD.get(r,[])),r))[i::n]
     L=[r for r in L if not os.path.exists(f'work/res/{r}.pkl')]
-    with mp.Pool(cfg.CORES) as pool:
-        for o in pool.imap_unordered(one,L): print(o['ref'],round(o['sec']),o['runs'],flush=True)
+    with ProcessPoolExecutor(cfg.CORES) as pool:
+        for f in as_completed([pool.submit(one,r) for r in L]): o=f.result(); print(o['ref'],round(o['sec']),o['runs'],flush=True)
