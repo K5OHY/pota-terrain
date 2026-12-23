@@ -34,7 +34,7 @@ async function heights([W, S, E, N]) {
   const c = document.createElement('canvas'); c.width = (x1 - x0 + 1) * 256; c.height = (y1 - y0 + 1) * 256;
   const g = c.getContext('2d', {willReadFrequently: true}), jobs = [];
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++)
-    jobs.push(image(`${TILES}/${z}/${x}/${y}.png`).then(i => g.drawImage(i, (x - x0) * 256, (y - y0) * 256)));
+    jobs.push(image(`${TILES}/${z}/${(x % n + n) % n}/${y}.png`).then(i => g.drawImage(i, (x - x0) * 256, (y - y0) * 256)));
   await Promise.all(jobs);
   const d = g.getImageData(0, 0, c.width, c.height).data;
   const at = (x, y) => { const i = 4 * (Math.min(c.height - 1, Math.max(0, y)) * c.width + Math.min(c.width - 1, Math.max(0, x))); return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
