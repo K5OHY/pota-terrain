@@ -44,7 +44,8 @@ def targets(lat,lon):
     M=[]
     for n,la,lo,w in METROS:
         d=km(lat,lon,la,lo); o=float(np.interp(d,KM,_open)) if d>=KM[0] else 0.
-        if o>0: M.append((n,'US',bearing(lat,lon,la,lo),us_angles(d),w*o))
+        a=us_angles(d); in34=a[:34].sum()/100              # the engine covers 1-34 deg; closer cities arrive steeper than that
+        if o>0 and in34>=.5: M.append((n,'US',bearing(lat,lon,la,lo),a,w*o*in34))
     tot=sum(m[4] for m in M); by={}
     for m in M: by.setdefault(hd(m),[]).append(m)
     out=[m for v in by.values() if sum(m[4] for m in v)>=.02*tot for m in v]      # headings with under 2% of the people are dropped

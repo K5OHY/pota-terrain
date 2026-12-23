@@ -49,6 +49,7 @@ def cands(ref):
     if not d and not w: w=[(y,x,('no road or trail mapped','')) for y,x,_ in grid(g,max(100,math.sqrt(km2*1e6/400)))]
     return d,w,km2
 IDX=np.arange(34)*4+3                      # the 1..34 degree bins, the only ones the score reads
+CUT,KEEP,SLACK,STOP=.7,9,4.,1.      # how gently losers are dropped (dB and shares); cmp in HOW-IT-WORKS.md
 def fom34(g,pc): n=min(34,len(pc)); return 10*np.log10((10**(np.asarray(g)[...,:n]/10)*np.asarray(pc)[:n]/100).sum(-1))
 def proxy34(prof):
     a=S.ANG; S.ANG=a[IDX]
@@ -103,8 +104,8 @@ def one(ref,out='work/res'):
             a=b
             if a>=n: break
             est={k:act[k]+PC[o][a:,k].sum()+.5*(act[k]-PC[o][:a,k].sum())*(1-cum[a-1])/cum[a-1] for k in C}
-            C=sorted(C,key=lambda k:-sg*est[k])[:max(keep,math.ceil(len(C)*(.55 if j==0 else .6)))]
-            if bar is not None: C=[k for k in C if sg*(est[k]-bar)>-2.5]
+            C=sorted(C,key=lambda k:-sg*est[k])[:max(keep,math.ceil(len(C)*CUT))]
+            if bar is not None: C=[k for k in C if sg*(est[k]-bar)>-SLACK]
         for k in C: full[o][k]=act[k]
     def spot(k):                    # trimmed mean over the spot and 4 points 20 m away
         dy=20/111320; dx=dy/math.cos(math.radians(la[k])); P=[(la[k]+a*dy,lo[k]+b*dx) for a,b in((0,0),(1,0),(-1,0),(0,1),(0,-1))]; return P
@@ -120,7 +121,7 @@ def one(ref,out='work/res'):
         for o in'ux':
             pr=PC[o][:,Q].sum(0)
             for sg,nc in((1,20),(-1,14)):
-                race([int(k) for k in Q[np.argsort(-sg*pr)[:nc]]],o,sg,6 if sg>0 else 4)
+                race([int(k) for k in Q[np.argsort(-sg*pr)[:nc]]],o,sg,KEEP if sg>0 else KEEP-3)
                 for _ in range(2):
                     v={k:s for k,s in full[o].items() if k in mine}; top=sorted(v,key=lambda k:-sg*v[k])[:3 if sg>0 else 2]; add=set()
                     for b in top:
@@ -129,7 +130,7 @@ def one(ref,out='work/res'):
                 v={k:s for k,s in full[o].items() if k in mine}
                 bar=None                # averaged finalists in order of their own score; stop once the next can't realistically win
                 for k in sorted(v,key=lambda k:-sg*v[k])[:4 if sg>0 else 3]:
-                    if bar is not None and sg*(v[k]-bar)<-.5: break
+                    if bar is not None and sg*(v[k]-bar)<-STOP: break
                     R[o][k]=rob(k,o); bar=R[o][k] if bar is None else sg*max(sg*bar,sg*R[o][k])
         # best and worst for both targets together
         S2=set(R['u'])|set(R['x'])

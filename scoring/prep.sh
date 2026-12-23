@@ -7,8 +7,8 @@ cp "$here/../areas/$area.json" area.json
 [ -f "$here/../areas/$area.names.json" ] && cp "$here/../areas/$area.names.json" hand.json
 export PYTHONPATH=$here
 [ -f work/all_parks_ext.csv ] || curl -sSf --retry 4 -o work/all_parks_ext.csv https://pota.app/all_parks_ext.csv
-python "$here/overture.py" base/type=land_use id,subtype,class,names,geometry,sources work/lu.parquet
-python "$here/overture.py" base/type=infrastructure subtype,class,geometry,names work/infra.parquet barrier
-python "$here/overture.py" divisions/type=division_area subtype,class,names,region,geometry work/div.parquet
-python "$here/overture_big.py" transportation/type=segment class,names,road_surface,access_restrictions,geometry,subtype work/seg road
+python "$here/overture.py" theme=base/type=land_use id,subtype,class,names,geometry,sources work/lu.parquet
+python "$here/overture.py" theme=base/type=infrastructure subtype,class,geometry,names work/infra.parquet barrier
+python "$here/overture.py" theme=divisions/type=division_area subtype,class,names,region,geometry work/div.parquet
+python "$here/overture_big.py" theme=transportation/type=segment class,names,road_surface,access_restrictions,geometry,subtype work/seg road
 for s in parks roads gates reach; do echo "== $s"; python "$here/$s.py"; done
