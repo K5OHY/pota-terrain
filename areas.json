@@ -32,6 +32,22 @@
 ]
 },
 {
+"id": "ct",
+"label": "Connecticut",
+"where": "Connecticut",
+"state": true,
+"n": 154,
+"grid": "FN31",
+"us": 270,
+"aspect": 1.3066,
+"edges": [
+-73.778,
+-71.737,
+40.931,
+42.101
+]
+},
+{
 "id": "ks",
 "label": "Kansas",
 "where": "Kansas",
