@@ -22,6 +22,8 @@ Every park has its best spot by car and on foot, and the spot to avoid, for the 
 
 Check that a spot is open, legal and safe before you go.
 
+For the full method, timings and open questions, see [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
+
 ## Data credits
 
 Park list from [POTA](https://pota.app). Boundaries and roads from [Overture Maps](https://overturemaps.org), including data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/). More boundaries from USGS PAD-US 4.1. Elevation from USGS 3DEP. This is an independent project, not affiliated with POTA.
