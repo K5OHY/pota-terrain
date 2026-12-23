@@ -4,7 +4,7 @@ Where to set up in a Parks on the Air park, and where not to, judged by how the 
 
 **Open the maps: https://k5ohy.github.io/pota-terrain/**
 
-It covers the Black Hills, the country around Walla Walla, and US states as they are finished.
+It covers all 50 states and Washington, DC, plus the Black Hills and the country around Walla Walla as areas of their own. Click a park's picture for a 3D view with the whole park colored by score.
 
 Every park has its best spot by car and on foot, and the spot to avoid, for the US population and for long-haul DX. All the spots are also in [pota-spots.csv](pota-spots.csv).
 
