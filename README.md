@@ -4,19 +4,15 @@ Where to set up in a Parks on the Air park, and where not to, judged by how the 
 
 **Open the maps: https://k5ohy.github.io/pota-terrain/**
 
-| Area | Parks scored |
-| --- | --- |
-| Texas | 218 |
-| Black Hills, 200 miles around Rapid City | 159 |
-| 150 miles around Walla Walla | 303 |
+It covers the Black Hills, the country around Walla Walla, and US states as they are finished.
 
-Every park has its best spot by car and on foot, and the spot to avoid, for the eastern US and for long-haul DX. All the spots are also in [pota-spots.csv](pota-spots.csv).
+Every park has its best spot by car and on foot, and the spot to avoid, for the US population and for long-haul DX. All the spots are also in [pota-spots.csv](pota-spots.csv).
 
 ## How it works
 
 - Scores are dB compared with the same antenna over flat ground: a dipole at 30 ft on 20 m, broadside to each target.
 - Terrain comes from USGS 3DEP elevation data and is run through [OpenHFTA](https://github.com/RioDXGroup/openhfta), the engine behind [HFTA Terrain Lab](https://hfta-terrain-lab.onrender.com/).
-- Eastern US is 28 metro areas weighted by population. Long-haul DX is the average of six regions.
+- US population is 54 metro areas, each weighted by its population and by how often 20 m is open at that distance. Long-haul DX is the average of six regions.
 - −12 dB is the lowest score given and means a hill blocks the path.
 - These are terrain calculations, not signal reports. Noise, trees, conditions and power aren't included. Compare parks within an area, not between areas.
 

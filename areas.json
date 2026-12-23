@@ -1,0 +1,50 @@
+[
+{
+"id": "rc",
+"label": "Black Hills, 200 mi of Rapid City",
+"where": "the Black Hills area",
+"state": false,
+"n": 159,
+"grid": "DN84",
+"us": 90,
+"aspect": 1.0007,
+"edges": [
+-107.4445,
+-99.0175,
+41.0537,
+47.1073
+]
+},
+{
+"id": "ww",
+"label": "Within 150 mi of Walla Walla",
+"where": "the Walla Walla area",
+"state": false,
+"n": 303,
+"grid": "DN06",
+"us": 90,
+"aspect": 1.0007,
+"edges": [
+-121.6148,
+-115.0712,
+43.7945,
+48.3347
+]
+},
+{
+"id": "tx",
+"label": "Texas",
+"where": "Texas",
+"state": true,
+"n": 218,
+"grid": "DM91",
+"us": 60,
+"aspect": 1.046,
+"edges": [
+-106.7,
+-93.5,
+25.8,
+36.6
+]
+}
+]
