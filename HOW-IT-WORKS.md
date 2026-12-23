@@ -12,7 +12,7 @@ For every Parks on the Air (POTA) park in an area, find the spot where the groun
 - Scoring math: https://raw.githubusercontent.com/K5OHY/pota-terrain/main/scoring/score.py
 - Spot search: https://raw.githubusercontent.com/K5OHY/pota-terrain/main/scoring/search.py
 - The terrain engine we call: https://github.com/RioDXGroup/openhfta
-- The parent app, HFTA Terrain Lab: https://hfta-terrain-lab-912545390947.us-central1.run.app/ (its repository is private; nothing from it is needed here)
+- The parent app, HFTA Terrain Lab: https://hfta-lab.web.app/ (its repository is private; nothing from it is needed here)
 
 ## Status
 
