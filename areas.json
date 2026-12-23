@@ -64,6 +64,22 @@
 ]
 },
 {
+"id": "nm",
+"label": "New Mexico",
+"where": "New Mexico",
+"state": true,
+"n": 125,
+"grid": "DM64",
+"us": 70,
+"aspect": 0.882,
+"edges": [
+-109.1,
+-102.952,
+31.282,
+37.05
+]
+},
+{
 "id": "ok",
 "label": "Oklahoma",
 "where": "Oklahoma",
