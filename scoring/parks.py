@@ -5,6 +5,7 @@ from shapely import wkb; from shapely.geometry import Point,shape; from shapely.
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
 AR=json.load(open('area.json')); STATE=AR.get('state'); HAND=json.load(open('hand.json')) if os.path.exists('hand.json') else {}
 def valid(g):
+    if STATE=='US-AK': return g.simplify(.001,preserve_topology=False).buffer(0)      # shorelines with millions of points take hours otherwise
     try: return shapely.make_valid(g)
     except shapely.errors.GEOSException: return shapely.make_valid(g,method='structure')
 def mi(a,b,c,d):

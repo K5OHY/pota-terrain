@@ -1,0 +1,128 @@
+// 3D view of one park: elevation from the public AWS terrain tiles, draped with the park's own picture,
+// with its best spots, the spots to avoid, and dots colored by score along the roads and trails.
+import * as T from './lib/three.module.min.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+
+const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
+const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
+
+const image = src => new Promise((ok, no) => {
+  const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src;
+});
+
+/** Edges [W, S, E, N] of the park's picture. Older data has no `bb`, so work them out from the spots drawn on it. */
+export function edges(p) {
+  if (p.bb) return p.bb;
+  const s = Object.values(p.m).flatMap(m => ['e', 'd', 'b', 'we', 'wd', 'wb'].map(k => m[k]));
+  const fit = (u, v) => {                       // v = a + b u, least squares; null when the spots sit too close together
+    const n = u.length, mu = u.reduce((a, b) => a + b) / n, mv = v.reduce((a, b) => a + b) / n;
+    const d = u.reduce((a, x) => a + (x - mu) ** 2, 0);
+    return d < 100 ? null : (b => [mv - b * mu, b])(u.reduce((a, x, i) => a + (x - mu) * (v[i] - mv), 0) / d);
+  };
+  const k = Math.cos(s[0].a * Math.PI / 180), h = p.mi / .621371 / 111.32;
+  const X = fit(s.map(q => q.x), s.map(q => q.o)) || [s[0].o - s[0].x / 100 * h / k, h / k / 100];
+  const Y = fit(s.map(q => q.y), s.map(q => q.a)) || [s[0].a + s[0].y / 100 * h * 460 / 720, -h * 460 / 720 / 100];
+  return [X[0], Y[0] + 100 * Y[1], X[0] + 100 * X[1], Y[0]];
+}
+
+/** Heights in meters on an NX x NY grid over the picture, north-west corner first. */
+async function heights([W, S, E, N]) {
+  const z = Math.max(5, Math.min(14, Math.round(Math.log2(360 / (E - W) * NX * 1.4 / 256))));
+  const n = 2 ** z, px = lo => (lo + 180) / 360 * n * 256;
+  const py = la => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n * 256;
+  const x0 = Math.floor(px(W) / 256), x1 = Math.floor(px(E) / 256), y0 = Math.floor(py(N) / 256), y1 = Math.floor(py(S) / 256);
+  const c = document.createElement('canvas'); c.width = (x1 - x0 + 1) * 256; c.height = (y1 - y0 + 1) * 256;
+  const g = c.getContext('2d', {willReadFrequently: true}), jobs = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++)
+    jobs.push(image(`${TILES}/${z}/${x}/${y}.png`).then(i => g.drawImage(i, (x - x0) * 256, (y - y0) * 256)));
+  await Promise.all(jobs);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  const at = (x, y) => { const i = 4 * (Math.min(c.height - 1, Math.max(0, y)) * c.width + Math.min(c.width - 1, Math.max(0, x))); return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
+  const H = new Float32Array(NX * NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const x = px(W + (E - W) * i / (NX - 1)) - x0 * 256 - .5, y = py(N - (N - S) * j / (NY - 1)) - y0 * 256 - .5;
+    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
+    H[j * NX + i] = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
+  }
+  return H;
+}
+
+/** Colored dots, or null for an area scored before they were kept. */
+async function dots(url) {
+  try {
+    const r = await fetch(url); if (!r.ok) return null;
+    const b = await r.arrayBuffer(), n = b.byteLength / 7;
+    return {n, x: new Uint16Array(b, 0, n), y: new Uint16Array(b, 2 * n, n), e: new Int8Array(b, 4 * n, n), d: new Int8Array(b, 5 * n, n), walk: new Uint8Array(b, 6 * n, n)};
+  } catch { return null; }
+}
+
+/**
+ * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{x, y, text, kind}]}
+ * Returns {height(k), free()}.
+ */
+export async function open(box, o) {
+  const B = edges(o.park), k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  const [H, sheet, D] = await Promise.all([heights(B), image(o.sheet), dots(o.dots)]);
+  const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
+  let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
+  const at = (x, y) => {                        // height in scene units at a fraction of the picture
+    const u = Math.min(1, Math.max(0, x)) * (NX - 1), v = Math.min(1, Math.max(0, y)) * (NY - 1), i = Math.min(NX - 2, Math.floor(u)), j = Math.min(NY - 2, Math.floor(v)), a = u - i, b = v - j, q = j * NX + i;
+    return (((H[q] * (1 - a) + H[q + 1] * a) * (1 - b) + (H[q + NX] * (1 - a) + H[q + NX + 1] * a) * b) - lo) * unit;
+  };
+
+  const R = new T.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio)); box.append(R.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 1000), ctl = new OrbitControls(cam, R.domElement);
+  scene.background = new T.Color('#0e151c'); scene.fog = new T.Fog('#0e151c', 190, 420);
+  scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
+  cam.position.set(0, 50, dep * .5 + 44); ctl.target.set(0, 3, 0); ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 260; ctl.enableDamping = true;
+
+  const c = document.createElement('canvas'); c.width = 720; c.height = 460; c.getContext('2d').drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, 720, 460);
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+  const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
+  const geo = new T.PlaneGeometry(w, dep, NX - 1, NY - 1); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setY(i, (H[i] - lo) * unit); geo.computeVertexNormals();
+  land.add(new T.Mesh(geo, new T.MeshLambertMaterial({map: tex})));
+  const rim = [], wall = (i, j) => { const q = j * NX + i, x = P.getX(q), z = P.getZ(q); rim.push([x, P.getY(q), z]); };      // the cut edge of the block
+  for (let i = 0; i < NX; i++) wall(i, NY - 1); for (let j = NY - 1; j >= 0; j--) wall(NX - 1, j); for (let i = NX - 1; i >= 0; i--) wall(i, 0); for (let j = 0; j < NY; j++) wall(0, j);
+  const side = [], ix = []; rim.forEach(([x, y, z], i) => { side.push(x, y, z, x, -1.5 / auto, z); if (i) ix.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1); });
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
+  land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
+
+  let pts = null;
+  if (D && D.n) {
+    const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
+    for (let i = 0; i < D.n; i++) {
+      const x = D.x[i] / 65535, y = D.y[i] / 65535, v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
+      pos.set([(x - .5) * w, at(x, y), (y - .5) * dep], 3 * i); q.setStyle(o.color(v)); col.set([q.r, q.g, q.b], 3 * i);
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 32; const h = dot.getContext('2d'); h.fillStyle = '#fff'; h.beginPath(); h.arc(16, 16, 14, 0, 7); h.fill();
+    pts = new T.Points(g, new T.PointsMaterial({size: 1.15, map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
+  }
+
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c'}, marks = o.pins.map(p => {
+    const x = p.x / 100, y = p.y / 100, g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
+    const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
+    const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
+    g.add(ring, pole); g.position.set((x - .5) * w, 0, (y - .5) * dep); scene.add(g);
+    const el = document.createElement('b'); el.className = 'tag ' + p.kind; el.textContent = p.text; box.append(el);
+    return {g, el, y0};
+  });
+  let ex = 1; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; };
+  height(auto);
+
+  const size = () => { const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 74 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  const v = new T.Vector3(); let live = true;
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches; ctl.autoRotate = !still; ctl.autoRotateSpeed = .6; ctl.addEventListener('start', () => { ctl.autoRotate = false; });
+  const frame = () => {
+    if (!live) return; requestAnimationFrame(frame); ctl.update(); R.render(scene, cam);
+    const put = [];
+    for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
+      for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
+      put.push(m); m.m.el.style.transform = `translate(-50%,-100%) translate(${m.x}px,${m.y}px)`; m.m.el.hidden = m.z > 1;
+    }
+  };
+  frame();
+  return {auto, dots: !!pts, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+}
