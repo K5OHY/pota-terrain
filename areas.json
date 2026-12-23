@@ -32,6 +32,38 @@
 ]
 },
 {
+"id": "az",
+"label": "Arizona",
+"where": "Arizona",
+"state": true,
+"n": 114,
+"grid": "DM44",
+"us": 70,
+"aspect": 0.8426,
+"edges": [
+-114.868,
+-108.995,
+31.282,
+37.054
+]
+},
+{
+"id": "ar",
+"label": "Arkansas",
+"where": "Arkansas",
+"state": true,
+"n": 301,
+"grid": "EM34",
+"us": 60,
+"aspect": 1.1601,
+"edges": [
+-94.668,
+-89.593,
+32.954,
+36.55
+]
+},
+{
 "id": "ct",
 "label": "Connecticut",
 "where": "Connecticut",
