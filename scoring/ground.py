@@ -10,6 +10,8 @@ import numpy as np, shapely
 import cfg, export, search, score as S
 
 NX, NY = 144, 92
+BEST, WORST = 40, 9                          # quick-score leaders tried on the engine, for the best and the worst ground
+VERSION = 2                                 # of the search; ground.yml redoes parks made by an older one
 DY = 30 / 111320
 
 
@@ -124,33 +126,74 @@ def ground(ref):
         j = np.argmax(sign * v)
         return Y[ok][j], X[ok][j]
 
+    metres = lambda a, b: math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
+
+    def around(p, r, n=4):
+        """n points r meters from p that are dry and in the park, plus p itself."""
+        dy = r / 111320
+        dx = dy / math.cos(math.radians(p[0]))
+        t = np.arange(n) * 2 * math.pi / n
+        y, x = p[0] + dy * np.sin(t), p[1] + dx * np.cos(t)
+        ok = shapely.contains_xy(g, x, y) & ~water(p[2], y, x)
+        return [p] + [(a, b, p[2]) for a, b in zip(y[ok], x[ok])]
+
+    def steady(p, q):
+        """Trimmed mean over the spot and four points 20 m away, as for the road spots."""
+        dy = 20 / 111320
+        dx = dy / math.cos(math.radians(p[0]))
+        v = [engine(p[0] + a * dy, p[1] + b * dx, p[2], q) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+        return (sum(v) - min(v) - max(v)) / 3
+
+    def spread(q, sign, count, gap):
+        """Leaders of the quick scores, at least gap meters apart."""
+        use = []
+        for k in dry[np.argsort(-sign * est[q][dry])]:
+            if all(metres((la[k], lo[k]), (la[j], lo[j])) > gap for j in use):
+                use.append(k)
+            if len(use) == count:
+                break
+        return use
+
+    def search_best(q, sign, count, extra, before):
+        """The quick formula can't tell the leaders apart (it is off by about 1 dB), so many of them race on the engine:
+        all on the headings that matter most, the front third on every heading, then the ground around the first few."""
+        P = [(*finer(k, q, sign), cell[k]) for k in spread(q, sign, count, gap)] + list(extra)
+        rank = lambda P, rough: sorted(set(P), key=lambda p: -sign * engine(*p, q, rough))
+        P = rank(rank(P, True)[:max(6, len(P) // 3)], False)
+        for r, lead in (60, 4), (30, 3):
+            P = rank(P + [b for p in P[:lead] for b in around(p, r)], False)
+        final = []
+        for p in P:                                        # finalists 25 m apart or more
+            if all(metres(p, f) > 25 for f in final):
+                final.append(p)
+            if len(final) == 5:
+                break
+        final += [p for p in before if p not in final]     # the last run's answer, so a new search never does worse
+        v = {p: steady(p, q) for p in final}
+        p = max(v, key=lambda p: sign * v[p])
+        return p, v[p]
+
     db = dict(e=lambda t: t["us"], d=lambda t: t["dx"], b=lambda t: (t["us"] + t["dx"]) / 2)
-    ends = {}
-    for q in "edb":
-        ends[q] = []
-        for sign, tries in ((1, 6), (-1, 6)) if q != "b" else ((1, 3), (-1, 3)):
-            use = []
-            for k in dry[np.argsort(-sign * est[q][dry])]:  # leaders from different places, not one hilltop
-                if all(math.hypot((la[k] - la[j]) * 111320, (lo[k] - lo[j]) * 111320 * math.cos(math.radians(la[k]))) > 150 for j in use):
-                    use.append(k)
-                if len(use) == tries:
-                    break
-            P = [(*finer(k, q, sign), cell[k]) for k in use]
-            P.sort(key=lambda p: -sign * engine(*p, q, True))
-            y, x, c = max(P[:2], key=lambda p: sign * engine(*p, q))
-            road = max((m["spots"][j] for m in o["res"].values() for j in range(len(m["spots"]))), key=lambda t: sign * db[q](t))
-            t = db[q](road)
-            v = engine(y, x, c, q)
-            if sign * (v - t) > -1.5:                      # else the road spot is clearly ahead
-                dy = 20 / 111320
-                dx = dy / math.cos(math.radians(y))
-                v = [engine(y + a * dy, x + b * dx, c, q) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
-                v = (sum(v) - min(v) - max(v)) / 3             # trimmed mean, as for the road spots
-            if sign * t >= sign * v:                       # the road search looks closer, so it can win
-                y, x, v = road["lat"], road["lon"], t
-            ends[q].append([round(float(y), 5), round(float(x), 5), round(float(v), 1)])
+    area = g.area * 111320 ** 2 * math.cos(math.radians(g.centroid.y))
+    gap = max(40, min(150, math.sqrt(area / 150)))         # leaders from different places, not one hilltop
+    old = {}
+    if os.path.exists(f"work/old/{ref}.gz"):
+        b = gzip.open(f"work/old/{ref}.gz").read()
+        old = json.loads(b[6:6 + int.from_bytes(b[4:6], "little")])
+    ends = {q: [] for q in "edb"}
+    for sign, count in (1, BEST), (-1, WORST):
+        won = []
+        for q in "edb":
+            before = [(y, x, (math.floor(y * 4), math.floor(x * 4))) for y, x, _ in old.get(q, [])[sign < 0:][:1]]
+            before = [p for p in before if p[2] in cell and shapely.contains_xy(g, p[1], p[0])]
+            p, v = search_best(q, sign, count if q != "b" else count // 2, won, before)
+            won.append(p)
+            road = max((t for m in o["res"].values() for t in m["spots"]), key=lambda t: sign * db[q](t))
+            if sign * db[q](road) >= sign * v:             # the road search looks closer, so it can win
+                p, v = (road["lat"], road["lon"]), db[q](road)
+            ends[q].append([round(float(p[0]), 5), round(float(p[1]), 5), round(float(v), 1)])
     os.makedirs("work/g", exist_ok=True)
-    head = json.dumps(dict(bb=[round(v, 5) for v in (W, So, E, N)], own=own, n=len(dry), **ends), separators=(",", ":")).encode()
+    head = json.dumps(dict(v=VERSION, bb=[round(v, 5) for v in (W, So, E, N)], own=own, n=len(dry), **ends), separators=(",", ":")).encode()
     out = [np.array([NX, NY, len(head)], "<u2").tobytes(), head]
     for q in "ed":
         z = np.full(NX * NY, -128, np.int8)

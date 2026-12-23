@@ -126,7 +126,7 @@ export function create(el, o) {
       const p = all.find(q => q.id === id), key = A.id + id; if (p && !loaded.has(key)) loaded.set(key, ground(o.url(p)));
       const G = p && await loaded.get(key); if (!G || shapes.has(id) || T !== target || was !== A || !want.has(id)) return;
       const [w, s, e, n] = G.bb, im = L.imageOverlay(warp(shade(G, target, o.color), G.bb, size(id)), [[s, w], [n, e]], {pane: 'shapes', opacity: thin(G), interactive: false});
-      im.G = G; im.size = size(id); shapes.set(id, im); im.addTo(map);
+      im.G = G; im.size = size(id); shapes.set(id, im); im.addTo(map); if (id === sel) pins();
     }));
   }
   const inside = ll => {                        // the smallest drawn park under this point
@@ -161,7 +161,8 @@ export function create(el, o) {
     L.popup({maxWidth: 290, autoPanPadding: [16, 16]}).setLatLng(at).setContent(d).openOn(map);
   }
   function pins() {                             // the chosen park's own spots, once they are far enough apart to tell
-    spots.clearLayers(); const p = all.find(q => q.id === sel); if (!p || wide(p) < 170) return;
+    spots.clearLayers(); const p = all.find(q => q.id === sel); const b = shapes.get(sel)?.getBounds?.();     // the colored shape can reach well past the road spots
+    if (!p || Math.max(wide(p), b ? (b.getEast() - b.getWest()) / 360 * 256 * 2 ** map.getZoom() : 0) < 170) return;
     for (const s of o.spots(p)) L.marker([s.a, s.o], {pane: 'spots', interactive: false, keyboard: false, icon: L.divIcon({className: 'mpin ' + s.kind, iconSize: [0, 0], html: `<b>${esc(s.text)}</b>`})}).addTo(spots);
   }
   const settle = () => { back.getContainer().hidden = !home || map.getZoom() < map.getBoundsZoom(home) + .3; words(); draw(); pins(); };

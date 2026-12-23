@@ -114,8 +114,8 @@ export async function open(box, o) {
   const pins = o.pins.map(p => ({...p}));
   if (G) G[o.target].forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
     const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40);
-    if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst in the park ' : ', best in the park ');
-    else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} in the park ${o.db(v)} dB`});
+    if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
+    else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
   });
   const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff'}, marks = pins.map(p => {
     const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);

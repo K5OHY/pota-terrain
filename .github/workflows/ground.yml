@@ -27,8 +27,9 @@ jobs:
           a="${AREA#ground/}"; git fetch -q --depth 1 origin "results/$a"
           git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
           git show FETCH_HEAD:redo.txt > /tmp/redo.txt 2>/dev/null || true
-          if git fetch -q --depth 1 origin "shade/$a"; then      # only parks scored again or without colors yet
-            git ls-tree --name-only FETCH_HEAD g/ | sed -n 's/^g\/\(.*\)\.gz$/\1/p' | sort > /tmp/have.txt
+          if git fetch -q --depth 1 origin "shade/$a"; then      # only parks scored again, without colors yet, or searched by an older version
+            mkdir -p "run/$a/work/old"; git archive FETCH_HEAD g | tar x --strip-components 1 -C "run/$a/work/old" --wildcards 'g/*.gz'
+            python scoring/current.py "run/$a/work/old" | sort > /tmp/have.txt
             for f in "run/$a"/work/res/*.pkl; do r=$(basename "$f" .pkl)
               if grep -qx "$r" /tmp/have.txt && ! grep -qx "$r" /tmp/redo.txt; then rm "$f"; fi; done
           fi
@@ -42,10 +43,11 @@ jobs:
             run/*/work/roads.pkl
             run/*/work/reach.pkl
             run/*/work/res/*.pkl
+            run/*/work/old/*.gz
   color:
     needs: prep
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 240
     strategy:
       matrix:
         shard: [0, 1, 2, 3]

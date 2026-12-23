@@ -88,7 +88,7 @@ Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on 
 
 ## Colors for the whole park (3D view)
 
-`scoring/ground.py` puts a grid of points over the whole park, roads or not, and scores each with the quick formula. Open water is left out. It then searches around the leaders and losers and checks them on the engine, which gives the "Best in the park" and "Worst in the park" labels. If a road or trail spot scores better, that one takes the label. In very large parks the grid points are far apart, so a better spot can sit between them.
+`scoring/ground.py` puts a grid of points over the whole park, roads or not, and scores each with the quick formula. Open water is left out. The 40 leading places, well apart, then race on the engine, followed by the ground around the winners, which gives "Best anywhere in the park". "Worst anywhere" is found the same way from 9 places. If a road or trail spot scores better, that one takes the label. The best spot anywhere is chosen for its terrain alone, so there may be no safe or legal way to reach it, and the page says so. In very large parks the grid points are far apart, so a better spot can sit between them.
 
 The quick formula reads much too low on poor ground: a spot it puts at -7 dB usually scores about -2 dB on the engine. A correction curve from about 54,000 spots scored both ways in Kansas, Oklahoma and New Mexico is applied to the colors. Rankings and labels never use the quick numbers.
 

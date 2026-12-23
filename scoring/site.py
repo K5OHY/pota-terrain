@@ -1,6 +1,6 @@
 """Put one area's results on the page: site.py AREA RESULTS_FOLDER  (run from the repository's top folder).
 Copies the pictures and data, then rebuilds areas.json and pota-spots.csv from everything on the page."""
-import csv, glob, json, math, os, shutil, sys
+import csv, glob, gzip, json, math, os, shutil, struct, sys
 from PIL import Image
 import score
 
@@ -32,6 +32,20 @@ def entry(aid):
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
 
 
+def anywhere(aid):
+    """Add the best ground in each whole park, from ground.py, to the area's data: "g": {"e", "d", "b": [lat, lon, dB]}."""
+    parks = json.load(open(f"{aid}.json"))
+    for p in parks:
+        f = f"g/{aid}-{p['id']}.gz"
+        p.pop("g", None)
+        if p["src"] != "pin" and os.path.exists(f):
+            b = gzip.open(f).read()
+            head = json.loads(b[6:6 + struct.unpack("<H", b[4:6])[0]])
+            p["g"] = {q: head[q][0] for q in "edb"}
+    with open(f"{aid}.json", "w") as o:
+        o.write("[\n" + ",\n".join(json.dumps(p, separators=(",", ":"), ensure_ascii=False) for p in parks) + "\n]\n")
+
+
 if __name__ == "__main__":
     for aid, src in zip(sys.argv[1::2], sys.argv[2::2]):
         for f in glob.glob(f"s/{aid}-*.jpg"):
@@ -46,6 +60,8 @@ if __name__ == "__main__":
             shutil.copy(p, f"g/{aid}-{os.path.basename(p)}")
     have = [os.path.basename(f)[:-5] for f in glob.glob("areas/*.json") if not f.endswith(".names.json")]
     A = [entry(a) for a in have if os.path.exists(a + ".json")]
+    for a in A:
+        anywhere(a["id"])
     A.sort(key=lambda a: (a["state"], a["label"]))
     json.dump(A, open("areas.json", "w"), indent=0, ensure_ascii=False)
     with open("pota-spots.csv", "w", newline="", encoding="utf-8-sig") as o:
@@ -57,6 +73,11 @@ if __name__ == "__main__":
                 for m, v in p["m"].items():
                     for k, name in SPOTS:
                         s = v[k]
-                        w.writerow([a["label"], p["id"], p["n"], "no" if p["src"] == "pin" else "yes", "car" if m == "drive" else "on foot",
+                        w.writerow([a["label"], p["id"], p["n"], "no" if p["src"] == "pin" else "yes", "car" if m == "drive" else "trail" if s["k"] != "no road or trail mapped" else "on foot",
                                     name, s["a"], s["o"], s["e"], s["d"], s["k"], s["r"] or "", s["z"]])
+                for k, name in SPOTS[:2]:
+                    if "g" in p:
+                        la, lo, db = p["g"][k]
+                        w.writerow([a["label"], p["id"], p["n"], "yes", "may not be reachable", name + ", anywhere in the park", la, lo,
+                                    db if k == "e" else "", db if k == "d" else "", "terrain only, check access and safety", "", ""])
     print(len(A), "areas", sum(a["n"] for a in A), "parks")
