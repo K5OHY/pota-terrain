@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 import {ground, shade} from './ground.js';
+import {quick} from './quick.js';
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
@@ -61,7 +62,7 @@ async function dots(url) {
 /**
  * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
- * click(s): called with {a, o, m: elevation in meters, e and d: quick scores where there are any, label: the pin's text if one was clicked}.
+ * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
  */
 export async function open(box, o) {
@@ -152,7 +153,7 @@ export async function open(box, o) {
   frame();
 
   // A click, not a drag: on a label it picks that spot, on the ground the place under the pointer.
-  let down = null, here = null; const ray = new T.Raycaster(), ground3 = land.children[0];
+  let down = null, here = null, turnNo = 0; const ray = new T.Raycaster(), ground3 = land.children[0];
   const drop = p => {
     if (here) { marks.splice(marks.indexOf(here), 1); scene.remove(here.g); here.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); here.el.remove(); here = null; }
     if (p) { marks.push(here = mark(p)); height(ex); }
@@ -166,18 +167,24 @@ export async function open(box, o) {
     const c = R.domElement.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), cam);
     const hit = !tag && ray.intersectObject(ground3)[0]; if (!tag && !hit) return;
-    const x = tag ? put(tag.p.o, tag.p.a)[0] : hit.point.x / w + .5, y = tag ? put(tag.p.o, tag.p.a)[1] : hit.point.z / dep + .5;
-    const s = {a: tag ? tag.p.a : B[3] - y * (B[3] - B[1]), o: tag ? tag.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: tag?.p.text};
-    if (G) {
-      const i = Math.min(G.ny - 1, Math.max(0, Math.floor(y * G.ny))) * G.nx + Math.min(G.nx - 1, Math.max(0, Math.floor(x * G.nx)));
-      if (G.E[i] !== -128) { s.e = G.E[i] / 10; s.d = G.D[i] / 10; }
-    }
-    drop(tag ? null : {a: s.a, o: s.o, kind: 'here', text: s.e == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? s.e : o.target === 'd' ? s.d : (s.e + s.d) / 2)} dB`});
-    o.click?.(s);
+    const off = m => Math.hypot(m.g.position.x - hit.point.x, m.g.position.z - hit.point.z);        // inside a pin's ring means that pin
+    const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
+    const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
+    const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text}, n = ++turnNo;
+    if (pin) { drop(null); return void o.click?.(s); }
+    const near = [];                            // the colors around here: their squares can be very wide, so they only say whether this is in the park
+    if (G) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) near.push(G.E[(Math.floor(y * G.ny) + a) * G.nx + Math.floor(x * G.nx) + b]);
+    s.out = near.every(e => e === undefined || e === -128) && !!G; s.wait = true;
+    const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : (q.e + q.d) / 2)} dB`;
+    drop({a: s.a, o: s.o, kind: 'here', text: 'Working it out…'}); o.click?.(s);
+    quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => {
+      if (!live || n !== turnNo) return;
+      here.el.textContent = say(q); o.click?.({...s, ...q, wait: false});
+    });
   });
   if (G && pts) pts.visible = false;
   const north = () => {                        // turn back to north at the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); cam.position.set(ctl.target.x, cam.position.y, ctl.target.z + r); ctl.update();
   };
-  return {auto, north, clear: () => drop(null), dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, north, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }

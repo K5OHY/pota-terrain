@@ -52,7 +52,7 @@ function warp(src, [, s, , n], width) {              // with a thin outline arou
 
 /**
  * o: {color(dB) -> css, db(dB) -> text, pick(id), url(park) -> its ground scores or null}
- * Returns {area(A, parks), show(list, target), select(id, bring), around(lat, lon, miles)}.
+ * Returns {area(A, parks), parks(list), show(list, target), select(id, bring), around(lat, lon, miles)}.
  */
 export function create(el, o) {
   const map = L.map(el, {zoomSnap: .25, zoomDelta: 1, wheelPxPerZoomLevel: 130, maxZoom: 17, minZoom: 3, zoomControl: false, attributionControl: false});
@@ -62,7 +62,7 @@ export function create(el, o) {
   const base = {Relief: relief, Topo: L.tileLayer(USGS + 'USGSTopo/MapServer/tile/{z}/{y}/{x}', usgs), Satellite: L.tileLayer(USGS + 'USGSImageryOnly/MapServer/tile/{z}/{y}/{x}', usgs)};
   for (const [name, z, events] of [['borders', 250, 'none'], ['shapes', 300, 'none'], ['words', 450, 'none'], ['spots', 660, 'none']]) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = events; }
   let kind = 'Relief', A = null, all = [], list = [], target = 'e', sel = null, home = null, places = [];
-  const marks = new Map(), shapes = new Map(), loaded = new Map(), group = L.layerGroup().addTo(map), spots = L.layerGroup().addTo(map);
+  const marks = new Map(), shapes = new Map(), loaded = new Map(), group = L.layerGroup().addTo(map), spots = L.layerGroup().addTo(map), place = L.layerGroup().addTo(map);
 
   // --- buttons: whole area, and the three backgrounds
   const bar = L.control({position: 'topright'}); bar.onAdd = () => {
@@ -173,7 +173,7 @@ export function create(el, o) {
 
   return {
     area(a, parks) {
-      A = a; all = parks; list = []; sel = null; group.clearLayers(); spots.clearLayers(); const [w, e, s, n] = a.edges; home = L.latLngBounds([[s, w], [n, e]]); map.closePopup();
+      A = a; all = parks; list = []; sel = null; group.clearLayers(); spots.clearLayers(); place.clearLayers(); const [w, e, s, n] = a.edges; home = L.latLngBounds([[s, w], [n, e]]); map.closePopup();
       const el = parks.flatMap(p => Object.values(p.m).map(m => m.b.z / 3.28084)).sort((x, y) => x - y), at = q => el[Math.floor(q * (el.length - 1))] ?? 0;
       relief.range = [at(.02), Math.max(at(.02) + 120, at(.98) * 1.08)];
       for (const s of shapes.values()) s.remove(); shapes.clear(); loaded.clear(); map.invalidateSize({pan: false}); map.fitBounds(home, {animate: false});
@@ -193,6 +193,12 @@ export function create(el, o) {
       else if (p && bring && !map.getBounds().contains([p.la, p.lo])) map.panTo([p.la, p.lo]);
       words(); draw(); pins();
     },
-    around(la, lo, miles) { if (la === undefined) map.fitBounds(home); else map.fitBounds(L.latLng(la, lo).toBounds(miles * 2 * 1609)); }
+    parks(l) { all = l; },                      // the area's own, plus any from next door
+    around(la, lo, miles) {
+      place.clearLayers(); if (la === undefined) return void map.fitBounds(home);
+      const r = miles * 1609.34; map.fitBounds(L.latLng(la, lo).toBounds(r * 2));
+      L.circle([la, lo], {radius: r, pane: 'borders', color: '#3b9dff', weight: 2, opacity: .8, fill: false, interactive: false}).addTo(place);
+      L.marker([la, lo], {pane: 'spots', interactive: false, keyboard: false, icon: L.divIcon({className: 'me', iconSize: [0, 0], html: '<i></i>'})}).addTo(place);
+    }
   };
 }

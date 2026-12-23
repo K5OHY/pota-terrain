@@ -90,7 +90,7 @@ Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on 
 
 `scoring/ground.py` puts a grid of points over the whole park, roads or not, and scores each with the quick formula. Open water is left out. The 40 leading places, well apart, then race on the engine, followed by the ground around the winners, which gives "Best anywhere in the park". "Worst anywhere" is found the same way from 9 places. If a road or trail spot scores better, that one takes the label. The best spot anywhere is chosen for its terrain alone, so there may be no safe or legal way to reach it, and the page says so. In very large parks the grid points are far apart, so a better spot can sit between them.
 
-Clicking the ground in the 3D view reads the quick score at that point. Clicking a label shows that spot. The link to Terrain Lab gives the full calculation.
+Clicking the ground in the 3D view works out the quick score at that exact point in the browser (`quick.js`, with tables from `scoring/tables.py`). On 119 spots in the Black Hills area it was within 0.5 dB of the full score half the time and within 1.4 dB nine times out of ten. The colors are coarser: in the largest parks one square is hundreds of meters wide, and near the best spots it is typically off by about 4 dB. Clicking a label shows that spot. The link to Terrain Lab gives the full calculation.
 
 The quick formula reads much too low on poor ground: a spot it puts at -7 dB usually scores about -2 dB on the engine. A correction curve from about 54,000 spots scored both ways in Kansas, Oklahoma and New Mexico is applied to the colors. Rankings and labels never use the quick numbers.
 
