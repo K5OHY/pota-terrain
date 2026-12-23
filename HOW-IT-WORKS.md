@@ -92,7 +92,7 @@ Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on 
 
 Clicking the ground in the 3D view runs the engine itself at that exact point, in the browser, with the same five-point average as the labeled spots (`quick.js`, with tables from `scoring/tables.py`). The engine there is `scoring/fast/hfta.c`, a port of the OpenHFTA core to C that `scoring/fast/build.sh` compiles for browsers. On 1,920 spots from 80 map tiles around the country the port was within 0.3 dB of the original nine times out of ten. Browser clicks use a different copy of the elevation data, so on 136 labeled spots in nine states they were within 0.5 dB of the full score half the time and within 1.6 dB nine times out of ten. A labeled spot is the best of many, so clicks beside it usually read a little lower.
 
-The quick formula reads much too low on poor ground: a spot it puts at -7 dB usually scores about -2 dB on the engine. A correction curve from about 54,000 spots scored both ways in Kansas, Oklahoma and New Mexico is applied to the colors. Rankings and labels never use the quick numbers.
+The quick formula reads close to average nearly everywhere: good ground looks too poor and poor ground too good. So it only picks which places to try. `scoring/colors.py` then colors every park again with the C port of the engine, run at each grid point toward every target, and follows up the best points. It also tries every mapped road and trail spot (up to 9,000 in the largest parks) toward each DX region. Labels only move when the original engine confirms a better spot. In 22 areas checked this way, the best single-region spots gained 0.1 to 0.3 dB on average and up to 5.7 dB.
 
 To make them: push `main` to `ground/<area>` once `results/<area>` exists. The colors land on `shade/<area>`.
 
@@ -101,6 +101,8 @@ To make them: push `main` to `ground/<area>` once `results/<area>` exists. The c
 The long-haul score averages six regions, but the side of a hill that helps toward Europe can hurt toward Japan. `scoring/region.py` repeats the search for each region alone: every mapped spot gets the quick formula, the leaders race on the engine, and the winner gets the same five-point average as the main scores. The best spot the full search had already tried for that region is always one of the candidates. One region is one heading, so its quick estimates are rougher: half are within 0.7 dB of the full score and nine in ten within 2.5 dB. The labeled spots have the full score.
 
 To make them: push `main` to `region/<area>` once `results/<area>` exists. They land on `regions/<area>`, and `python scoring/site.py regions <area> <folder>` puts them on the page as `r/<area>-<region>.json` (spots) and `q/<area>-<park>.gz` (colors).
+
+For the engine colors, push `main` to `colors/<area>` after both of those exist. The new colors and spots go back onto `shade/<area>` and `regions/<area>`.
 
 ## Parks with the same name
 
