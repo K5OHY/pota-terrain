@@ -208,6 +208,22 @@
 ]
 },
 {
+"id": "il",
+"label": "Illinois",
+"where": "Illinois",
+"state": true,
+"n": 213,
+"grid": "EM59",
+"us": 270,
+"aspect": 0.6271,
+"edges": [
+-91.563,
+-86.97,
+36.92,
+42.558
+]
+},
+{
 "id": "in",
 "label": "Indiana",
 "where": "Indiana",
@@ -256,6 +272,22 @@
 ]
 },
 {
+"id": "ky",
+"label": "Kentucky",
+"where": "Kentucky",
+"state": true,
+"n": 184,
+"grid": "EM77",
+"us": 270,
+"aspect": 2.2157,
+"edges": [
+-89.622,
+-81.915,
+36.447,
+39.198
+]
+},
+{
 "id": "la",
 "label": "Louisiana",
 "where": "Louisiana",
@@ -285,6 +317,22 @@
 -66.9,
 42.931,
 47.51
+]
+},
+{
+"id": "md",
+"label": "Maryland",
+"where": "Maryland",
+"state": true,
+"n": 180,
+"grid": "FM18",
+"us": 270,
+"aspect": 1.8315,
+"edges": [
+-79.537,
+-75.0,
+37.841,
+39.773
 ]
 },
 {
@@ -448,6 +496,22 @@
 ]
 },
 {
+"id": "oh",
+"label": "Ohio",
+"where": "Ohio",
+"state": true,
+"n": 274,
+"grid": "EN80",
+"us": 270,
+"aspect": 0.834,
+"edges": [
+-84.87,
+-80.469,
+38.353,
+42.375
+]
+},
+{
 "id": "ok",
 "label": "Oklahoma",
 "where": "Oklahoma",
@@ -461,6 +525,38 @@
 -94.381,
 33.569,
 37.052
+]
+},
+{
+"id": "pa",
+"label": "Pennsylvania",
+"where": "Pennsylvania",
+"state": true,
+"n": 481,
+"grid": "FN11",
+"us": 270,
+"aspect": 1.5432,
+"edges": [
+-80.571,
+-74.64,
+39.67,
+42.566
+]
+},
+{
+"id": "ri",
+"label": "Rhode Island",
+"where": "Rhode Island",
+"state": true,
+"n": 60,
+"grid": "FN41",
+"us": 270,
+"aspect": 0.67,
+"edges": [
+-71.942,
+-71.071,
+41.097,
+42.069
 ]
 },
 {
