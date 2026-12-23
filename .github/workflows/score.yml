@@ -1,0 +1,86 @@
+# Score one area. Push a branch named score/<area> (for example score/rc) and the results land on results/<area>.
+name: Score an area
+on:
+  push:
+    branches: ["score/*"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  AREA: ${{ github.ref_name }}
+  SHARDS: 8
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: scoring/prep.sh "${AREA#score/}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-data
+          retention-days: 3
+          path: |
+            run/*/area.json
+            run/*/work/bounds.pkl
+            run/*/work/roads.pkl
+            run/*/work/reach.pkl
+            run/*/work/div.parquet
+  score:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
+      - run: scoring/engine.sh
+      - uses: actions/download-artifact@v4
+        with: { name: map-data, path: run }
+      - name: Score this share of the parks
+        run: |
+          export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem
+          cd "run/${AREA#score/}"
+          python ../../scoring/dem.py ${{ matrix.shard }} $SHARDS
+          python ../../scoring/search.py ${{ matrix.shard }} $SHARDS
+      - uses: actions/upload-artifact@v4
+        with: { name: "scores-${{ matrix.shard }}", path: "run/*/work/res/*.pkl", retention-days: 7 }
+  finish:
+    needs: score
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { name: map-data, path: run }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "scores-*", merge-multiple: true, path: run }
+      - name: Draw the maps and write the page's data
+        run: |
+          export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/out
+          mkdir -p out/s; cd "run/${AREA#score/}"
+          python ../../scoring/dem.py area
+          for s in export sheets relief; do python ../../scoring/$s.py; done
+          tar czf ../../out/scores.tgz work/res
+      - name: Save to the results branch
+        run: |
+          a="${AREA#score/}"; mv out /tmp/out
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "results/$a"; git rm -rqf . ; cp -r /tmp/out/. .
+          git add ./*.json ./*.jpg s scores.tgz; git commit -qm "Scores for $a from ${GITHUB_SHA::7}"; git push -qf origin "results/$a"
