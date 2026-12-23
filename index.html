@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POTA terrain ranking</title>
+<meta name="description" content="Best spots and spots to avoid in 680 Parks on the Air parks, ranked by how the terrain helps or blocks your 20 m signal. Texas, the Black Hills and Walla Walla.">
+<link rel="canonical" href="https://k5ohy.github.io/pota-terrain/">
+<meta property="og:title" content="POTA terrain ranking"><meta property="og:description" content="Best spots and spots to avoid in 680 Parks on the Air parks, ranked by how the terrain helps or blocks your 20 m signal. Texas, the Black Hills and Walla Walla."><meta property="og:type" content="website"><meta property="og:url" content="https://k5ohy.github.io/pota-terrain/"><meta property="og:image" content="https://k5ohy.github.io/pota-terrain/preview.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315202a'/%3E%3Cpath d='M3 25l9-15 6 9 4-5 7 11z' fill='%23f0a63a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e151c;--card:#15202a;--card2:#1a2733;--line:#24323f;--line2:#33475a;--ink:#e6edf2;--mute:#9fb0bf;--teal:#5ec8d8;--amber:#f0a63a;--good:#5fd08f;--bad:#ff7b6b;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1320px;margin:auto;padding-inline:max(16px,2.4vw)}
+header{padding-block:22px 14px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 8px;font-weight:700;letter-spacing:-.6px;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:76ch}
+h2{font-size:21px;margin:0 0 4px;line-height:1.2}h3{font-size:15px;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;color:var(--mute);background:none;border:0;border-radius:6px;padding:0 13px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1a1206}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;height:46px;padding:0 11px;width:100%}
+#near,#q{min-width:0;width:165px}#type{width:210px}#area{width:330px;max-width:100%}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;padding-block:18px;align-items:start}
+#map{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#0c141c center/100% 100%}
+#map button{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:0;background:none;padding:0;cursor:pointer}
+#map button::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c);border:1px solid #0b1117}
+#map button.top::before{inset:3.5px;border:1.5px solid #fff}
+#map button.on{z-index:5}#map button.on::before{inset:0;border:3px solid #fff}
+#map b{position:absolute;font:600 12px var(--mono);left:21px;top:3px;color:#fff;text-shadow:0 0 3px #000,0 0 5px #000;pointer-events:none}
+.key{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--mute)}
+.key em{font-style:normal;margin-right:4px}.key span{font-family:var(--mono);white-space:nowrap}
+.key i{flex:1;height:9px;max-width:260px;border-radius:5px;background:linear-gradient(90deg,#c22f4e,#8a5a78 25%,#5c7488 50%,#5ec8d8 66%,#f0d060 83%,#ff8a3a)}
+#park{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pic{position:relative}.rel{aspect-ratio:720/460;background:#0c141c;background-size:300% 400%}
+.pin{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+.pin b{font:600 13px Inter;background:var(--amber);color:#1a1206;border-radius:6px;padding:2px 8px;white-space:nowrap}.pin.h b{background:var(--teal);color:#06222a}
+.pin.h{transform:translate(-50%,0)}.pin.h b{order:2}.pin.v b{background:#c22f4e;color:#fff}.pin.v::after{border-top-color:#c22f4e!important}.spot.v h3 em{color:#ff8fa3}.pin::after{content:"";border:6px solid transparent;border-top:9px solid var(--amber);border-bottom:0}.pin.h::after{order:1;border-top:0;border-bottom:9px solid var(--teal)}
+.pic small{position:absolute;right:8px;bottom:8px;background:#0e151cd0;border-radius:6px;padding:3px 8px;font-size:13px}
+.pb{padding:14px 16px 16px;display:grid;gap:14px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.spot{background:var(--card2);border-radius:10px;padding:12px 13px;display:grid;gap:7px;align-content:start}
+.spot h3 em{font-style:normal;color:var(--amber)}.spot.h h3 em{color:var(--teal)}
+.big{display:flex;gap:18px}.big div{font-size:13px;color:var(--mute)}.big b{display:block;font:600 23px/1.15 var(--mono);color:var(--ink)}
+.spot p{margin:0;font-size:14px;color:#c6d3dd}
+.co{font:500 14px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.lk{display:flex;flex-wrap:wrap;gap:0 16px}.lk a,.lk button{color:var(--amber);font:600 14px Inter,sans-serif;background:none;border:0;padding:0;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+.reg{display:grid;gap:5px}.reg div{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:9px;align-items:center;font-size:14px}
+.reg i{height:9px;border-radius:5px;background:var(--teal);justify-self:start;min-width:2px}.reg .neg i{background:var(--bad)}.reg span:last-child{font-family:var(--mono);text-align:end}
+.warn{margin:0;font-size:14px;background:#33270f;color:#f6d9a3;border-radius:8px;padding:8px 11px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:start;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:0 8px;border-bottom:1px solid var(--line);height:46px}
+.n{text-align:end;font-family:var(--mono);white-space:nowrap}th.n{font-family:inherit}
+td:first-child{color:var(--mute);font-family:var(--mono);width:44px}
+#list tr{cursor:pointer}#list tr:hover{background:var(--card)}#list tr.on{background:var(--card2)}
+#list button{font:600 15px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;text-align:start;cursor:pointer;min-height:40px}
+#list small{color:var(--mute);font-weight:400;font-size:13px;margin-left:7px}
+.lead{color:var(--amber)!important;font-weight:600}
+#more{font:600 15px Inter;background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;min-height:46px;padding:0 20px;margin-top:14px;cursor:pointer}
+footer{border-top:1px solid var(--line);margin-top:34px;padding-block:26px 50px;color:#c6d3dd}
+footer .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px 34px}footer p{margin:0 0 9px;font-size:14.5px}footer h3{color:var(--ink);font-size:16px}
+footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margin-top:16px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opt{display:none}#list small{display:block;margin:0}.seg button{padding:0 10px}#near,#q,#type,#area{width:100%}.f:first-child{flex-basis:100%}.seg button{padding:0 8px;flex:1}.f{flex:1 1 45%}.f.full{flex-basis:100%}td{padding:4px 6px}}
+</style></head><body>
+<div class="w"><header><h1 id="ttl">POTA terrain ranking</h1>
+<p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a dipole at 30 ft on 20 m.</p></header>
+<div class="bar">
+<label class="f">Area<select id="area"><option value="rc">Black Hills, 200 mi of Rapid City</option><option value="ww">Within 150 mi of Walla Walla</option><option value="tx">Texas</option></select></label>
+<div class="f full"><span id="l1">Rank by</span><div class="seg" id="tgt" role="group" aria-labelledby="l1"><button data-v="e">Eastern US</button><button data-v="d">Long-haul DX</button><button data-v="b">Both</button></div></div>
+<div class="f full"><span id="l3">Show</span><div class="seg" id="mode" role="group" aria-labelledby="l3"><button data-v="best">Best spots</button><button data-v="worst">Spots to avoid</button><button data-v="gap">Biggest gap</button></div></div>
+<div class="f full"><span id="l2">Get there by</span><div class="seg" id="acc" role="group" aria-labelledby="l2"><button data-v="drive">Car</button><button data-v="any">Car or on foot</button></div></div>
+<label class="f">Park type<select id="type"></select></label>
+<label class="f">Near (grid or lat, lon)<input id="near" placeholder="EM12kp" autocomplete="off" spellcheck="false"></label>
+<label class="f">Within<select id="rad"><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="200">200 miles</option></select></label>
+<label class="f">Find a park<input id="q" type="search" placeholder="Name or US-3022" autocomplete="off"></label></div>
+<section class="main"><div><div id="map" aria-label="Relief map with a dot for each park"></div><div class="key"><em>dB over flat ground</em><span>−12</span><i></i><span>+10 or more</span></div></div><article id="park" aria-live="polite"><div class="pb"><p class="sub">Loading the parks…</p></div></article></section>
+<section><div class="lh"><h2 id="lt">Ranking</h2><p class="sub" id="cnt"></p></div>
+<table><thead><tr><th>#</th><th>Park</th><th class="opt">Type</th><th class="n opt" id="dh"></th><th class="n" id="h1c"></th><th class="n opt" id="h2c"></th><th class="n" id="h3c"></th></tr></thead><tbody id="list"></tbody></table><button id="more">Show all parks</button></section></div>
+<footer><div class="w"><div class="g" id="notes">
+<div><h3>How the score works</h3><p>Each spot was run through the same terrain engine as HFTA Terrain Lab, along the headings to each target, using USGS elevation data out to 4.4 km. The pattern is weighted by the angles signals actually arrive at, then compared with flat ground. A direction blocked by a hill counts as −12 dB at worst.</p><p><b>Eastern US</b> is 28 metro areas from Chicago to Miami to Boston, weighted by population. <b>Long-haul DX</b> is the average of Europe, Japan, South America, southern Africa, Australia/Pacific and South Asia.</p></div>
+<div><h3>How spots were picked</h3><p>Car spots lie on a mapped road inside the park. Highways and roads marked private are left out. On-foot spots lie on a mapped trail, dirt track or closed road. A few parks have no road mapped inside; there the spot is near an outside road or on open ground, and the park card says so.</p><p>The score averages the spot and four points 65 ft around it, after dropping the highest and lowest, so it doesn't hang on one lucky point. A few parks have only dirt tracks, so their car spot is on one. Roads with no mapped link to a public road count as on foot, and the card warns when a gate is mapped on the way in.</p></div>
+<div><h3>Spots to avoid</h3><p>The avoid spot is the worst place found on the same roads and trails, usually a canyon or valley floor with a hill between you and the target. Typical is the middle score of about 14 random spots in the park.</p><p>−12 dB is the lowest score given: the hill has blocked the path. Ties at −12 are ordered by the typical spot, so parks that are poor nearly everywhere come first.</p><p>In very large forests, 9,000 road spots and 9,000 trail spots are checked, then the ground around the best and worst of them.</p></div>
+<div><h3>What it can't tell you</h3><p>This ranks terrain, not signal reports, and parks within about 1 dB of each other are a tie. Checking nine headings at three parks against a different elevation dataset moved single headings by 0.4 to 2.8 dB. Conditions, noise, trees, buildings, distance and power aren't in it. The dipole is assumed broadside to each target, and a vertical will behave differently.</p><p>Always check that a spot is open, legal and safe before setting up. Many state wildlife areas need a permit (in Texas, from Parks and Wildlife), and refuges and historic sites close areas.</p></div></div>
+<p>By K5OHY. <a href="https://hfta-terrain-lab.onrender.com/">Check any other spot in HFTA Terrain Lab</a>, or <a href="pota-spots.csv" download>download all the spots as a spreadsheet</a>. Boundaries and roads include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p><p class="src" id="src"></p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const REG={EU:'Europe',JA:'Japan',SA:'South America',AF:'Southern Africa',OC:'Australia/Pacific',AS:'South Asia'};
+const AREA={rc:{img:'rc.jpg',b:[-107.4445,-99.0175,41.0537,47.1073],r:1,in:'the Black Hills area',p:'DN84'},ww:{img:'ww.jpg',b:[-121.6148,-115.0712,43.7945,48.3347],r:1,in:'the Walla Walla area',p:'DN06'},tx:{img:'texas.jpg',b:[-107,-93.2,25.6,36.8],r:1532/1455,in:'Texas',p:'EM12kp'}};
+const S={t:'e',a:'drive',m:'best',ar:'rc',type:'',all:false,sel:null};let P=[],shown=[];const cache={};
+const type=n=>/BLM/.test(n)?'BLM land':/Fish Hatchery|Fishing Lake/.test(n)?'Fishing lake or hatchery':/National Historic|Monument|Memorial|Battlefield|State Historic|Historical/.test(n)?'Historic site':/Wildlife Management|Wildlife Area|Wildlife Habitat|Game Production/.test(n)?'Wildlife management area':/Wildlife Refuge/.test(n)?'Wildlife refuge':/Forest|Grassland|Nature Reserve/.test(n)?'Forest or grassland':/Wilderness/.test(n)?'Wilderness':/National/.test(n)?'National park':/Recreation Area/.test(n)?'State recreation area':/State Park/.test(n)?'State park':'State natural area';
+const val=(s,t=S.t)=>t==='e'?s.e:t==='d'?s.d:(s.e+s.d)/2;
+const end=(p,w)=>{const c=[],k=(w?'w':'')+S.t;if(p.m.drive)c.push([p.m.drive[k],'drive']);if(S.a==='any'&&p.m.walk)c.push([p.m.walk[k],'walk']);if(!c.length)return null;c.sort((a,b)=>(w?-1:1)*(val(b[0])-val(a[0])));return{s:c[0][0],m:c[0][1]}},best=p=>end(p,false);
+const mix=v=>{const st=[[-12,194,47,78],[-6,138,90,120],[0,92,116,136],[3,94,200,216],[6.5,240,208,96],[10,255,138,58]];v=Math.max(-12,Math.min(10,v));let i=0;while(i<4&&v>st[i+1][0])i++;const a=st[i],b=st[i+1],k=(v-a[0])/(b[0]-a[0]);return`rgb(${[1,2,3].map(j=>Math.round(a[j]+(b[j]-a[j])*k))})`};
+const loc=t=>{t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)$/);if(m)return[+m[1],+m[2]];if(!/^[a-r]{2}\d\d([a-x]{2})?$/i.test(t))return null;t=t.toUpperCase();const c=i=>t.charCodeAt(i)-65;let lo=c(0)*20-180+ +t[2]*2,la=c(1)*10-90+ +t[3];return t.length===6?[la+(c(5)+.5)/24,lo+(c(4)+.5)/12]:[la+.5,lo+1]};
+const miles=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 7917.5*Math.asin(Math.sqrt(x))};
+const KIND={service:'park road',residential:'local road',unclassified:'park or county road',tertiary:'through road',living_street:'local road',track:'dirt track',unknown:'mapped road',grounds:'on the grounds (small site)','edge near road':'inside the edge, near an outside road','no road or trail mapped':'no road or trail mapped here',primary:'highway roadside',secondary:'highway roadside',path:'trail',footway:'foot path',steps:'trail steps',bridleway:'horse trail',cycleway:'bike path',pedestrian:'walkway','closed road':'closed or private road, on foot'};
+const spot=(s,m,v)=>{const h=m==='walk',brg=S.t==='d'?40:S.ar==='tx'?60:95;return`<div class="spot ${v?'v':h?'h':''}"><h3><em>${v?`Avoid (${h?'on foot':'by car'})`:h?'Best on foot':'Best by car'}</em></h3><div class="big"><div><b>${f(s.e)}</b>dB East</div><div><b>${f(s.d)}</b>dB DX</div></div><p>${esc(KIND[s.k]||s.k).replace(/^./,c=>c.toUpperCase())}${s.r?`, ${esc(s.r)}`:''}. Elevation ${s.z.toLocaleString('en-US')} ft.</p>${s.gt?`<p style="color:#f6d9a3">${s.gt===1?'A gate is mapped on the road in. It may be locked.':'No link to a public road is mapped. You may not be able to drive in.'}</p>`:''}<p>Moving 65 ft changes it: East ${f(s.el[0])} to ${f(s.el[1])}, DX ${f(s.dl[0])} to ${f(s.dl[1])}.</p><div class="co">${s.a}, ${s.o}</div><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${s.a},${s.o}">Google Maps</a><a href="https://hfta-terrain-lab.onrender.com/#lat=${s.a}&lon=${s.o}&brg=${brg}&ant=dipole&band=20m&h=30">Terrain Lab</a><button data-copy="${s.a}, ${s.o}">Copy</button></div></div>`};
+const card=()=>{const p=P.find(x=>x.id===S.sel);if(!p){$('park').innerHTML='<div class="pb"><p class="sub">No park matches these filters. Widen the distance or clear the search.</p></div>';return}
+const X=end(p,true),D=p.m.drive&&p.m.drive[S.t],W=p.m.walk&&p.m.walk[S.t],b=best(p)||{s:W,m:'walk'},t=p.ty;let w='';
+if(p.acc==='XA')w='Listed by USGS as closed to the public. Confirm access before you go.';else if(t==='Wildlife management area')w='Wildlife areas can need a permit or close for hunting. Check the rules first.';else if(t==='Wildlife refuge')w='Refuges often limit where you can stop. Check with the refuge office.';
+if(p.src==='pin')w=(w?w+' ':'')+'No boundary found, so only the ground within about 800 ft of the POTA pin was checked. The site itself may be smaller, so this park is listed but not ranked.';
+const pin=(s,h,v)=>s?`<div class="pin ${v?'v':h?'h':''}" style="left:${s.x}%;top:${s.y}%"><b>${v?'Avoid':h?'On foot':'Car'} ${f(val(s))}</b></div>`:'';
+const R=Object.entries(b.s.g).sort((x,y)=>y[1]-x[1]);
+$('park').innerHTML=`<div class="pic"><div class="rel" role="img" aria-label="Relief close-up of ${esc(p.n)} with its boundary, roads and best spots" style="background-image:url(s/${S.ar}-${String(p.s[0]).padStart(2,'0')}.jpg);background-position:${p.s[1]*50}% ${p.s[2]/3*100}%"></div>${X&&b&&val(b.s)-val(X.s)>=1?pin(X.s,0,1):''}${pin(W,1)}${pin(D,0)}<small>${p.mi<10?p.mi.toFixed(1):Math.round(p.mi)} miles across</small></div><div class="pb"><div><h2>${esc(p.n)}</h2><p class="sub">${p.id}, ${t.toLowerCase()}. <a style="color:var(--amber)" href="https://pota.app/#/park/${p.id}">POTA page</a></p></div>${w?`<p class="warn">${w}</p>`:''}<div class="spots">${D?spot(D,'drive'):''}${W?spot(W,'walk'):''}${X?spot(X.s,X.m,1):''}</div><div><h3>DX by region from the ${b.m==='walk'?'on-foot':'car'} spot, dB vs flat ground</h3><div class="reg">${R.map(([k,v])=>`<div class="${v<0?'neg':''}"><span>${REG[k]}</span><i style="width:${Math.min(100,Math.abs(v)/13*100)}%"></i><span>${f(v)}</span></div>`).join('')}</div></div></div>`};
+const TN={e:'the eastern US',d:'long-haul DX',b:'the East and DX combined'};
+const typ=p=>{const m=p.m[p.b.m];return S.t==='e'?m.te:S.t==='d'?m.td:(m.te+m.td)/2};
+const draw=keep=>{const at=loc($('near').value),q=$('q').value.trim().toLowerCase(),R=+$('rad').value;
+for(const p of P){p.b=best(p);p.w=end(p,true);p.v=!p.b?null:S.m==='best'?val(p.b.s):S.m==='worst'?val(p.w.s):val(p.b.s)-val(p.w.s);p.di=at?miles(at,[p.la,p.lo]):null}
+const all=P.filter(p=>p.b&&(!S.type||p.ty===S.type)&&(!at||p.di<=R)).sort((a,b)=>(a.src==='pin')-(b.src==='pin')||(S.m==='worst'?a.v-b.v:b.v-a.v)||typ(a)-typ(b));all.forEach((p,i)=>p.rk=p.src==='pin'?999:i+1);
+shown=all.filter(p=>!q||(p.n+' '+p.id).toLowerCase().includes(q));
+if(!keep||!shown.some(p=>p.id===S.sel))S.sel=shown[0]?.id||null;
+const A=AREA[S.ar],nm=p=>p.n.replace(/ (Natural )?State (Park|Conservation Area)$/,''),wh=at||S.type?'this list':A.in;
+$('ttl').textContent=!all.length?'POTA terrain ranking':S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
+$('near').setCustomValidity('');const bad=$('near').value.trim()&&!at;
+$('cnt').textContent=bad?'Type a grid square like EM12 or EM12kp, or lat, lon':`${shown.length} parks${at?` within ${R} miles`:''}, ${S.a==='drive'?'spots by car':'spots by car or on foot'}`;
+$('lt').textContent={best:'Best spots',worst:'Spots to avoid, worst first',gap:'Biggest gap between best and worst'}[S.m]+' for '+TN[S.t];$('h1c').textContent='Best';$('h2c').textContent='Typical';$('h3c').textContent='Worst';$('dh').textContent=at?'Miles':'';
+const n=S.all||q||at?shown.length:25;$('more').hidden=n>=shown.length;$('more').textContent=`Show all ${shown.length} parks`;
+$('list').innerHTML=shown.slice(0,n).map(p=>`<tr data-id="${p.id}" class="${p.id===S.sel?'on':''}"><td>${p.rk===999?'–':p.rk}</td><td><button>${esc(p.n)}</button><small>${p.id}${p.src==='pin'?', boundary unknown':p.b.m==='walk'?', on foot':''}</small></td><td class="opt" style="color:var(--mute);font-size:14px">${p.ty}</td><td class="n opt">${at?Math.round(p.di):''}</td><td class="n ${S.m!=='worst'?'lead':''}">${f(val(p.b.s))}</td><td class="n opt" style="color:var(--mute)">${f(typ(p))}</td><td class="n ${S.m!=='best'?'lead':''}">${f(val(p.w.s))}</td></tr>`).join('');
+$('map').innerHTML=[...shown].reverse().map(p=>`<button data-id="${p.id}" title="${esc(p.n)} ${f(p.v)} dB" aria-label="${esc(p.n)} ${f(p.v)} dB" class="${p.rk<=10?'top ':''}${p.id===S.sel?'on':''}" style="--c:${mix(S.m==='gap'?val(p.b.s):p.v)};left:${(p.lo-A.b[0])/(A.b[1]-A.b[0])*100}%;top:${(A.b[3]-p.la)/(A.b[3]-A.b[2])*100}%">${p.rk<=5?`<b>${p.rk}</b>`:''}</button>`).join('')+'';card();
+for(const[g,k]of[['tgt','t'],['acc','a'],['mode','m']])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===S[k])};
+const pick=(id,go)=>{S.sel=id;document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('on',e.dataset.id===id));card();if(go)$('park').scrollIntoView({block:'nearest'})};
+$('tgt').onclick=e=>{const v=e.target.dataset.v;if(v){S.t=v;draw()}};$('mode').onclick=e=>{const v=e.target.dataset.v;if(v){S.m=v;draw()}};$('area').onchange=e=>load(e.target.value);$('acc').onclick=e=>{const v=e.target.dataset.v;if(v){S.a=v;draw()}};
+$('type').onchange=e=>{S.type=e.target.value;draw()};$('near').oninput=$('q').oninput=()=>draw();$('rad').onchange=()=>draw();$('more').onclick=()=>{S.all=true;draw(true)};
+$('map').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,innerWidth<900)};$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)};
+$('park').onclick=e=>{const c=e.target.dataset.copy;if(c)navigator.clipboard.writeText(c).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
+addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>{const d=p.m.drive&&p.m.drive.b,w=p.m.walk&&p.m.walk.b,o={Park:p.n,Ref:p.id,Type:p.ty};if(d)Object.assign(o,{'Car East dB':f(d.e),'Car DX dB':f(d.d),'Car spot':d.a+', '+d.o});if(p.w)Object.assign(o,{'Avoid':f(val(p.w.s)),'Avoid spot':p.w.s.a+', '+p.w.s.o});if(w)Object.assign(o,{'Foot East dB':f(w.e),'Foot DX dB':f(w.d),'Foot spot':w.a+', '+w.o});return o})));
+const setup=d=>{P=d;for(const p of P){p.ty=type(p.n);p.n=p.n.replace(/ BLM Recreation Management Area$/,'').replace(/ Wildlife Area State Fish and Wildlife Area$/,' Wildlife Area').replace(/ Wilderness Wilderness Area$/,' Wilderness Area');const q=(p.m.drive||p.m.walk).b;p.la=q.a;p.lo=q.o}S.type='';S.all=false;S.sel=null;$('near').value='';$('q').value='';const A=AREA[S.ar];$('map').style.backgroundImage=`url(${A.img})`;$('map').style.aspectRatio=A.r;$('near').placeholder=A.p;$('area').value=S.ar;
+$('type').innerHTML='<option value="">All types</option>'+[...new Set(P.map(p=>p.ty))].sort().map(t=>`<option>${t}</option>`).join('');draw()};
+const load=a=>{S.ar=a;try{history.replaceState(null,'','#'+a)}catch{}if(cache[a])return setup(cache[a]);fetch(a+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache[a]=d;if(S.ar===a)setup(d)}).catch(()=>{$('park').innerHTML='<div class="pb"><p>The park data didn\'t load. Reload the page to try again.</p></div>'})};
+const hash=()=>{const h=location.hash.slice(1);return AREA[h]?h:null};addEventListener('hashchange',()=>{const h=hash();if(h&&h!==S.ar)load(h)});load(hash()||'rc');
+$('src').textContent='Data: POTA park list (Dec 22, 2026); boundaries, roads and trails from Overture Maps and © OpenStreetMap contributors, plus USGS PAD-US 4.1; USGS 3DEP elevation; OpenHFTA engine. Not scored: trails, rivers and byways, which are routes rather than areas, and Cibola National Forest, whose Texas land is its national grasslands, scored separately.';
+}</script></body></html>

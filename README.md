@@ -1,0 +1,27 @@
+# POTA terrain ranking
+
+Where to set up in a Parks on the Air park, and where not to, judged by how the ground helps or blocks a 20 m signal.
+
+**Open the maps: https://k5ohy.github.io/pota-terrain/**
+
+| Area | Parks scored |
+| --- | --- |
+| Texas | 218 |
+| Black Hills, 200 miles around Rapid City | 159 |
+| 150 miles around Walla Walla | 303 |
+
+Every park has its best spot by car and on foot, and the spot to avoid, for the eastern US and for long-haul DX. All the spots are also in [pota-spots.csv](pota-spots.csv).
+
+## How it works
+
+- Scores are dB compared with the same antenna over flat ground: a dipole at 30 ft on 20 m, broadside to each target.
+- Terrain comes from USGS 3DEP elevation data and is run through [OpenHFTA](https://github.com/RioDXGroup/openhfta), the engine behind [HFTA Terrain Lab](https://hfta-terrain-lab.onrender.com/).
+- Eastern US is 28 metro areas weighted by population. Long-haul DX is the average of six regions.
+- −12 dB is the lowest score given and means a hill blocks the path.
+- These are terrain calculations, not signal reports. Noise, trees, conditions and power aren't included. Compare parks within an area, not between areas.
+
+Check that a spot is open, legal and safe before you go.
+
+## Data credits
+
+Park list from [POTA](https://pota.app). Boundaries and roads from [Overture Maps](https://overturemaps.org), including data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/). More boundaries from USGS PAD-US 4.1. Elevation from USGS 3DEP. This is an independent project, not affiliated with POTA.
