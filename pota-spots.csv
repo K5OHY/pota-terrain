@@ -4097,6 +4097,1344 @@ Within 150 mi of Walla Walla,US-9999,Coyote Springs State Fish and Wildlife Area
 Within 150 mi of Walla Walla,US-9999,Coyote Springs State Fish and Wildlife Area,yes,car,Avoid for US,45.83564,-119.63405,-0.6,0.3,edge near road,,357
 Within 150 mi of Walla Walla,US-9999,Coyote Springs State Fish and Wildlife Area,yes,car,Avoid for DX,45.83564,-119.63405,-0.6,0.3,edge near road,,357
 Within 150 mi of Walla Walla,US-9999,Coyote Springs State Fish and Wildlife Area,yes,car,Avoid for both,45.83564,-119.63405,-0.6,0.3,edge near road,,357
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Best for US,38.32071,-95.96553,1.4,1.7,service,,1065
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Best for DX,38.31704,-95.95687,1.2,2.2,service,,1069
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Best for both,38.31704,-95.95687,1.2,2.2,service,,1069
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Avoid for US,38.30889,-95.94785,-1.3,-0.7,residential,19th Lane,1044
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Avoid for DX,38.30889,-95.94785,-1.3,-0.7,residential,19th Lane,1044
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,car,Avoid for both,38.30889,-95.94785,-1.3,-0.7,residential,19th Lane,1044
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Best for US,38.32191,-95.91316,1.2,1.7,track,,1079
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Best for DX,38.3218,-95.91391,1.2,2.0,track,,1083
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Best for both,38.3218,-95.91391,1.2,2.0,track,,1083
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Avoid for US,38.3344,-95.95096,-0.2,0.2,track,,1056
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Avoid for DX,38.31456,-95.95652,0.0,0.2,path,Townsite Trail,1058
+Kansas,US-0291,Flint Hills National Wildlife Refuge,yes,on foot,Avoid for both,38.3344,-95.95096,-0.2,0.2,track,,1056
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Best for US,39.65506,-99.22447,2.0,1.7,residential,East Yankee Road,1801
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Best for DX,39.64917,-99.13766,1.9,3.7,residential,,1747
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Best for both,39.64917,-99.13766,1.9,3.7,residential,,1747
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Avoid for US,39.6191,-99.16363,-1.8,-0.2,residential,South Kirwin Lake Road,1739
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Avoid for DX,39.6706,-99.13461,-1.4,-0.5,residential,,1736
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,car,Avoid for both,39.6191,-99.16363,-1.8,-0.2,residential,South Kirwin Lake Road,1739
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Best for US,39.64753,-99.13193,1.2,1.5,unknown,,1751
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Best for DX,39.64753,-99.13193,1.2,1.5,unknown,,1751
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Best for both,39.64753,-99.13193,1.2,1.5,unknown,,1751
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Avoid for US,39.64771,-99.13162,0.5,1.3,unknown,,1748
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Avoid for DX,39.64771,-99.13162,0.5,1.3,unknown,,1748
+Kansas,US-0292,Kirwin National Wildlife Refuge,yes,on foot,Avoid for both,39.64771,-99.13162,0.5,1.3,unknown,,1748
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Best for US,38.25461,-94.67182,2.6,3.6,service,,933
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Best for DX,38.25461,-94.67182,2.6,3.6,service,,933
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Best for both,38.25461,-94.67182,2.6,3.6,service,,933
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Avoid for US,38.25536,-94.67323,-0.6,-0.2,service,,913
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Avoid for DX,38.25534,-94.67364,0.2,-0.3,service,,905
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,car,Avoid for both,38.21787,-94.66776,-0.5,-0.3,residential,,796
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Best for US,38.21593,-94.63431,2.1,3.2,path,Mosaic Trail,817
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Best for DX,38.21705,-94.63141,1.9,3.9,path,Mosaic Trail,815
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Best for both,38.21705,-94.63141,1.9,3.9,path,Mosaic Trail,815
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Avoid for US,38.21729,-94.62344,-1.5,-0.2,path,Turkey Foot Lake Central Trail,785
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Avoid for DX,38.21772,-94.62375,-1.3,-0.3,path,Turkey Foot Lake Central Trail,782
+Kansas,US-0293,Marais Des Cygnes National Wildlife Refuge,yes,on foot,Avoid for both,38.21729,-94.62344,-1.5,-0.2,path,Turkey Foot Lake Central Trail,785
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Best for US,38.21883,-98.50147,0.6,0.5,service,,1741
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Best for DX,38.17247,-98.52849,0.5,0.9,residential,Northeast 120th Avenue,1757
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Best for both,38.17247,-98.52849,0.5,0.9,residential,Northeast 120th Avenue,1757
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Avoid for US,38.07111,-98.4725,-0.4,-0.2,unclassified,North Salt Marsh Road,1788
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Avoid for DX,38.10096,-98.45542,-0.3,-0.2,residential,,1772
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,car,Avoid for both,38.07111,-98.4725,-0.4,-0.2,unclassified,North Salt Marsh Road,1788
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Best for US,38.17253,-98.52849,0.5,0.9,track,,1757
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Best for DX,38.17283,-98.52844,0.4,1.0,track,,1756
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Best for both,38.17283,-98.52844,0.4,1.0,track,,1756
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Avoid for US,38.17259,-98.53025,-0.2,0.1,track,Northeast 150th Street,1743
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Avoid for DX,38.14288,-98.48915,-0.1,-0.0,path,,1766
+Kansas,US-0294,Quivira National Wildlife Refuge,yes,on foot,Avoid for both,38.14376,-98.48925,-0.2,-0.0,path,,1766
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Best for US,39.03806,-95.67538,0.3,0.4,grounds,,900
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Best for DX,39.03824,-95.67653,0.0,0.6,grounds,,902
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Best for both,39.03806,-95.67538,0.3,0.4,grounds,,900
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Avoid for US,39.0377,-95.67676,-0.1,0.4,grounds,,901
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Avoid for DX,39.0377,-95.67676,-0.1,0.4,grounds,,901
+Kansas,US-0803,Brown vs. Board of Education National Historic Site,yes,car,Avoid for both,39.0377,-95.67676,-0.1,0.4,grounds,,901
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Best for US,38.18293,-99.22103,1.2,1.4,service,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Best for DX,38.18293,-99.22103,1.2,1.4,service,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Best for both,38.18293,-99.22103,1.2,1.4,service,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Avoid for US,38.17684,-99.21097,-0.2,-0.1,residential,,2028
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Avoid for DX,38.1822,-99.22355,-0.1,-0.5,unclassified,180th Avenue,2026
+Kansas,US-0818,Fort Larned National Historic Site,yes,car,Avoid for both,38.1822,-99.22355,-0.1,-0.5,unclassified,180th Avenue,2026
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Best for US,38.18293,-99.22089,1.5,1.7,footway,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Best for DX,38.18293,-99.22089,1.5,1.7,footway,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Best for both,38.18293,-99.22089,1.5,1.7,footway,,2039
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Avoid for US,38.18227,-99.2203,-0.6,-0.4,footway,,2027
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Avoid for DX,38.18227,-99.2203,-0.6,-0.4,footway,,2027
+Kansas,US-0818,Fort Larned National Historic Site,yes,on foot,Avoid for both,38.18227,-99.2203,-0.6,-0.4,footway,,2027
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Best for US,37.84453,-94.70475,1.9,3.5,grounds,,840
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Best for DX,37.84453,-94.70362,1.2,3.8,grounds,,841
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Best for both,37.84453,-94.70475,1.9,3.5,grounds,,840
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Avoid for US,37.84305,-94.70324,0.1,1.0,grounds,,819
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Avoid for DX,37.84305,-94.70324,0.1,1.0,grounds,,819
+Kansas,US-0821,Fort Scott National Historic Site,yes,car,Avoid for both,37.84305,-94.70324,0.1,1.0,grounds,,819
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Best for US,39.39224,-99.61597,0.2,0.3,grounds,,2012
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Best for DX,39.39224,-99.6162,0.2,0.3,grounds,,2011
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Best for both,39.39224,-99.6162,0.2,0.3,grounds,,2011
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Avoid for US,39.39224,-99.6162,0.2,0.3,grounds,,2011
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Avoid for DX,39.39224,-99.61597,0.2,0.3,grounds,,2012
+Kansas,US-0851,Nicodemus National Historic Site,yes,car,Avoid for both,39.39224,-99.61597,0.2,0.3,grounds,,2012
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Best for US,38.88277,-94.89037,1.2,1.7,service,,1021
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Best for DX,38.88277,-94.89037,1.2,1.7,service,,1021
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Best for both,38.88277,-94.89037,1.2,1.7,service,,1021
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Avoid for US,38.88363,-94.89573,-1.5,-0.8,tertiary,West 135th Street,901
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Avoid for DX,38.88363,-94.89619,-0.6,-0.9,tertiary,West 135th Street,908
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,car,Avoid for both,38.88363,-94.89573,-1.5,-0.8,tertiary,West 135th Street,901
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Best for US,38.87921,-94.89738,2.3,3.4,footway,,986
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Best for DX,38.87921,-94.89738,2.3,3.4,footway,,986
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Best for both,38.87921,-94.89738,2.3,3.4,footway,,986
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Avoid for US,38.87709,-94.90268,-2.4,-0.5,footway,,953
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Avoid for DX,38.88146,-94.89898,-1.5,-1.1,footway,,916
+Kansas,US-12398,Olathe Prairie Center State Preserve,yes,on foot,Avoid for both,38.87658,-94.90269,-2.4,-0.7,footway,,956
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Best for US,37.65365,-98.97873,0.2,0.1,residential,Northwest 130th Avenue,2059
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Best for DX,37.65568,-98.97869,0.2,0.3,residential,Northwest 130th Avenue,2060
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Best for both,37.65568,-98.97869,0.2,0.3,residential,Northwest 130th Avenue,2060
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Avoid for US,37.66158,-98.96028,-0.3,0.0,residential,Northwest 120th Avenue,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Avoid for DX,37.65731,-98.97867,-0.0,-0.0,residential,Northwest 130th Avenue,2058
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,car,Avoid for both,37.66158,-98.96028,-0.3,0.0,residential,Northwest 120th Avenue,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Best for US,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Best for DX,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Best for both,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Avoid for US,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Avoid for DX,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13095,Texas Lake Wildlife Area State Wildlife Area,yes,on foot,Avoid for both,37.65917,-98.96026,0.0,0.0,track,,2062
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Best for US,37.63339,-98.69342,0.5,0.7,grounds,,1816
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Best for DX,37.63339,-98.69342,0.5,0.7,grounds,,1816
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Best for both,37.63339,-98.69342,0.5,0.7,grounds,,1816
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Avoid for US,37.63339,-98.69291,-0.2,0.1,grounds,,1810
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Avoid for DX,37.63339,-98.69291,-0.2,0.1,grounds,,1810
+Kansas,US-13456,Pratt Fish Hatchery State Fish Hatchery,no,car,Avoid for both,37.63339,-98.69291,-0.2,0.1,grounds,,1810
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Best for US,38.80461,-99.72936,3.8,3.8,service,,2187
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Best for DX,38.80427,-99.72914,3.5,3.9,service,,2185
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Best for both,38.80461,-99.72936,3.8,3.8,service,,2187
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Avoid for US,38.81053,-99.74048,-1.4,-0.1,service,,2155
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Avoid for DX,38.77365,-99.77304,-1.1,-0.1,service,,2156
+Kansas,US-2330,Cedar Bluff State Park,yes,car,Avoid for both,38.81053,-99.74048,-1.4,-0.1,service,,2155
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Best for US,38.76654,-99.76217,2.5,3.5,path,,2175
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Best for DX,38.76654,-99.76217,2.5,3.5,path,,2175
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Best for both,38.76654,-99.76217,2.5,3.5,path,,2175
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Avoid for US,38.81522,-99.73882,-1.6,-0.4,path,Butterfield Hiking Trail,2190
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Avoid for DX,38.81482,-99.73901,-1.1,-0.5,path,Butterfield Hiking Trail,2188
+Kansas,US-2330,Cedar Bluff State Park,yes,on foot,Avoid for both,38.81522,-99.73882,-1.6,-0.4,path,Butterfield Hiking Trail,2190
+Kansas,US-2331,Cheney State Park,yes,car,Best for US,37.72123,-97.82567,0.8,1.3,service,,1439
+Kansas,US-2331,Cheney State Park,yes,car,Best for DX,37.72231,-97.83307,0.5,1.6,service,,1457
+Kansas,US-2331,Cheney State Park,yes,car,Best for both,37.72231,-97.83307,0.5,1.6,service,,1457
+Kansas,US-2331,Cheney State Park,yes,car,Avoid for US,37.74702,-97.77204,-0.5,-0.0,unclassified,Haven,1432
+Kansas,US-2331,Cheney State Park,yes,car,Avoid for DX,37.74015,-97.77458,-0.5,-0.4,service,,1425
+Kansas,US-2331,Cheney State Park,yes,car,Avoid for both,37.74015,-97.77458,-0.5,-0.4,service,,1425
+Kansas,US-2331,Cheney State Park,yes,on foot,Best for US,37.72122,-97.8252,0.6,1.1,footway,,1436
+Kansas,US-2331,Cheney State Park,yes,on foot,Best for DX,37.7227,-97.83603,0.6,1.6,path,West Side Trail,1463
+Kansas,US-2331,Cheney State Park,yes,on foot,Best for both,37.7227,-97.83603,0.6,1.6,path,West Side Trail,1463
+Kansas,US-2331,Cheney State Park,yes,on foot,Avoid for US,37.71996,-97.83023,-0.4,-0.1,path,West Side Trail,1443
+Kansas,US-2331,Cheney State Park,yes,on foot,Avoid for DX,37.75545,-97.85823,-0.1,-0.2,path,West Side Trail,1423
+Kansas,US-2331,Cheney State Park,yes,on foot,Avoid for both,37.71996,-97.83023,-0.4,-0.1,path,West Side Trail,1443
+Kansas,US-2332,Clinton State Park,yes,car,Best for US,38.9355,-95.38214,2.2,2.6,service,,953
+Kansas,US-2332,Clinton State Park,yes,car,Best for DX,38.93352,-95.36279,2.0,3.3,service,Prairie Clover Loop,948
+Kansas,US-2332,Clinton State Park,yes,car,Best for both,38.93352,-95.36279,2.0,3.3,service,Prairie Clover Loop,948
+Kansas,US-2332,Clinton State Park,yes,car,Avoid for US,38.93731,-95.35512,-2.1,-1.7,service,,908
+Kansas,US-2332,Clinton State Park,yes,car,Avoid for DX,38.93731,-95.35512,-2.1,-1.7,service,,908
+Kansas,US-2332,Clinton State Park,yes,car,Avoid for both,38.93731,-95.35512,-2.1,-1.7,service,,908
+Kansas,US-2332,Clinton State Park,yes,on foot,Best for US,38.93461,-95.38182,3.1,3.5,path,White Trail,951
+Kansas,US-2332,Clinton State Park,yes,on foot,Best for DX,38.9382,-95.37379,2.8,4.7,path,,1035
+Kansas,US-2332,Clinton State Park,yes,on foot,Best for both,38.9382,-95.37379,2.8,4.7,path,,1035
+Kansas,US-2332,Clinton State Park,yes,on foot,Avoid for US,38.93286,-95.37012,-3.3,-1.6,path,White Trail,903
+Kansas,US-2332,Clinton State Park,yes,on foot,Avoid for DX,38.9375,-95.37772,-2.4,-1.9,path,Blue Trail,911
+Kansas,US-2332,Clinton State Park,yes,on foot,Avoid for both,38.93326,-95.37014,-3.2,-1.7,path,White Trail,908
+Kansas,US-2333,Crawford State Park,yes,car,Best for US,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-2333,Crawford State Park,yes,car,Best for DX,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-2333,Crawford State Park,yes,car,Best for both,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-2333,Crawford State Park,yes,car,Avoid for US,37.62681,-94.81121,-1.7,-1.1,residential,East Lake Road,952
+Kansas,US-2333,Crawford State Park,yes,car,Avoid for DX,37.62703,-94.81098,-1.3,-1.2,residential,East Lake Road,957
+Kansas,US-2333,Crawford State Park,yes,car,Avoid for both,37.62681,-94.81121,-1.7,-1.1,residential,East Lake Road,952
+Kansas,US-2333,Crawford State Park,yes,on foot,Best for US,37.63145,-94.81516,2.6,3.4,footway,,972
+Kansas,US-2333,Crawford State Park,yes,on foot,Best for DX,37.63196,-94.81464,2.6,3.6,closed road,,965
+Kansas,US-2333,Crawford State Park,yes,on foot,Best for both,37.63196,-94.81464,2.6,3.6,closed road,,965
+Kansas,US-2333,Crawford State Park,yes,on foot,Avoid for US,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-2333,Crawford State Park,yes,on foot,Avoid for DX,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-2333,Crawford State Park,yes,on foot,Avoid for both,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-2334,Cross Timbers State Park,yes,car,Best for US,37.74129,-95.91856,3.1,4.1,service,,976
+Kansas,US-2334,Cross Timbers State Park,yes,car,Best for DX,37.74451,-95.93403,2.4,4.3,service,,963
+Kansas,US-2334,Cross Timbers State Park,yes,car,Best for both,37.74129,-95.91856,3.1,4.1,service,,976
+Kansas,US-2334,Cross Timbers State Park,yes,car,Avoid for US,37.77403,-95.90762,-1.5,-0.5,service,,907
+Kansas,US-2334,Cross Timbers State Park,yes,car,Avoid for DX,37.77403,-95.90762,-1.5,-0.5,service,,907
+Kansas,US-2334,Cross Timbers State Park,yes,car,Avoid for both,37.77403,-95.90762,-1.5,-0.5,service,,907
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Best for US,37.77395,-95.94138,1.9,2.1,closed road,,931
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Best for DX,37.77491,-95.93449,1.4,3.1,path,Chautauqua Hills Trail,961
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Best for both,37.77497,-95.93396,1.6,3.0,path,Chautauqua Hills Trail,968
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Avoid for US,37.78936,-95.92448,-1.6,-0.5,path,Chautauqua Hills Trail,926
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Avoid for DX,37.79241,-95.92436,-0.5,-0.6,path,Chautauqua Hills Trail,934
+Kansas,US-2334,Cross Timbers State Park,yes,on foot,Avoid for both,37.78936,-95.92448,-1.6,-0.5,path,Chautauqua Hills Trail,926
+Kansas,US-2335,Eisenhower State Park,yes,car,Best for US,38.51628,-95.74984,2.2,2.5,service,,1065
+Kansas,US-2335,Eisenhower State Park,yes,car,Best for DX,38.51765,-95.75005,2.0,3.2,service,,1079
+Kansas,US-2335,Eisenhower State Park,yes,car,Best for both,38.51765,-95.75005,2.0,3.2,service,,1079
+Kansas,US-2335,Eisenhower State Park,yes,car,Avoid for US,38.51828,-95.74025,-0.5,-0.0,service,,1046
+Kansas,US-2335,Eisenhower State Park,yes,car,Avoid for DX,38.524,-95.7569,-0.2,-0.2,service,,1052
+Kansas,US-2335,Eisenhower State Park,yes,car,Avoid for both,38.51828,-95.74025,-0.5,-0.0,service,,1046
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Best for US,38.51367,-95.74647,1.9,2.0,footway,,1055
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Best for DX,38.52054,-95.73512,1.7,3.0,footway,,1080
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Best for both,38.52054,-95.73512,1.7,3.0,footway,,1080
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Avoid for US,38.51622,-95.74793,-0.9,-0.2,footway,,1040
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Avoid for DX,38.51691,-95.74793,-0.4,-0.4,footway,,1046
+Kansas,US-2335,Eisenhower State Park,yes,on foot,Avoid for both,38.51622,-95.74793,-0.9,-0.2,footway,,1040
+Kansas,US-2336,El Dorado State Park,yes,car,Best for US,37.84553,-96.7553,2.1,3.1,service,,1365
+Kansas,US-2336,El Dorado State Park,yes,car,Best for DX,37.84424,-96.7529,1.8,3.3,service,,1370
+Kansas,US-2336,El Dorado State Park,yes,car,Best for both,37.84553,-96.7553,2.1,3.1,service,,1365
+Kansas,US-2336,El Dorado State Park,yes,car,Avoid for US,37.84673,-96.82541,-1.6,-1.2,service,Boulder Bluff Road,1295
+Kansas,US-2336,El Dorado State Park,yes,car,Avoid for DX,37.84561,-96.82371,-1.6,-1.2,service,Boulder Bluff Road,1296
+Kansas,US-2336,El Dorado State Park,yes,car,Avoid for both,37.84673,-96.82541,-1.6,-1.2,service,Boulder Bluff Road,1295
+Kansas,US-2336,El Dorado State Park,yes,on foot,Best for US,37.84328,-96.82816,2.3,3.1,path,El Dorado State Park Singletrack South Trail,1321
+Kansas,US-2336,El Dorado State Park,yes,on foot,Best for DX,37.87586,-96.82005,1.8,3.3,path,El Dorado State Park Singletrack North Trail,1390
+Kansas,US-2336,El Dorado State Park,yes,on foot,Best for both,37.84328,-96.82816,2.3,3.1,path,El Dorado State Park Singletrack South Trail,1321
+Kansas,US-2336,El Dorado State Park,yes,on foot,Avoid for US,37.83222,-96.81155,-2.1,-0.5,path,Teter Nature Trail,1295
+Kansas,US-2336,El Dorado State Park,yes,on foot,Avoid for DX,37.84523,-96.82398,-1.2,-1.2,footway,,1283
+Kansas,US-2336,El Dorado State Park,yes,on foot,Avoid for both,37.83222,-96.81155,-2.1,-0.5,path,Teter Nature Trail,1295
+Kansas,US-2337,Elk City State Park,yes,car,Best for US,37.2583,-95.77964,2.8,1.5,service,,831
+Kansas,US-2337,Elk City State Park,yes,car,Best for DX,37.25657,-95.7781,0.5,2.3,service,,815
+Kansas,US-2337,Elk City State Park,yes,car,Best for both,37.2583,-95.77964,2.8,1.5,service,,831
+Kansas,US-2337,Elk City State Park,yes,car,Avoid for US,37.27392,-95.77806,-2.8,-1.6,unclassified,County Road 3300,825
+Kansas,US-2337,Elk City State Park,yes,car,Avoid for DX,37.27527,-95.77905,-2.4,-2.2,unclassified,County Road 3300,824
+Kansas,US-2337,Elk City State Park,yes,car,Avoid for both,37.27527,-95.77905,-2.4,-2.2,unclassified,County Road 3300,824
+Kansas,US-2337,Elk City State Park,yes,on foot,Best for US,37.26427,-95.77734,3.3,2.9,path,Table Mound Hiking Trail,862
+Kansas,US-2337,Elk City State Park,yes,on foot,Best for DX,37.2632,-95.78082,3.0,2.9,path,Table Mound Hiking Trail,855
+Kansas,US-2337,Elk City State Park,yes,on foot,Best for both,37.26427,-95.77734,3.3,2.9,path,Table Mound Hiking Trail,862
+Kansas,US-2337,Elk City State Park,yes,on foot,Avoid for US,37.26196,-95.78355,-3.0,-0.6,path,Table Mound Hiking Trail,851
+Kansas,US-2337,Elk City State Park,yes,on foot,Avoid for DX,37.26515,-95.77455,-0.4,-3.1,path,Table Mound Hiking Trail,816
+Kansas,US-2337,Elk City State Park,yes,on foot,Avoid for both,37.27204,-95.77497,-1.5,-2.8,path,Table Mound Hiking Trail,828
+Kansas,US-2338,Fall River State Park,yes,car,Best for US,37.65373,-96.09195,3.3,4.0,service,,982
+Kansas,US-2338,Fall River State Park,yes,car,Best for DX,37.65802,-96.09288,2.3,4.1,service,,979
+Kansas,US-2338,Fall River State Park,yes,car,Best for both,37.65373,-96.09195,3.3,4.0,service,,982
+Kansas,US-2338,Fall River State Park,yes,car,Avoid for US,37.65543,-96.05242,-1.1,0.0,service,,1014
+Kansas,US-2338,Fall River State Park,yes,car,Avoid for DX,37.65319,-96.05649,-0.5,-0.7,service,,941
+Kansas,US-2338,Fall River State Park,yes,car,Avoid for both,37.65319,-96.05649,-0.5,-0.7,service,,941
+Kansas,US-2338,Fall River State Park,yes,on foot,Best for US,37.66622,-96.05261,2.4,2.6,path,Bluestem Trail,1016
+Kansas,US-2338,Fall River State Park,yes,on foot,Best for DX,37.66463,-96.04934,1.7,3.6,path,Catclaw Trail,1027
+Kansas,US-2338,Fall River State Park,yes,on foot,Best for both,37.64693,-96.09068,2.3,3.2,path,Turkey Run Trail,996
+Kansas,US-2338,Fall River State Park,yes,on foot,Avoid for US,37.66705,-96.05378,-2.7,-1.9,path,Bluestem Trail,994
+Kansas,US-2338,Fall River State Park,yes,on foot,Avoid for DX,37.66705,-96.05378,-2.7,-1.9,path,Bluestem Trail,994
+Kansas,US-2338,Fall River State Park,yes,on foot,Avoid for both,37.66705,-96.05378,-2.7,-1.9,path,Bluestem Trail,994
+Kansas,US-2339,Glen Elder State Park,yes,car,Best for US,39.50845,-98.33914,1.3,1.4,service,,1478
+Kansas,US-2339,Glen Elder State Park,yes,car,Best for DX,39.50805,-98.33914,1.3,1.5,service,,1476
+Kansas,US-2339,Glen Elder State Park,yes,car,Best for both,39.50805,-98.33914,1.3,1.5,service,,1476
+Kansas,US-2339,Glen Elder State Park,yes,car,Avoid for US,39.49888,-98.31666,-0.9,-0.4,service,,1463
+Kansas,US-2339,Glen Elder State Park,yes,car,Avoid for DX,39.49888,-98.31666,-0.9,-0.4,service,,1463
+Kansas,US-2339,Glen Elder State Park,yes,car,Avoid for both,39.49888,-98.31666,-0.9,-0.4,service,,1463
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Best for US,39.51127,-98.33885,1.1,1.2,path,Waconda Trail,1479
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Best for DX,39.51127,-98.33885,1.1,1.2,path,Waconda Trail,1479
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Best for both,39.51127,-98.33885,1.1,1.2,path,Waconda Trail,1479
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Avoid for US,39.50658,-98.33633,-0.7,-0.1,footway,,1462
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Avoid for DX,39.50904,-98.34523,-0.5,-0.3,path,Waconda Trail,1461
+Kansas,US-2339,Glen Elder State Park,yes,on foot,Avoid for both,39.50658,-98.33633,-0.7,-0.1,footway,,1462
+Kansas,US-2340,Hillsdale State Park,yes,car,Best for US,38.64394,-94.93392,1.2,1.8,service,,937
+Kansas,US-2340,Hillsdale State Park,yes,car,Best for DX,38.64943,-94.9216,0.8,1.8,service,,929
+Kansas,US-2340,Hillsdale State Park,yes,car,Best for both,38.64394,-94.93392,1.2,1.8,service,,937
+Kansas,US-2340,Hillsdale State Park,yes,car,Avoid for US,38.64221,-94.92242,-0.2,0.2,residential,State Park Campground Road,928
+Kansas,US-2340,Hillsdale State Park,yes,car,Avoid for DX,38.6423,-94.92201,-0.2,0.2,residential,State Park Campground Road,930
+Kansas,US-2340,Hillsdale State Park,yes,car,Avoid for both,38.64221,-94.92242,-0.2,0.2,residential,State Park Campground Road,928
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Best for US,38.64329,-94.93426,0.9,1.5,footway,,941
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Best for DX,38.64955,-94.9205,0.7,1.8,footway,,929
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Best for both,38.64955,-94.9205,0.7,1.8,footway,,929
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Avoid for US,38.64695,-94.91459,-0.9,-0.0,footway,,925
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Avoid for DX,38.64825,-94.93486,0.0,-0.1,footway,,924
+Kansas,US-2340,Hillsdale State Park,yes,on foot,Avoid for both,38.64695,-94.91459,-0.9,-0.0,footway,,925
+Kansas,US-2341,Kaw River State Park,yes,car,Best for US,39.06896,-95.75303,0.5,1.8,service,,883
+Kansas,US-2341,Kaw River State Park,yes,car,Best for DX,39.06884,-95.7535,0.3,1.9,service,,885
+Kansas,US-2341,Kaw River State Park,yes,car,Best for both,39.06896,-95.75303,0.5,1.8,service,,883
+Kansas,US-2341,Kaw River State Park,yes,car,Avoid for US,39.06924,-95.75327,0.0,1.0,service,,871
+Kansas,US-2341,Kaw River State Park,yes,car,Avoid for DX,39.06769,-95.75299,0.0,0.9,service,,889
+Kansas,US-2341,Kaw River State Park,yes,car,Avoid for both,39.06769,-95.75299,0.0,0.9,service,,889
+Kansas,US-2341,Kaw River State Park,yes,on foot,Best for US,39.066,-95.75862,1.9,3.4,path,Field Trail,1062
+Kansas,US-2341,Kaw River State Park,yes,on foot,Best for DX,39.06719,-95.75422,1.7,3.9,path,Connector,933
+Kansas,US-2341,Kaw River State Park,yes,on foot,Best for both,39.06719,-95.75422,1.7,3.9,path,Connector,933
+Kansas,US-2341,Kaw River State Park,yes,on foot,Avoid for US,39.06619,-95.76082,-5.2,-2.5,path,Hornet's Haymaker (Downhill),938
+Kansas,US-2341,Kaw River State Park,yes,on foot,Avoid for DX,39.06619,-95.76082,-5.2,-2.5,path,Hornet's Haymaker (Downhill),938
+Kansas,US-2341,Kaw River State Park,yes,on foot,Avoid for both,39.06619,-95.76082,-5.2,-2.5,path,Hornet's Haymaker (Downhill),938
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Best for US,38.63809,-97.99346,3.5,2.8,service,,1495
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Best for DX,38.66225,-97.99984,3.0,4.3,service,,1526
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Best for both,38.66225,-97.99984,3.0,4.3,service,,1526
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Avoid for US,38.66913,-97.99996,-3.0,-0.8,service,,1484
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Avoid for DX,38.66868,-97.99853,-2.5,-1.8,service,,1509
+Kansas,US-2342,Kanopolis Lake State Park,yes,car,Avoid for both,38.66868,-97.99853,-2.5,-1.8,service,,1509
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Best for US,38.67576,-97.99963,4.0,2.4,bridleway,Horsethief Canyon Trails,1506
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Best for DX,38.6776,-97.99083,2.7,4.1,bridleway,Horsethief Canyon Trails,1551
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Best for both,38.67771,-98.00275,3.7,3.4,bridleway,Horsethief Canyon Trails,1570
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Avoid for US,38.67949,-98.0058,-6.2,-2.9,bridleway,Horsethief Canyon Trails,1498
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Avoid for DX,38.67761,-97.99229,-2.1,-3.1,bridleway,Horsethief Canyon Trails,1490
+Kansas,US-2342,Kanopolis Lake State Park,yes,on foot,Avoid for both,38.67949,-98.0058,-6.2,-2.9,bridleway,Horsethief Canyon Trails,1498
+Kansas,US-2343,Lovewell State Park,yes,car,Best for US,39.89501,-98.03572,2.1,2.2,unclassified,,1603
+Kansas,US-2343,Lovewell State Park,yes,car,Best for DX,39.8946,-98.03573,2.1,2.5,unclassified,,1603
+Kansas,US-2343,Lovewell State Park,yes,car,Best for both,39.8946,-98.03573,2.1,2.5,unclassified,,1603
+Kansas,US-2343,Lovewell State Park,yes,car,Avoid for US,39.90459,-98.0512,-0.9,0.1,unclassified,,1595
+Kansas,US-2343,Lovewell State Park,yes,car,Avoid for DX,39.90469,-98.05158,-0.6,-0.3,unclassified,,1591
+Kansas,US-2343,Lovewell State Park,yes,car,Avoid for both,39.90469,-98.05158,-0.6,-0.3,unclassified,,1591
+Kansas,US-2343,Lovewell State Park,yes,on foot,Best for US,39.90597,-98.04267,1.1,1.5,footway,,1614
+Kansas,US-2343,Lovewell State Park,yes,on foot,Best for DX,39.89974,-98.0426,0.7,1.8,path,,1609
+Kansas,US-2343,Lovewell State Park,yes,on foot,Best for both,39.90597,-98.04267,1.1,1.5,footway,,1614
+Kansas,US-2343,Lovewell State Park,yes,on foot,Avoid for US,39.90586,-98.04974,-0.5,0.0,path,,1603
+Kansas,US-2343,Lovewell State Park,yes,on foot,Avoid for DX,39.90618,-98.04935,-0.2,-0.1,path,,1606
+Kansas,US-2343,Lovewell State Park,yes,on foot,Avoid for both,39.90586,-98.04974,-0.5,0.0,path,,1603
+Kansas,US-2344,Meade State Park,yes,car,Best for US,37.16237,-100.43315,2.3,2.3,service,,2453
+Kansas,US-2344,Meade State Park,yes,car,Best for DX,37.16237,-100.43356,2.2,2.5,service,,2460
+Kansas,US-2344,Meade State Park,yes,car,Best for both,37.16237,-100.43356,2.2,2.5,service,,2460
+Kansas,US-2344,Meade State Park,yes,car,Avoid for US,37.17116,-100.44198,-0.9,0.1,service,,2453
+Kansas,US-2344,Meade State Park,yes,car,Avoid for DX,37.17131,-100.44236,-0.6,-0.2,service,,2451
+Kansas,US-2344,Meade State Park,yes,car,Avoid for both,37.17131,-100.44236,-0.6,-0.2,service,,2451
+Kansas,US-2344,Meade State Park,yes,on foot,Best for US,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-2344,Meade State Park,yes,on foot,Best for DX,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-2344,Meade State Park,yes,on foot,Best for both,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-2344,Meade State Park,yes,on foot,Avoid for US,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-2344,Meade State Park,yes,on foot,Avoid for DX,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-2344,Meade State Park,yes,on foot,Avoid for both,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-2345,Milford State Park,yes,car,Best for US,39.09698,-96.90931,3.2,3.9,service,,1188
+Kansas,US-2345,Milford State Park,yes,car,Best for DX,39.11841,-96.8938,1.9,4.2,service,,1179
+Kansas,US-2345,Milford State Park,yes,car,Best for both,39.09698,-96.90931,3.2,3.9,service,,1188
+Kansas,US-2345,Milford State Park,yes,car,Avoid for US,39.1163,-96.89594,-2.3,-0.5,service,,1153
+Kansas,US-2345,Milford State Park,yes,car,Avoid for DX,39.10036,-96.90788,-1.2,-0.7,service,,1191
+Kansas,US-2345,Milford State Park,yes,car,Avoid for both,39.1163,-96.89594,-2.3,-0.5,service,,1153
+Kansas,US-2345,Milford State Park,yes,on foot,Best for US,39.10501,-96.91358,3.4,3.8,bridleway,Eagle Ridge Trail,1182
+Kansas,US-2345,Milford State Park,yes,on foot,Best for DX,39.11308,-96.90304,3.4,4.5,bridleway,Eagle Ridge Trail,1186
+Kansas,US-2345,Milford State Park,yes,on foot,Best for both,39.11308,-96.90304,3.4,4.5,bridleway,Eagle Ridge Trail,1186
+Kansas,US-2345,Milford State Park,yes,on foot,Avoid for US,39.09883,-96.89534,-2.2,-1.0,bridleway,Eagle Ridge Trail,1205
+Kansas,US-2345,Milford State Park,yes,on foot,Avoid for DX,39.09883,-96.89534,-2.2,-1.0,bridleway,Eagle Ridge Trail,1205
+Kansas,US-2345,Milford State Park,yes,on foot,Avoid for both,39.09883,-96.89534,-2.2,-1.0,bridleway,Eagle Ridge Trail,1205
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Best for US,38.72695,-98.03025,1.2,2.6,grounds,,1557
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Best for DX,38.72677,-98.03048,1.1,3.0,grounds,,1556
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Best for both,38.72677,-98.03048,1.1,3.0,grounds,,1556
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Avoid for US,38.72605,-98.03094,-0.5,0.9,grounds,,1535
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Avoid for DX,38.72569,-98.03071,-0.3,0.2,grounds,,1531
+Kansas,US-2346,Mushroom Rock State Park,yes,car,Avoid for both,38.72569,-98.03071,-0.3,0.2,grounds,,1531
+Kansas,US-2347,Perry State Park,yes,car,Best for US,39.14909,-95.49519,3.0,3.5,service,,996
+Kansas,US-2347,Perry State Park,yes,car,Best for DX,39.14344,-95.48007,2.6,4.5,service,Beach House Road,964
+Kansas,US-2347,Perry State Park,yes,car,Best for both,39.14344,-95.48007,2.6,4.5,service,Beach House Road,964
+Kansas,US-2347,Perry State Park,yes,car,Avoid for US,39.13503,-95.47571,-2.4,-1.0,service,,924
+Kansas,US-2347,Perry State Park,yes,car,Avoid for DX,39.13503,-95.47571,-2.4,-1.0,service,,924
+Kansas,US-2347,Perry State Park,yes,car,Avoid for both,39.13503,-95.47571,-2.4,-1.0,service,,924
+Kansas,US-2347,Perry State Park,yes,on foot,Best for US,39.15245,-95.46365,2.8,4.2,path,Knot Head,1021
+Kansas,US-2347,Perry State Park,yes,on foot,Best for DX,39.15027,-95.46336,2.1,4.4,path,Skyline,1032
+Kansas,US-2347,Perry State Park,yes,on foot,Best for both,39.15245,-95.46365,2.8,4.2,path,Knot Head,1021
+Kansas,US-2347,Perry State Park,yes,on foot,Avoid for US,39.14959,-95.465,-1.4,-1.6,path,Great White,961
+Kansas,US-2347,Perry State Park,yes,on foot,Avoid for DX,39.14959,-95.465,-1.4,-1.6,path,Great White,961
+Kansas,US-2347,Perry State Park,yes,on foot,Avoid for both,39.14959,-95.465,-1.4,-1.6,path,Great White,961
+Kansas,US-2348,Pomona State Park,yes,car,Best for US,38.65606,-95.58126,2.5,3.8,service,,998
+Kansas,US-2348,Pomona State Park,yes,car,Best for DX,38.65606,-95.58126,2.5,3.8,service,,998
+Kansas,US-2348,Pomona State Park,yes,car,Best for both,38.65606,-95.58126,2.5,3.8,service,,998
+Kansas,US-2348,Pomona State Park,yes,car,Avoid for US,38.6556,-95.58312,-1.0,-0.1,service,,989
+Kansas,US-2348,Pomona State Park,yes,car,Avoid for DX,38.65723,-95.59317,-0.2,-0.4,service,,980
+Kansas,US-2348,Pomona State Park,yes,car,Avoid for both,38.65641,-95.59409,-0.8,-0.4,service,,978
+Kansas,US-2348,Pomona State Park,yes,on foot,Best for US,38.65562,-95.5808,2.4,3.4,path,,1001
+Kansas,US-2348,Pomona State Park,yes,on foot,Best for DX,38.66044,-95.59645,1.3,3.6,path,,1019
+Kansas,US-2348,Pomona State Park,yes,on foot,Best for both,38.65562,-95.5808,2.4,3.4,path,,1001
+Kansas,US-2348,Pomona State Park,yes,on foot,Avoid for US,38.65323,-95.60521,-1.8,-0.6,path,,1004
+Kansas,US-2348,Pomona State Park,yes,on foot,Avoid for DX,38.65378,-95.60518,-1.8,-1.0,path,,999
+Kansas,US-2348,Pomona State Park,yes,on foot,Avoid for both,38.65378,-95.60518,-1.8,-1.0,path,,999
+Kansas,US-2349,Prairie Dog State Park,yes,car,Best for US,39.81214,-99.94393,3.0,3.3,residential,,2331
+Kansas,US-2349,Prairie Dog State Park,yes,car,Best for DX,39.81214,-99.94393,3.0,3.3,residential,,2331
+Kansas,US-2349,Prairie Dog State Park,yes,car,Best for both,39.81214,-99.94393,3.0,3.3,residential,,2331
+Kansas,US-2349,Prairie Dog State Park,yes,car,Avoid for US,39.81088,-99.9406,-2.1,-0.2,service,,2304
+Kansas,US-2349,Prairie Dog State Park,yes,car,Avoid for DX,39.80258,-99.97279,-1.1,-0.7,residential,,2310
+Kansas,US-2349,Prairie Dog State Park,yes,car,Avoid for both,39.81129,-99.94065,-2.0,-0.4,service,,2303
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Best for US,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Best for DX,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Best for both,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Avoid for US,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Avoid for DX,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2349,Prairie Dog State Park,yes,on foot,Avoid for both,39.80919,-99.94217,0.3,0.7,footway,,2301
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Best for US,38.27456,-95.2396,1.0,1.3,grounds,,1026
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Best for DX,38.27456,-95.2396,1.0,1.3,grounds,,1026
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Best for both,38.27456,-95.2396,1.0,1.3,grounds,,1026
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Avoid for US,38.27496,-95.23908,-0.6,-0.2,grounds,,1017
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Avoid for DX,38.27496,-95.23908,-0.6,-0.2,grounds,,1017
+Kansas,US-2350,Prairie Spirit Trail State Trail,no,car,Avoid for both,38.27496,-95.23908,-0.6,-0.2,grounds,,1017
+Kansas,US-2351,Sandhills State Park,yes,car,Best for US,38.11557,-97.84685,0.8,1.2,residential,East 56th Avenue,1572
+Kansas,US-2351,Sandhills State Park,yes,car,Best for DX,38.11557,-97.84685,0.8,1.2,residential,East 56th Avenue,1572
+Kansas,US-2351,Sandhills State Park,yes,car,Best for both,38.11557,-97.84685,0.8,1.2,residential,East 56th Avenue,1572
+Kansas,US-2351,Sandhills State Park,yes,car,Avoid for US,38.12416,-97.86183,-0.3,0.0,residential,,1562
+Kansas,US-2351,Sandhills State Park,yes,car,Avoid for DX,38.11557,-97.8489,-0.2,0.0,residential,East 56th Avenue,1565
+Kansas,US-2351,Sandhills State Park,yes,car,Avoid for both,38.12416,-97.86183,-0.3,0.0,residential,,1562
+Kansas,US-2351,Sandhills State Park,yes,on foot,Best for US,38.11855,-97.84799,2.4,3.0,bridleway,Rolling Hills Trail,1580
+Kansas,US-2351,Sandhills State Park,yes,on foot,Best for DX,38.11855,-97.84799,2.4,3.0,bridleway,Rolling Hills Trail,1580
+Kansas,US-2351,Sandhills State Park,yes,on foot,Best for both,38.11855,-97.84799,2.4,3.0,bridleway,Rolling Hills Trail,1580
+Kansas,US-2351,Sandhills State Park,yes,on foot,Avoid for US,38.11837,-97.84853,-1.1,-0.4,bridleway,Rolling Hills Trail,1558
+Kansas,US-2351,Sandhills State Park,yes,on foot,Avoid for DX,38.11837,-97.84853,-1.1,-0.4,bridleway,Rolling Hills Trail,1558
+Kansas,US-2351,Sandhills State Park,yes,on foot,Avoid for both,38.11837,-97.84853,-1.1,-0.4,bridleway,Rolling Hills Trail,1558
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Best for US,38.69062,-100.92643,3.0,2.3,service,,2835
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Best for DX,38.67871,-100.91731,2.6,3.2,service,,2838
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Best for both,38.67888,-100.91689,2.9,3.1,service,,2834
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Avoid for US,38.68746,-100.91951,-8.0,-2.4,unclassified,East Scott Lake Drive,2842
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Avoid for DX,38.68525,-100.91811,-4.7,-3.7,unclassified,East Scott Lake Drive,2839
+Kansas,US-2352,Historic Lake Scott State Park,yes,car,Avoid for both,38.68706,-100.91948,-7.7,-2.7,unclassified,East Scott Lake Drive,2836
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Best for US,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Best for DX,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Best for both,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Avoid for US,38.68752,-100.91969,-7.9,-2.1,bridleway,Lake Scott Trail,2834
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Avoid for DX,38.68419,-100.91767,-5.6,-3.3,bridleway,Lake Scott Trail,2829
+Kansas,US-2352,Historic Lake Scott State Park,yes,on foot,Avoid for both,38.68752,-100.91969,-7.9,-2.1,bridleway,Lake Scott Trail,2834
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Best for US,39.25508,-96.57448,2.8,1.3,unclassified,River Pond Road,1049
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Best for DX,39.26021,-96.57526,1.7,4.5,unclassified,River Pond Road,1156
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Best for both,39.26021,-96.57526,1.7,4.5,unclassified,River Pond Road,1156
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Avoid for US,39.25821,-96.57872,-3.5,-3.4,unclassified,River Pond Road,1047
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Avoid for DX,39.25769,-96.57809,-3.2,-4.0,unclassified,River Pond Road,1050
+Kansas,US-2353,Tuttle Creek State Park,yes,car,Avoid for both,39.2574,-96.57779,-3.4,-4.0,unclassified,River Pond Road,1048
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Best for US,39.2543,-96.57221,2.5,4.1,path,Spillway cycle area,1097
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Best for DX,39.25475,-96.57192,2.2,4.2,path,Spillway cycle area,1097
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Best for both,39.2543,-96.57221,2.5,4.1,path,Spillway cycle area,1097
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Avoid for US,39.25404,-96.57344,-1.9,0.4,path,Eagle Pass Trail,1030
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Avoid for DX,39.25359,-96.57373,-0.5,0.3,path,Eagle Pass Trail,1021
+Kansas,US-2353,Tuttle Creek State Park,yes,on foot,Avoid for both,39.25404,-96.57344,-1.9,0.4,path,Eagle Pass Trail,1030
+Kansas,US-2354,Webster State Park,yes,car,Best for US,39.40366,-99.46721,2.3,2.2,service,,1936
+Kansas,US-2354,Webster State Park,yes,car,Best for DX,39.41567,-99.43208,2.1,2.8,service,,1905
+Kansas,US-2354,Webster State Park,yes,car,Best for both,39.41569,-99.43173,2.2,2.8,service,,1900
+Kansas,US-2354,Webster State Park,yes,car,Avoid for US,39.39748,-99.46881,-1.0,-0.3,service,,1918
+Kansas,US-2354,Webster State Park,yes,car,Avoid for DX,39.39748,-99.46881,-1.0,-0.3,service,,1918
+Kansas,US-2354,Webster State Park,yes,car,Avoid for both,39.39748,-99.46881,-1.0,-0.3,service,,1918
+Kansas,US-2354,Webster State Park,yes,on foot,Best for US,39.40185,-99.4629,2.8,2.9,path,Coyote Trail,1923
+Kansas,US-2354,Webster State Park,yes,on foot,Best for DX,39.40274,-99.4635,1.8,3.0,path,Coyote Trail,1930
+Kansas,US-2354,Webster State Park,yes,on foot,Best for both,39.40185,-99.4629,2.8,2.9,path,Coyote Trail,1923
+Kansas,US-2354,Webster State Park,yes,on foot,Avoid for US,39.39451,-99.42576,-1.6,0.1,track,,1896
+Kansas,US-2354,Webster State Park,yes,on foot,Avoid for DX,39.40419,-99.46606,-0.8,-1.1,path,Coyote Trail,1901
+Kansas,US-2354,Webster State Park,yes,on foot,Avoid for both,39.40419,-99.46606,-0.8,-1.1,path,Coyote Trail,1901
+Kansas,US-2355,Wilson State Park,yes,car,Best for US,38.91393,-98.50148,3.5,4.9,service,Wilson State Park Road,1625
+Kansas,US-2355,Wilson State Park,yes,car,Best for DX,38.91393,-98.50148,3.5,4.9,service,Wilson State Park Road,1625
+Kansas,US-2355,Wilson State Park,yes,car,Best for both,38.91393,-98.50148,3.5,4.9,service,Wilson State Park Road,1625
+Kansas,US-2355,Wilson State Park,yes,car,Avoid for US,38.92497,-98.48633,-3.3,-0.3,service,State Park Road,1526
+Kansas,US-2355,Wilson State Park,yes,car,Avoid for DX,38.92062,-98.50095,-1.8,-1.1,service,,1550
+Kansas,US-2355,Wilson State Park,yes,car,Avoid for both,38.92497,-98.48633,-3.3,-0.3,service,State Park Road,1526
+Kansas,US-2355,Wilson State Park,yes,on foot,Best for US,38.91593,-98.50259,4.1,4.8,path,Golden Belt Loop,1623
+Kansas,US-2355,Wilson State Park,yes,on foot,Best for DX,38.91898,-98.50429,2.7,5.6,path,Rock Garden (Golden Belt Loop),1633
+Kansas,US-2355,Wilson State Park,yes,on foot,Best for both,38.91593,-98.50259,4.1,4.8,path,Golden Belt Loop,1623
+Kansas,US-2355,Wilson State Park,yes,on foot,Avoid for US,38.91318,-98.49671,-3.3,-0.3,path,Marina Loop,1530
+Kansas,US-2355,Wilson State Park,yes,on foot,Avoid for DX,38.9107,-98.49202,-2.1,-1.6,path,Hell Creek Loop,1556
+Kansas,US-2355,Wilson State Park,yes,on foot,Avoid for both,38.9107,-98.49202,-2.1,-1.6,path,Hell Creek Loop,1556
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Best for US,38.43438,-96.55843,2.5,3.9,service,,1312
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Best for DX,38.43438,-96.55843,2.5,3.9,service,,1312
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Best for both,38.43438,-96.55843,2.5,3.9,service,,1312
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Avoid for US,38.40247,-96.54322,-0.2,0.4,residential,West 9th Street,1193
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Avoid for DX,38.40252,-96.54538,0.4,0.4,residential,227 Road,1177
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,car,Avoid for both,38.40247,-96.54322,-0.2,0.4,residential,West 9th Street,1193
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Best for US,38.45876,-96.5893,2.9,3.4,footway,Prairie Fire Loop,1485
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Best for DX,38.43489,-96.55856,2.5,4.7,footway,Southwind Nature Trail,1319
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Best for both,38.43489,-96.55856,2.5,4.7,footway,Southwind Nature Trail,1319
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Avoid for US,38.41818,-96.54817,-2.0,-0.9,footway,Fox Creek Trail,1191
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Avoid for DX,38.41774,-96.54849,-1.9,-0.9,footway,Fox Creek Trail,1190
+Kansas,US-3673,Tallgrass Prairie Preserve National Conservation Area,yes,on foot,Avoid for both,38.41818,-96.54817,-2.0,-0.9,footway,Fox Creek Trail,1191
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Best for US,38.80275,-100.92963,0.2,0.7,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Best for DX,38.80275,-100.92963,0.2,0.7,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Best for both,38.80275,-100.92963,0.2,0.7,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Avoid for US,38.80275,-100.92868,0.1,0.6,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Avoid for DX,38.80275,-100.92868,0.1,0.6,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,car,Avoid for both,38.80275,-100.92868,0.1,0.6,service,,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Best for US,38.80309,-100.94176,3.3,3.7,footway,Life on the Rocks Trail,2788
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Best for DX,38.80309,-100.94176,3.3,3.7,footway,Life on the Rocks Trail,2788
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Best for both,38.80309,-100.94176,3.3,3.7,footway,Life on the Rocks Trail,2788
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Avoid for US,38.80135,-100.93977,-1.1,0.9,footway,Life on the Rocks Trail,2800
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Avoid for DX,38.80275,-100.9295,0.2,0.6,footway,Ramada Trail,2797
+Kansas,US-5717,Little Jerusalem Badlands State Park,yes,on foot,Avoid for both,38.80135,-100.93977,-1.1,0.9,footway,Life on the Rocks Trail,2800
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Best for US,38.65964,-96.48763,1.4,2.4,service,,1234
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Best for DX,38.65964,-96.48763,1.4,2.4,service,,1234
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Best for both,38.65964,-96.48763,1.4,2.4,service,,1234
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Avoid for US,38.50371,-95.01149,-0.1,0.9,residential,Indianapolis Road,882
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Avoid for DX,38.62483,-96.65292,-0.1,0.0,unclassified,1700 Road,1458
+Kansas,US-5718,Flint Hills Trail State Park,yes,car,Avoid for both,38.62483,-96.65292,-0.1,0.0,unclassified,1700 Road,1458
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Best for US,38.51332,-95.04276,2.2,3.2,cycleway,Flint Hills Trail,892
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Best for DX,38.64562,-96.28269,1.1,3.4,cycleway,Flint Hills Trail,1435
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Best for both,38.6311,-96.33869,2.2,3.4,cycleway,Flint Hills Trail,1325
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Avoid for US,38.60407,-95.50986,-2.1,-1.0,cycleway,Flint Hills Trail,913
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Avoid for DX,38.60385,-95.55527,-1.2,-1.2,cycleway,Flint Hills Trail,943
+Kansas,US-5718,Flint Hills Trail State Park,yes,on foot,Avoid for both,38.60407,-95.50986,-2.1,-1.0,cycleway,Flint Hills Trail,913
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Best for US,39.63525,-95.17373,1.1,1.2,grounds,,890
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Best for DX,39.63686,-95.17321,0.9,2.0,grounds,,890
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Best for both,39.63686,-95.17216,1.0,2.0,grounds,,891
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Avoid for US,39.63646,-95.17111,-1.8,-0.4,grounds,,891
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Avoid for DX,39.63606,-95.17111,-1.7,-0.6,grounds,,891
+Kansas,US-7384,Atchison State Fishing Lake,yes,car,Avoid for both,39.63646,-95.17111,-1.8,-0.4,grounds,,891
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Best for US,39.8455,-95.37666,0.7,1.3,grounds,,998
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Best for DX,39.84955,-95.37192,0.3,1.5,grounds,,1012
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Best for both,39.8455,-95.37666,0.7,1.3,grounds,,998
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Avoid for US,39.85238,-95.3735,-1.8,-1.4,grounds,,996
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Avoid for DX,39.85238,-95.3735,-1.8,-1.4,grounds,,996
+Kansas,US-7385,Brown State Fishing Lake,yes,car,Avoid for both,39.85238,-95.3735,-1.8,-1.4,grounds,,996
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Best for US,39.76002,-94.89812,0.7,1.5,grounds,,820
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Best for DX,39.76002,-94.89812,0.7,1.5,grounds,,820
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Best for both,39.76002,-94.89812,0.7,1.5,grounds,,820
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Avoid for US,39.75945,-94.89849,0.1,0.5,grounds,,816
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Avoid for DX,39.75945,-94.89701,0.3,0.4,grounds,,816
+Kansas,US-7386,Browning Oxbow State Fishing Lake,no,car,Avoid for both,39.75917,-94.89849,0.1,0.5,grounds,,816
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Best for US,38.80376,-95.1555,0.1,-0.1,service,,957
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Best for DX,38.8031,-95.15498,-0.8,0.5,service,,956
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Best for both,38.80376,-95.1555,0.1,-0.1,service,,957
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Avoid for US,38.80308,-95.15508,-0.9,0.2,service,,954
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Avoid for DX,38.80376,-95.1555,0.1,-0.1,service,,957
+Kansas,US-7387,Douglas State Fishing Lake,yes,car,Avoid for both,38.80308,-95.15508,-0.9,0.2,service,,954
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Best for US,38.80234,-95.15428,0.7,-0.1,footway,,953
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Best for DX,38.80367,-95.16326,0.7,1.2,footway,,951
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Best for both,38.80367,-95.16326,0.7,1.2,footway,,951
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Avoid for US,38.8042,-95.15588,-1.2,0.3,footway,,955
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Avoid for DX,38.80234,-95.15428,0.7,-0.1,footway,,953
+Kansas,US-7387,Douglas State Fishing Lake,yes,on foot,Avoid for both,38.8042,-95.15588,-1.2,0.3,footway,,955
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Best for US,38.90205,-96.86277,0.6,1.1,grounds,,1200
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Best for DX,38.90488,-96.86485,0.6,1.5,grounds,,1199
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Best for both,38.90488,-96.86485,0.6,1.5,grounds,,1199
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Avoid for US,38.90003,-96.86381,-2.8,-1.1,grounds,,1200
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Avoid for DX,38.90003,-96.86381,-2.8,-1.1,grounds,,1200
+Kansas,US-7388,Geary State Fishing Lake,yes,car,Avoid for both,38.90003,-96.86381,-2.8,-1.1,grounds,,1200
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Best for US,39.12501,-95.14646,2.9,4.2,tertiary,Parallel Road,1002
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Best for DX,39.12501,-95.14646,2.9,4.2,tertiary,Parallel Road,1002
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Best for both,39.12501,-95.14646,2.9,4.2,tertiary,Parallel Road,1002
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Avoid for US,39.12429,-95.14488,-2.4,-0.7,tertiary,Parallel Road,984
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Avoid for DX,39.12558,-95.14136,-1.0,-0.9,tertiary,Parallel Road,976
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,car,Avoid for both,39.12429,-95.14488,-2.4,-0.7,tertiary,Parallel Road,984
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Best for US,39.12542,-95.14702,0.6,0.9,footway,,971
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Best for DX,39.12547,-95.14629,0.6,1.5,footway,,972
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Best for both,39.12547,-95.14629,0.6,1.5,footway,,972
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Avoid for US,39.12351,-95.14877,-1.9,-0.7,footway,,967
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Avoid for DX,39.12351,-95.14877,-1.9,-0.7,footway,,967
+Kansas,US-7390,Leavenworth State Fishing Lake,yes,on foot,Avoid for both,39.12351,-95.14877,-1.9,-0.7,footway,,967
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Best for US,38.41641,-94.79403,2.5,2.5,service,,828
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Best for DX,38.4228,-94.79501,1.2,3.2,service,,830
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Best for both,38.41641,-94.79403,2.5,2.5,service,,828
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Avoid for US,38.41736,-94.79152,-2.0,-0.3,service,,837
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Avoid for DX,38.41956,-94.78858,-0.0,-0.8,service,,832
+Kansas,US-7391,Miami State Fishing Lake,yes,car,Avoid for both,38.41736,-94.79152,-2.0,-0.3,service,,837
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Best for US,38.41696,-94.79429,2.2,2.2,footway,,829
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Best for DX,38.42236,-94.7954,1.3,2.8,footway,,829
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Best for both,38.41696,-94.79429,2.2,2.2,footway,,829
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Avoid for US,38.41734,-94.79177,-1.8,-0.5,footway,,831
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Avoid for DX,38.41734,-94.79177,-1.8,-0.5,footway,,831
+Kansas,US-7391,Miami State Fishing Lake,yes,on foot,Avoid for both,38.41734,-94.79177,-1.8,-0.5,footway,,831
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Best for US,38.50128,-94.67986,1.1,1.8,service,,1015
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Best for DX,38.51191,-94.67454,1.1,2.0,service,,1021
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Best for both,38.51191,-94.67454,1.1,2.0,service,,1021
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Avoid for US,38.51051,-94.67623,-0.4,0.3,service,,996
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Avoid for DX,38.51002,-94.67833,-0.4,-0.1,service,,994
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,car,Avoid for both,38.51002,-94.67833,-0.4,-0.1,service,,994
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Best for US,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Best for DX,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Best for both,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Avoid for US,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Avoid for DX,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7392,Middle Creek State Fishing Lake,yes,on foot,Avoid for both,38.51108,-94.67278,-0.4,0.3,footway,,987
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Best for US,39.08729,-96.88717,1.1,2.2,grounds,,1083
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Best for DX,39.08769,-96.88873,0.8,2.4,grounds,,1083
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Best for both,39.08769,-96.88821,1.0,2.3,grounds,,1083
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Avoid for US,39.08446,-96.88925,0.1,0.9,grounds,,1067
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Avoid for DX,39.0885,-96.88769,0.2,-0.3,grounds,,1070
+Kansas,US-7393,Milford State Fish Hatchery,no,car,Avoid for both,39.0885,-96.88769,0.2,-0.3,grounds,,1070
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Best for US,39.44573,-95.59639,1.9,2.3,grounds,,1000
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Best for DX,39.44735,-95.60738,1.8,3.8,grounds,,1051
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Best for both,39.44735,-95.60738,1.8,3.8,grounds,,1051
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Avoid for US,39.44735,-95.60477,-0.8,0.3,grounds,,999
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Avoid for DX,39.44654,-95.60424,-0.7,-0.2,grounds,,998
+Kansas,US-7394,Nebo State Fishing Lake,yes,car,Avoid for both,39.44654,-95.60424,-0.7,-0.2,grounds,,998
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Best for US,39.77613,-96.03762,1.7,2.0,unclassified,116th Road,1169
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Best for DX,39.76956,-96.03635,1.4,3.4,service,,1190
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Best for both,39.76956,-96.03635,1.4,3.4,service,,1190
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Avoid for US,39.75436,-96.01855,-1.2,0.1,unclassified,104th Road,1163
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Avoid for DX,39.77611,-96.02947,-0.0,-0.2,unclassified,116th Road,1163
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,car,Avoid for both,39.75436,-96.01855,-1.2,0.1,unclassified,104th Road,1163
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Best for US,39.77108,-96.02662,0.5,1.7,footway,,1182
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Best for DX,39.77108,-96.02662,0.5,1.7,footway,,1182
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Best for both,39.77108,-96.02662,0.5,1.7,footway,,1182
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Avoid for US,39.77104,-96.02814,-0.5,0.0,footway,,1154
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Avoid for DX,39.77104,-96.02814,-0.5,0.0,footway,,1154
+Kansas,US-7395,Nemaha Wildlife Area State Fishing Lake,yes,on foot,Avoid for both,39.77104,-96.02814,-0.5,0.0,footway,,1154
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Best for US,39.47345,-96.40759,2.5,2.8,service,,1446
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Best for DX,39.47115,-96.41076,1.8,3.7,service,,1429
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Best for both,39.47115,-96.41076,1.8,3.7,service,,1429
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Avoid for US,39.47257,-96.40892,-1.5,-0.6,service,,1395
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Avoid for DX,39.47267,-96.40931,-1.0,-0.7,service,,1389
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,car,Avoid for both,39.47257,-96.40892,-1.5,-0.6,service,,1395
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Best for US,39.46764,-96.40938,2.1,4.2,path,,1448
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Best for DX,39.46787,-96.40981,1.3,4.2,path,,1443
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Best for both,39.46764,-96.40938,2.1,4.2,path,,1448
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Avoid for US,39.46809,-96.41248,-1.7,-0.5,path,,1393
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Avoid for DX,39.47154,-96.40851,-0.8,-0.6,footway,,1386
+Kansas,US-7396,Pottawatomie No 1 State Fishing Lake,yes,on foot,Avoid for both,39.46809,-96.41248,-1.7,-0.5,path,,1393
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Best for US,39.22747,-96.51521,2.4,3.7,grounds,,1235
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Best for DX,39.22707,-96.51521,2.4,3.8,grounds,,1235
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Best for both,39.22707,-96.51521,2.4,3.8,grounds,,1235
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Avoid for US,39.22747,-96.51729,-2.5,-1.9,grounds,,1168
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Avoid for DX,39.22747,-96.51729,-2.5,-1.9,grounds,,1168
+Kansas,US-7397,Pottawatomie No 2 State Fishing Lake,no,car,Avoid for both,39.22747,-96.51729,-2.5,-1.9,grounds,,1168
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Best for US,39.20143,-95.80825,1.2,2.7,service,,1043
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Best for DX,39.20181,-95.80821,1.2,3.0,service,,1036
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Best for both,39.20157,-95.80816,1.2,3.0,service,,1041
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Avoid for US,39.20951,-95.81121,-1.0,-0.4,service,,1010
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Avoid for DX,39.20951,-95.81121,-1.0,-0.4,service,,1010
+Kansas,US-7398,Shawnee State Fishing Lake,yes,car,Avoid for both,39.20951,-95.81121,-1.0,-0.4,service,,1010
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Best for US,39.25508,-96.57448,2.8,1.3,unclassified,River Pond Road,1049
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Best for DX,39.26021,-96.57526,1.7,4.5,unclassified,River Pond Road,1156
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Best for both,39.26021,-96.57526,1.7,4.5,unclassified,River Pond Road,1156
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Avoid for US,39.25821,-96.57872,-3.5,-3.4,unclassified,River Pond Road,1047
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Avoid for DX,39.25769,-96.57809,-3.2,-4.0,unclassified,River Pond Road,1050
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,car,Avoid for both,39.2574,-96.57779,-3.4,-4.0,unclassified,River Pond Road,1048
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Best for US,39.2543,-96.57221,2.5,4.1,path,Spillway cycle area,1097
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Best for DX,39.25475,-96.57192,2.2,4.2,path,Spillway cycle area,1097
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Best for both,39.2543,-96.57221,2.5,4.1,path,Spillway cycle area,1097
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Avoid for US,39.25404,-96.57344,-1.9,0.4,path,Eagle Pass Trail,1030
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Avoid for DX,39.25359,-96.57373,-0.5,0.3,path,Eagle Pass Trail,1021
+Kansas,US-7399,Tuttle Creek Willow State Fishing Lake,yes,on foot,Avoid for both,39.25404,-96.57344,-1.9,0.4,path,Eagle Pass Trail,1030
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Best for US,39.92359,-97.11663,2.8,2.7,grounds,,1385
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Best for DX,39.92359,-97.11663,2.8,2.7,grounds,,1385
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Best for both,39.92359,-97.11663,2.8,2.7,grounds,,1385
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Avoid for US,39.93167,-97.11979,-0.9,-0.4,grounds,,1388
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Avoid for DX,39.93167,-97.11979,-0.9,-0.4,grounds,,1388
+Kansas,US-7400,Washington State Fishing Lake,yes,car,Avoid for both,39.93167,-97.11979,-0.9,-0.4,grounds,,1388
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Best for US,37.78976,-95.07171,1.1,2.0,unclassified,,958
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Best for DX,37.79277,-95.0694,0.5,2.7,service,,952
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Best for both,37.79277,-95.0694,0.5,2.7,service,,952
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Avoid for US,37.79617,-95.06876,-0.3,0.5,service,,953
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Avoid for DX,37.78576,-95.07392,0.2,-0.2,service,,950
+Kansas,US-7401,Bourbon State Fishing Lake,yes,car,Avoid for both,37.78601,-95.07256,-0.1,-0.2,service,,941
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Best for US,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Best for DX,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Best for both,37.62626,-94.82142,2.5,3.6,service,,977
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Avoid for US,37.62681,-94.81121,-1.7,-1.1,residential,East Lake Road,952
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Avoid for DX,37.62703,-94.81098,-1.3,-1.2,residential,East Lake Road,957
+Kansas,US-7402,Crawford State Fishing Lake,yes,car,Avoid for both,37.62681,-94.81121,-1.7,-1.1,residential,East Lake Road,952
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Best for US,37.63145,-94.81516,2.6,3.4,footway,,972
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Best for DX,37.63196,-94.81464,2.6,3.6,closed road,,965
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Best for both,37.63196,-94.81464,2.6,3.6,closed road,,965
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Avoid for US,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Avoid for DX,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-7402,Crawford State Fishing Lake,yes,on foot,Avoid for both,37.6426,-94.81291,-0.0,0.4,footway,,950
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Best for US,38.54558,-96.05712,2.1,2.8,residential,Road T,1180
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Best for DX,38.54558,-96.05712,2.1,2.8,residential,Road T,1180
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Best for both,38.54558,-96.05712,2.1,2.8,residential,Road T,1180
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Avoid for US,38.54209,-96.05908,-0.2,0.7,service,,1186
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Avoid for DX,38.54204,-96.05912,-0.2,0.5,service,,1186
+Kansas,US-7403,Lyon State Fishing Lake,yes,car,Avoid for both,38.54204,-96.05912,-0.2,0.5,service,,1186
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Best for US,38.54701,-96.06197,0.1,0.2,footway,,1179
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Best for DX,38.5428,-96.05857,-0.4,0.4,footway,,1181
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Best for both,38.54701,-96.06197,0.1,0.2,footway,,1179
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Avoid for US,38.54219,-96.05935,-0.5,0.2,footway,,1181
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Avoid for DX,38.54219,-96.05935,-0.5,0.2,footway,,1181
+Kansas,US-7403,Lyon State Fishing Lake,yes,on foot,Avoid for both,38.54219,-96.05935,-0.5,0.2,footway,,1181
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Best for US,38.52227,-95.7157,3.7,5.1,service,,1072
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Best for DX,38.52227,-95.7157,3.7,5.1,service,,1072
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Best for both,38.52227,-95.7157,3.7,5.1,service,,1072
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Avoid for US,38.49919,-95.80544,-2.2,-1.4,residential,West 313th Street,1052
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Avoid for DX,38.49919,-95.80544,-2.2,-1.4,residential,West 313th Street,1052
+Kansas,US-7405,Melvern River State Fishing Lake,yes,car,Avoid for both,38.49919,-95.80544,-2.2,-1.4,residential,West 313th Street,1052
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Best for US,38.5002,-95.70892,2.4,3.0,footway,,1083
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Best for DX,38.49862,-95.75203,1.7,3.5,path,Tallgrass Heritage Trail,1076
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Best for both,38.49897,-95.75166,2.2,3.5,path,Tallgrass Heritage Trail,1064
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Avoid for US,38.49368,-95.73589,-1.4,-0.3,path,Tallgrass Heritage Trail,1062
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Avoid for DX,38.52031,-95.69747,0.1,-0.6,footway,,975
+Kansas,US-7405,Melvern River State Fishing Lake,yes,on foot,Avoid for both,38.49368,-95.73589,-1.4,-0.3,path,Tallgrass Heritage Trail,1062
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Best for US,37.42456,-94.75923,0.7,1.3,grounds,,925
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Best for DX,37.42456,-94.75923,0.7,1.3,grounds,,925
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Best for both,37.42456,-94.75923,0.7,1.3,grounds,,925
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Avoid for US,37.42456,-94.76076,-0.7,-0.3,grounds,,907
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Avoid for DX,37.42537,-94.76025,-0.4,-0.5,grounds,,906
+Kansas,US-7406,Mined Land State Fishing Lake,no,car,Avoid for both,37.42456,-94.76076,-0.7,-0.3,grounds,,907
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Best for US,37.16082,-95.68711,2.2,2.0,service,,770
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Best for DX,37.16348,-95.69755,1.6,3.0,service,,793
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Best for both,37.16348,-95.69755,1.6,3.0,service,,793
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Avoid for US,37.16054,-95.696,-0.7,0.5,service,,785
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Avoid for DX,37.16575,-95.70277,0.1,-0.1,service,,771
+Kansas,US-7407,Montgomery State Fishing Lake,yes,car,Avoid for both,37.16054,-95.696,-0.7,0.5,service,,785
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Best for US,37.1619,-95.6923,0.2,0.9,footway,,769
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Best for DX,37.1619,-95.6923,0.2,0.9,footway,,769
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Best for both,37.1619,-95.6923,0.2,0.9,footway,,769
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Avoid for US,37.16461,-95.68969,-0.1,0.5,footway,,765
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Avoid for DX,37.16494,-95.69391,0.1,0.2,footway,,768
+Kansas,US-7407,Montgomery State Fishing Lake,yes,on foot,Avoid for both,37.16494,-95.69391,0.1,0.2,footway,,768
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Best for US,37.41799,-95.19576,0.8,2.1,residential,Scott Road,917
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Best for DX,37.41799,-95.19576,0.8,2.1,residential,Scott Road,917
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Best for both,37.41799,-95.19576,0.8,2.1,residential,Scott Road,917
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Avoid for US,37.43073,-95.20397,-0.5,0.0,residential,40th Road,907
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Avoid for DX,37.41924,-95.1962,-0.2,-0.5,service,,874
+Kansas,US-7408,Neosho State Fishing Lake,yes,car,Avoid for both,37.41924,-95.1962,-0.2,-0.5,service,,874
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Best for US,37.42163,-95.20072,0.2,0.4,footway,,908
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Best for DX,37.42203,-95.19662,-0.0,0.6,footway,,905
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Best for both,37.42138,-95.2,0.1,0.5,footway,,907
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Avoid for US,37.42785,-95.20353,-0.3,0.0,footway,,906
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Avoid for DX,37.42785,-95.20353,-0.3,0.0,footway,,906
+Kansas,US-7408,Neosho State Fishing Lake,yes,on foot,Avoid for both,37.42785,-95.20353,-0.3,0.0,footway,,906
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Best for US,38.76702,-95.67091,2.1,2.8,service,,1107
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Best for DX,38.76892,-95.66581,1.3,3.2,service,,1120
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Best for both,38.76702,-95.67091,2.1,2.8,service,,1107
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Avoid for US,38.77937,-95.66842,-1.8,-0.8,service,,1091
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Avoid for DX,38.77937,-95.66842,-1.8,-0.8,service,,1091
+Kansas,US-7409,Osage State Fishing Lake,yes,car,Avoid for both,38.77937,-95.66842,-1.8,-0.8,service,,1091
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Best for US,38.76326,-95.6756,0.6,1.2,footway,,1095
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Best for DX,38.76991,-95.67376,0.5,1.2,footway,,1099
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Best for both,38.76326,-95.6756,0.6,1.2,footway,,1095
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Avoid for US,38.77331,-95.67206,-0.2,0.1,footway,,1087
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Avoid for DX,38.77295,-95.67244,-0.1,0.1,footway,,1087
+Kansas,US-7409,Osage State Fishing Lake,yes,on foot,Avoid for both,38.77331,-95.67206,-0.2,0.1,footway,,1087
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Best for US,37.69678,-95.67052,1.5,1.8,service,,945
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Best for DX,37.69715,-95.67036,1.4,1.9,service,,943
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Best for both,37.69715,-95.67036,1.4,1.9,service,,943
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Avoid for US,37.70463,-95.66947,-0.4,-0.2,service,,923
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Avoid for DX,37.69631,-95.66459,-0.1,-0.4,service,,927
+Kansas,US-7410,Wilson State Fishing Lake,yes,car,Avoid for both,37.69631,-95.66459,-0.1,-0.4,service,,927
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Best for US,37.69278,-95.67497,-0.1,0.2,footway,,924
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Best for DX,37.69278,-95.67497,-0.1,0.2,footway,,924
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Best for both,37.69278,-95.67497,-0.1,0.2,footway,,924
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Avoid for US,37.69314,-95.67461,-0.3,-0.0,footway,,923
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Avoid for DX,37.69314,-95.67461,-0.3,-0.0,footway,,923
+Kansas,US-7410,Wilson State Fishing Lake,yes,on foot,Avoid for both,37.69314,-95.67461,-0.3,-0.0,footway,,923
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Best for US,37.78913,-95.8403,0.7,1.9,service,Fegan Road,984
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Best for DX,37.78913,-95.8403,0.7,1.9,service,Fegan Road,984
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Best for both,37.78913,-95.8403,0.7,1.9,service,Fegan Road,984
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Avoid for US,37.78866,-95.84054,0.3,1.1,service,Fegan Road,977
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Avoid for DX,37.79143,-95.83922,0.4,0.5,service,,979
+Kansas,US-7411,Woodson State Fishing Lake,yes,car,Avoid for both,37.79143,-95.83922,0.4,0.5,service,,979
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Best for US,37.79909,-95.84444,0.7,0.7,footway,,973
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Best for DX,37.79629,-95.84469,0.3,1.2,footway,,974
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Best for both,37.79909,-95.84444,0.7,0.7,footway,,973
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Avoid for US,37.80199,-95.84455,0.2,0.3,footway,,971
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Avoid for DX,37.80199,-95.84455,0.2,0.3,footway,,971
+Kansas,US-7411,Woodson State Fishing Lake,yes,on foot,Avoid for both,37.80199,-95.84455,0.2,0.3,footway,,971
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Best for US,38.22926,-97.50869,0.6,0.2,grounds,,1488
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Best for DX,38.22966,-97.50869,0.6,0.6,grounds,,1489
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Best for both,38.22966,-97.50869,0.6,0.6,grounds,,1489
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Avoid for US,38.22966,-97.50972,-0.6,-0.3,grounds,,1478
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Avoid for DX,38.22926,-97.50921,-0.4,-0.5,grounds,,1481
+Kansas,US-7412,Black Kettle State Fishing Lake,yes,car,Avoid for both,38.22966,-97.50972,-0.6,-0.3,grounds,,1478
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Best for US,37.54617,-96.69238,2.1,2.3,service,,1469
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Best for DX,37.54716,-96.68449,1.7,2.6,service,,1481
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Best for both,37.54626,-96.69259,2.1,2.4,service,,1469
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Avoid for US,37.54598,-96.68604,-1.2,0.2,unclassified,,1462
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Avoid for DX,37.54951,-96.69572,-0.8,-0.6,service,,1431
+Kansas,US-7413,Butler State Fishing Lake,yes,car,Avoid for both,37.54951,-96.69572,-0.8,-0.6,service,,1431
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Best for US,37.55291,-96.68244,0.1,0.5,footway,,1449
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Best for DX,37.55064,-96.68524,0.1,0.5,footway,,1448
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Best for both,37.55064,-96.68524,0.1,0.5,footway,,1448
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Avoid for US,37.55259,-96.68479,-0.4,-0.1,footway,,1451
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Avoid for DX,37.55259,-96.68479,-0.4,-0.1,footway,,1451
+Kansas,US-7413,Butler State Fishing Lake,yes,on foot,Avoid for both,37.55259,-96.68479,-0.4,-0.1,footway,,1451
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Best for US,38.36706,-96.58752,0.8,1.2,edge near road,,1248
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Best for DX,38.36598,-96.59096,0.7,1.3,edge near road,,1248
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Best for both,38.36706,-96.58752,0.8,1.2,edge near road,,1248
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Avoid for US,38.36436,-96.59233,-1.3,0.7,edge near road,,1265
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Avoid for DX,38.36921,-96.58614,0.3,-0.4,edge near road,,1248
+Kansas,US-7414,Chase State Fishing Lake,yes,car,Avoid for both,38.36436,-96.59302,-0.5,-0.1,edge near road,,1250
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Best for US,38.36563,-96.59265,0.6,0.5,footway,,1249
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Best for DX,38.3666,-96.59081,0.5,0.5,footway,,1249
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Best for both,38.36563,-96.59265,0.6,0.5,footway,,1249
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Avoid for US,38.36728,-96.58946,0.4,-0.1,footway,,1249
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Avoid for DX,38.36728,-96.58946,0.4,-0.1,footway,,1249
+Kansas,US-7414,Chase State Fishing Lake,yes,on foot,Avoid for both,38.36728,-96.58946,0.4,-0.1,footway,,1249
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Best for US,37.09759,-96.80204,1.0,3.1,grounds,,1187
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Best for DX,37.09759,-96.80204,1.0,3.1,grounds,,1187
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Best for both,37.09759,-96.80204,1.0,3.1,grounds,,1187
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Avoid for US,37.09274,-96.799,-1.5,-0.9,grounds,,1177
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Avoid for DX,37.09274,-96.799,-1.5,-0.9,grounds,,1177
+Kansas,US-7415,Cowley State Fishing Lake,yes,car,Avoid for both,37.09274,-96.799,-1.5,-0.9,grounds,,1177
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Best for US,37.65678,-98.25615,-0.2,0.5,service,,1576
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Best for DX,37.65647,-98.25643,-0.2,0.6,service,,1576
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Best for both,37.65647,-98.25643,-0.2,0.6,service,,1576
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Avoid for US,37.65219,-98.25664,-1.4,-0.3,service,,1577
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Avoid for DX,37.65219,-98.25664,-1.4,-0.3,service,,1577
+Kansas,US-7416,Kingman State Fishing Lake,yes,car,Avoid for both,37.65219,-98.25664,-1.4,-0.3,service,,1577
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Best for US,37.65129,-98.25866,0.4,0.7,footway,,1571
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Best for DX,37.65375,-98.26171,0.3,0.7,footway,,1572
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Best for both,37.65129,-98.25866,0.4,0.7,footway,,1571
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Avoid for US,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Avoid for DX,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7416,Kingman State Fishing Lake,yes,on foot,Avoid for both,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Best for US,38.47614,-97.46765,3.0,3.4,service,,1492
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Best for DX,38.47876,-97.47181,1.9,3.4,residential,Pueblo Road,1474
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Best for both,38.47614,-97.46765,3.0,3.4,service,,1492
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Avoid for US,38.47697,-97.46925,-0.4,1.0,service,,1460
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Avoid for DX,38.48334,-97.46541,-0.4,-0.1,service,,1410
+Kansas,US-7417,McPherson State Fishing Lake,yes,car,Avoid for both,38.48334,-97.46541,-0.4,-0.1,service,,1410
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Best for US,38.47932,-97.47157,1.0,1.8,footway,,1461
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Best for DX,38.47932,-97.47157,1.0,1.8,footway,,1461
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Best for both,38.47932,-97.47157,1.0,1.8,footway,,1461
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Avoid for US,38.47374,-97.47035,-0.7,0.8,footway,,1462
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Avoid for DX,38.47697,-97.47129,-0.5,0.3,footway,,1448
+Kansas,US-7417,McPherson State Fishing Lake,yes,on foot,Avoid for both,38.47697,-97.47129,-0.5,0.3,footway,,1448
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Best for US,39.69542,-98.27569,2.6,3.8,unclassified,,1735
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Best for DX,39.69542,-98.27569,2.6,3.8,unclassified,,1735
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Best for both,39.69542,-98.27569,2.6,3.8,unclassified,,1735
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Avoid for US,39.69762,-98.27399,-1.0,0.7,unclassified,,1712
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Avoid for DX,39.69579,-98.28362,0.2,-0.2,unclassified,,1641
+Kansas,US-7418,Jewell State Fishing Lake,yes,car,Avoid for both,39.69762,-98.27399,-1.0,0.7,unclassified,,1712
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Best for US,38.93383,-101.23942,0.9,0.8,grounds,,2984
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Best for DX,38.93343,-101.23526,-0.0,1.7,grounds,,2997
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Best for both,38.93545,-101.23682,0.8,1.3,grounds,,3000
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Avoid for US,38.93262,-101.23526,-2.2,-0.0,grounds,,2992
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Avoid for DX,38.93303,-101.23578,-2.1,-0.5,grounds,,2974
+Kansas,US-7419,Logan State Fishing Lake,yes,car,Avoid for both,38.93303,-101.23578,-2.1,-0.5,grounds,,2974
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Best for US,39.10503,-97.5711,0.8,1.4,grounds,,1294
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Best for DX,39.10503,-97.57163,0.8,1.5,grounds,,1294
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Best for both,39.10503,-97.57163,0.8,1.5,grounds,,1294
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Avoid for US,39.11069,-97.56798,-1.1,0.1,grounds,,1296
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Avoid for DX,39.11069,-97.56798,-1.1,0.1,grounds,,1296
+Kansas,US-7420,Ottawa State Fishing Lake,yes,car,Avoid for both,39.11069,-97.56798,-1.1,0.1,grounds,,1296
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Best for US,39.40352,-99.32145,2.1,1.5,service,,1831
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Best for DX,39.40347,-99.31664,1.2,2.3,service,,1823
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Best for both,39.40352,-99.32145,2.1,1.5,service,,1831
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Avoid for US,39.39968,-99.31582,-1.3,0.4,service,,1829
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Avoid for DX,39.40449,-99.31775,0.2,-0.1,service,,1797
+Kansas,US-7421,Rooks State Fishing Lake,yes,car,Avoid for both,39.39968,-99.31582,-1.3,0.4,service,,1829
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Best for US,38.90222,-97.65849,1.4,1.2,grounds,,1226
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Best for DX,38.90101,-97.65485,0.4,1.7,grounds,,1224
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Best for both,38.90263,-97.65849,1.4,1.4,grounds,,1226
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Avoid for US,38.90263,-97.65122,-0.6,-0.4,grounds,,1213
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Avoid for DX,38.90303,-97.65537,-0.1,-0.5,grounds,,1208
+Kansas,US-7422,Saline State Fishing Lake,yes,car,Avoid for both,38.90263,-97.65122,-0.6,-0.4,grounds,,1213
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Best for US,39.3616,-100.23218,3.3,4.1,service,,2492
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Best for DX,39.3616,-100.23218,3.3,4.1,service,,2492
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Best for both,39.3616,-100.23218,3.3,4.1,service,,2492
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Avoid for US,39.36267,-100.22816,-1.4,0.3,service,,2468
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Avoid for DX,39.36042,-100.22652,-0.9,-0.6,service,,2464
+Kansas,US-7423,Sheridan State Fishing Lake,yes,car,Avoid for both,39.36067,-100.22685,-1.2,-0.5,service,,2463
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Best for US,39.36668,-100.22997,3.2,2.4,track,,2508
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Best for DX,39.36715,-100.23023,2.2,2.6,track,,2517
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Best for both,39.36668,-100.22997,3.2,2.4,track,,2508
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Avoid for US,39.36602,-100.22911,-2.4,-0.9,track,,2477
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Avoid for DX,39.36602,-100.22911,-2.4,-0.9,track,,2477
+Kansas,US-7423,Sheridan State Fishing Lake,yes,on foot,Avoid for both,39.36602,-100.22911,-2.4,-0.9,track,,2477
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Best for US,39.1894,-101.76821,2.6,1.9,residential,,3687
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Best for DX,39.18541,-101.76393,1.0,3.4,residential,County Road 17,3657
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Best for both,39.18922,-101.76858,2.4,2.4,residential,,3698
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Avoid for US,39.18463,-101.77316,-1.2,0.3,residential,,3702
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Avoid for DX,39.19168,-101.7827,0.4,0.1,residential,,3627
+Kansas,US-7424,Sherman State Fishing Lake,yes,car,Avoid for both,39.18463,-101.77316,-1.2,0.3,residential,,3702
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Best for US,39.18668,-101.78561,2.5,2.6,track,,3663
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Best for DX,39.18798,-101.78292,1.0,3.3,track,,3653
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Best for both,39.18668,-101.78561,2.5,2.6,track,,3663
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Avoid for US,39.18819,-101.78824,-0.5,0.6,track,,3658
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Avoid for DX,39.1886,-101.78859,-0.4,0.1,track,,3651
+Kansas,US-7424,Sherman State Fishing Lake,yes,on foot,Avoid for both,39.1886,-101.78859,-0.4,0.1,track,,3651
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Best for US,37.29837,-98.58004,0.3,1.2,grounds,,1521
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Best for DX,37.29837,-98.58004,0.3,1.2,grounds,,1521
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Best for both,37.29837,-98.58004,0.3,1.2,grounds,,1521
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Avoid for US,37.30039,-98.58004,-1.4,-0.3,grounds,,1516
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Avoid for DX,37.30079,-98.58004,-1.0,-0.6,grounds,,1513
+Kansas,US-7425,Barber State Fishing Lake,yes,car,Avoid for both,37.30039,-98.58004,-1.4,-0.3,grounds,,1516
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Best for US,37.39326,-99.78365,0.3,0.1,service,,2252
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Best for DX,37.38869,-99.78157,-1.2,0.1,service,,2249
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Best for both,37.39326,-99.78365,0.3,0.1,service,,2252
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Avoid for US,37.38765,-99.78077,-6.3,-1.5,service,,2262
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Avoid for DX,37.38765,-99.78077,-6.3,-1.5,service,,2262
+Kansas,US-7426,Clark State Fishing Lake,yes,car,Avoid for both,37.38765,-99.78077,-6.3,-1.5,service,,2262
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Best for US,38.07074,-100.55803,0.5,0.9,grounds,,2677
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Best for DX,38.07074,-100.55803,0.5,0.9,grounds,,2677
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Best for both,38.07074,-100.55803,0.5,0.9,grounds,,2677
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Avoid for US,38.06872,-100.55701,-1.0,-0.2,grounds,,2674
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Avoid for DX,38.06993,-100.56111,-0.0,-0.4,grounds,,2670
+Kansas,US-7427,Concannon State Fishing Lake,yes,car,Avoid for both,38.06872,-100.55701,-1.0,-0.2,grounds,,2674
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Best for US,37.82629,-99.91996,2.5,2.4,grounds,,2464
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Best for DX,37.82629,-99.91996,2.5,2.4,grounds,,2464
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Best for both,37.82629,-99.91996,2.5,2.4,grounds,,2464
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Avoid for US,37.82346,-99.91689,-1.5,-0.3,grounds,,2456
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Avoid for DX,37.8267,-99.91894,-0.4,-0.5,grounds,,2436
+Kansas,US-7428,Ford County State Fishing Lake,no,car,Avoid for both,37.82387,-99.91689,-1.5,-0.3,grounds,,2453
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Best for US,38.3815,-99.85741,1.6,1.2,service,,2227
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Best for DX,38.37825,-99.85845,1.6,1.6,service,,2236
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Best for both,38.37825,-99.85845,1.6,1.6,service,,2236
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Avoid for US,38.38555,-99.8536,-0.1,0.0,service,,2201
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Avoid for DX,38.38555,-99.8536,-0.1,0.0,service,,2201
+Kansas,US-7429,Goodman State Fishing Lake,yes,car,Avoid for both,38.38555,-99.8536,-0.1,0.0,service,,2201
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Best for US,37.85245,-99.8593,2.2,2.5,grounds,,2420
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Best for DX,37.85245,-99.8593,2.2,2.5,grounds,,2420
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Best for both,37.85245,-99.8593,2.2,2.5,grounds,,2420
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Avoid for US,37.85204,-99.85571,-1.6,-0.5,grounds,,2397
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Avoid for DX,37.8484,-99.85571,-1.3,-0.6,grounds,,2397
+Kansas,US-7430,Hain State Fishing Lake,yes,car,Avoid for both,37.85204,-99.85571,-1.6,-0.5,grounds,,2397
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Best for US,38.0485,-99.82066,1.5,2.0,track,,2317
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Best for DX,38.04887,-99.82082,1.5,2.3,track,,2315
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Best for both,38.04887,-99.82082,1.5,2.3,track,,2315
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Avoid for US,38.04908,-99.82159,-1.4,0.9,track,,2291
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Avoid for DX,38.0512,-99.83006,0.5,0.6,track,,2308
+Kansas,US-7431,Hodgeman State Fishing Lake,yes,car,Avoid for both,38.04908,-99.82159,-1.4,0.9,track,,2291
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Best for US,37.61288,-99.29918,0.5,0.4,grounds,,2230
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Best for DX,37.61288,-99.29969,0.2,0.5,grounds,,2231
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Best for both,37.61288,-99.29918,0.5,0.4,grounds,,2230
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Avoid for US,37.61005,-99.30224,-0.7,-0.5,grounds,,2219
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Avoid for DX,37.61005,-99.30224,-0.7,-0.5,grounds,,2219
+Kansas,US-7432,Kiowa State Fishing Lake,yes,car,Avoid for both,37.61005,-99.30224,-0.7,-0.5,grounds,,2219
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Best for US,37.16237,-100.43315,2.3,2.3,service,,2453
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Best for DX,37.16237,-100.43356,2.2,2.5,service,,2460
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Best for both,37.16237,-100.43356,2.2,2.5,service,,2460
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Avoid for US,37.17116,-100.44198,-0.9,0.1,service,,2453
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Avoid for DX,37.17131,-100.44236,-0.6,-0.2,service,,2451
+Kansas,US-7433,Meade State Fishing Lake,yes,car,Avoid for both,37.17131,-100.44236,-0.6,-0.2,service,,2451
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Best for US,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Best for DX,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Best for both,37.16571,-100.44124,1.7,2.5,path,,2485
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Avoid for US,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Avoid for DX,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-7433,Meade State Fishing Lake,yes,on foot,Avoid for both,37.17052,-100.44076,-0.6,-0.2,path,,2446
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Best for US,38.69186,-100.9259,3.8,2.8,unclassified,West Scott Lake Drive,2842
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Best for DX,38.67871,-100.91731,2.6,3.2,service,,2838
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Best for both,38.69186,-100.9259,3.8,2.8,unclassified,West Scott Lake Drive,2842
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Avoid for US,38.68746,-100.91951,-8.0,-2.4,unclassified,East Scott Lake Drive,2842
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Avoid for DX,38.68525,-100.91811,-4.7,-3.7,unclassified,East Scott Lake Drive,2839
+Kansas,US-7434,Scott State Fishing Lake,yes,car,Avoid for both,38.68706,-100.91948,-7.7,-2.7,unclassified,East Scott Lake Drive,2836
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Best for US,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Best for DX,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Best for both,38.67482,-100.91819,4.7,5.5,path,Steele Monument Trail,2919
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Avoid for US,38.68752,-100.91969,-7.9,-2.1,bridleway,Lake Scott Trail,2834
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Avoid for DX,38.68419,-100.91767,-5.6,-3.3,bridleway,Lake Scott Trail,2829
+Kansas,US-7434,Scott State Fishing Lake,yes,on foot,Avoid for both,38.68752,-100.91969,-7.9,-2.1,bridleway,Lake Scott Trail,2834
+Kansas,US-7477,Cimarron National Grassland,yes,car,Best for US,37.10535,-101.94751,2.9,2.5,unclassified,North River Road,3491
+Kansas,US-7477,Cimarron National Grassland,yes,car,Best for DX,37.10383,-101.93845,2.9,4.0,service,Point Rocks Access Road,3539
+Kansas,US-7477,Cimarron National Grassland,yes,car,Best for both,37.10383,-101.93845,2.9,4.0,service,Point Rocks Access Road,3539
+Kansas,US-7477,Cimarron National Grassland,yes,car,Avoid for US,37.15016,-101.82187,-1.3,-0.3,unclassified,North River Road,3381
+Kansas,US-7477,Cimarron National Grassland,yes,car,Avoid for DX,37.1505,-101.82208,-0.4,-0.5,unclassified,North River Road,3383
+Kansas,US-7477,Cimarron National Grassland,yes,car,Avoid for both,37.15016,-101.82187,-1.3,-0.3,unclassified,North River Road,3381
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Best for US,37.10356,-101.9384,3.7,3.5,footway,Point of Rocks Trail,3528
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Best for DX,37.1038,-101.9384,3.1,4.2,footway,,3537
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Best for both,37.1038,-101.9384,3.1,4.2,footway,,3537
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Avoid for US,37.10335,-101.93959,-2.5,-0.3,path,Old Santa Fe Trail,3471
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Avoid for DX,37.10394,-101.94105,-2.4,-1.3,path,Old Santa Fe Trail,3459
+Kansas,US-7477,Cimarron National Grassland,yes,on foot,Avoid for both,37.10394,-101.94105,-2.4,-1.3,path,Old Santa Fe Trail,3459
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Best for US,38.14579,-94.72147,0.4,1.1,edge near road,,870
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Best for DX,38.14255,-94.72832,0.2,1.4,edge near road,,860
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Best for both,38.14255,-94.729,0.3,1.3,edge near road,,865
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Avoid for US,38.14147,-94.72626,-0.3,0.2,edge near road,,841
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Avoid for DX,38.13662,-94.72695,-0.1,-0.2,edge near road,,829
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,car,Avoid for both,38.13662,-94.72695,-0.1,-0.2,edge near road,,829
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Best for US,38.14511,-94.7221,0.3,0.7,footway,,867
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Best for DX,38.14227,-94.72884,0.3,1.4,footway,,865
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Best for both,38.14227,-94.72884,0.3,1.4,footway,,865
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Avoid for US,38.14482,-94.72415,-0.3,0.2,footway,,851
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Avoid for DX,38.14451,-94.72848,-0.1,0.1,footway,,851
+Kansas,US-7866,Mine Creek Civil War Battlefield State Historic Site,yes,on foot,Avoid for both,38.14482,-94.72415,-0.3,0.2,footway,,851
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Best for US,39.58621,-95.09577,0.6,1.0,service,,793
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Best for DX,39.58611,-95.09618,0.5,1.0,service,,793
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Best for both,39.58621,-95.09577,0.6,1.0,service,,793
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Avoid for US,39.59469,-95.09545,-3.0,-2.8,tertiary,River Road,787
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Avoid for DX,39.59469,-95.09545,-3.0,-2.8,tertiary,River Road,787
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,car,Avoid for both,39.59469,-95.09545,-3.0,-2.8,tertiary,River Road,787
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Best for US,39.59806,-95.05293,1.3,1.4,track,,800
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Best for DX,39.59492,-95.0537,1.2,1.5,track,,800
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Best for both,39.59492,-95.0537,1.2,1.5,track,,800
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Avoid for US,39.60074,-95.05396,-0.1,0.3,track,,789
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Avoid for DX,39.58406,-95.08393,0.1,0.0,track,,785
+Kansas,US-7867,Benedictine Bottoms State Wildlife Area,yes,on foot,Avoid for both,39.58406,-95.08393,0.1,0.0,track,,785
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Best for US,37.65089,-98.25372,0.8,1.2,residential,State Lake Road,1605
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Best for DX,37.65696,-98.28268,0.4,1.9,residential,Northwest 90 Avenue,1609
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Best for both,37.65655,-98.28268,0.6,1.7,residential,Northwest 90 Avenue,1612
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Avoid for US,37.65201,-98.25652,-1.4,-0.2,service,,1576
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Avoid for DX,37.65235,-98.25675,-1.4,-0.4,service,,1576
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,car,Avoid for both,37.65235,-98.25675,-1.4,-0.4,service,,1576
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Best for US,37.63643,-98.30997,0.8,1.5,closed road,,1638
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Best for DX,37.63643,-98.30997,0.8,1.5,closed road,,1638
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Best for both,37.63643,-98.30997,0.8,1.5,closed road,,1638
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Avoid for US,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Avoid for DX,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7918,Byron Walker State Wildlife Area,yes,on foot,Avoid for both,37.65282,-98.25717,-1.2,-0.1,footway,,1574
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Best for US,38.77885,-99.72088,3.6,5.2,residential,,2219
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Best for DX,38.7788,-99.72111,3.0,5.5,residential,,2218
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Best for both,38.77885,-99.72088,3.6,5.2,residential,,2219
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Avoid for US,38.77806,-99.72228,-4.7,-1.6,unclassified,,2146
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Avoid for DX,38.76971,-99.72603,-4.2,-2.2,residential,,2169
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,car,Avoid for both,38.76971,-99.72603,-4.2,-2.2,residential,,2169
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Best for US,38.77217,-99.79334,3.8,4.3,path,Cedar Bluff Trail,2191
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Best for DX,38.77217,-99.79334,3.8,4.3,path,Cedar Bluff Trail,2191
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Best for both,38.77217,-99.79334,3.8,4.3,path,Cedar Bluff Trail,2191
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Avoid for US,38.77082,-99.82036,-4.0,-2.0,track,,2175
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Avoid for DX,38.77026,-99.82034,-3.8,-2.1,track,,2176
+Kansas,US-7919,Cedar Bluff State Wildlife Area,yes,on foot,Avoid for both,38.77082,-99.82036,-4.0,-2.0,track,,2175
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Best for US,37.77814,-97.80774,1.2,1.6,service,,1436
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Best for DX,37.77814,-97.80774,1.2,1.6,service,,1436
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Best for both,37.77814,-97.80774,1.2,1.6,service,,1436
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Avoid for US,37.71951,-97.79489,-0.8,-0.3,tertiary,West 21st Street North,1369
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Avoid for DX,37.71906,-97.80819,0.0,-0.3,tertiary,Northeast 50 Street,1380
+Kansas,US-7920,Cheney State Wildlife Area,yes,car,Avoid for both,37.71951,-97.79489,-0.8,-0.3,tertiary,West 21st Street North,1369
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Best for US,37.76037,-97.82084,0.8,1.4,track,,1435
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Best for DX,37.76037,-97.82084,0.8,1.4,track,,1435
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Best for both,37.76037,-97.82084,0.8,1.4,track,,1435
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Avoid for US,37.80339,-97.86461,-0.2,0.2,track,,1430
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Avoid for DX,37.77784,-97.82829,-0.1,-0.1,unknown,,1430
+Kansas,US-7920,Cheney State Wildlife Area,yes,on foot,Avoid for both,37.77784,-97.82829,-0.1,-0.1,unknown,,1430
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Best for US,38.46377,-98.62778,0.5,0.6,unclassified,Cheyenne Bottoms Road,1800
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Best for DX,38.46377,-98.62778,0.5,0.6,unclassified,Cheyenne Bottoms Road,1800
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Best for both,38.46377,-98.62778,0.5,0.6,unclassified,Cheyenne Bottoms Road,1800
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Avoid for US,38.50041,-98.60912,-0.8,-0.1,residential,Northeast 90 Avenue,1810
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Avoid for DX,38.49278,-98.60119,-0.6,-0.3,residential,Northeast 90 Road,1816
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,car,Avoid for both,38.50041,-98.60912,-0.8,-0.1,residential,Northeast 90 Avenue,1810
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Best for US,38.43853,-98.62843,0.2,0.2,footway,,1800
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Best for DX,38.50039,-98.65349,0.2,0.7,track,Northeast 95 Road,1797
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Best for both,38.50039,-98.65349,0.2,0.7,track,Northeast 95 Road,1797
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Avoid for US,38.47831,-98.59126,-0.1,0.1,track,Northeast 80 Road,1799
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Avoid for DX,38.43909,-98.6295,-0.0,-0.0,footway,,1799
+Kansas,US-7921,Cheyenne Bottoms State Wildlife Area,yes,on foot,Avoid for both,38.43909,-98.6295,-0.0,-0.0,footway,,1799
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Best for US,38.89823,-95.43847,3.0,4.0,tertiary,East 251 Diagonal Road,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Best for DX,38.89823,-95.43847,3.0,4.0,tertiary,East 251 Diagonal Road,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Best for both,38.89823,-95.43847,3.0,4.0,tertiary,East 251 Diagonal Road,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Avoid for US,38.88545,-95.48105,-2.6,-1.0,unclassified,E 100 Road,884
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Avoid for DX,38.9089,-95.44663,-1.8,-1.3,residential,East 300 Road,912
+Kansas,US-7922,Clinton State Wildlife Area,yes,car,Avoid for both,38.88545,-95.48105,-2.6,-1.0,unclassified,E 100 Road,884
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Best for US,38.89333,-95.54455,2.1,3.2,cycleway,Landon Nature Trail,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Best for DX,38.89333,-95.54455,2.1,3.2,cycleway,Landon Nature Trail,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Best for both,38.89333,-95.54455,2.1,3.2,cycleway,Landon Nature Trail,904
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Avoid for US,38.88757,-95.53408,-0.8,1.7,cycleway,Landon Nature Trail,911
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Avoid for DX,38.84627,-95.45325,0.2,-0.2,track,,902
+Kansas,US-7922,Clinton State Wildlife Area,yes,on foot,Avoid for both,38.90835,-95.39047,-0.1,-0.2,footway,,897
+Kansas,US-7923,Copan State Wildlife Area,no,car,Best for US,37.00886,-95.95755,1.0,1.7,grounds,,727
+Kansas,US-7923,Copan State Wildlife Area,no,car,Best for DX,37.00886,-95.95755,1.0,1.7,grounds,,727
+Kansas,US-7923,Copan State Wildlife Area,no,car,Best for both,37.00886,-95.95755,1.0,1.7,grounds,,727
+Kansas,US-7923,Copan State Wildlife Area,no,car,Avoid for US,37.00927,-95.95806,-0.6,-0.1,grounds,,718
+Kansas,US-7923,Copan State Wildlife Area,no,car,Avoid for DX,37.00967,-95.95806,-0.5,-0.2,grounds,,716
+Kansas,US-7923,Copan State Wildlife Area,no,car,Avoid for both,37.00967,-95.95806,-0.5,-0.2,grounds,,716
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Best for US,38.73924,-96.48687,2.0,3.4,residential,South 875 Road,1308
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Best for DX,38.73924,-96.48687,2.0,3.4,residential,South 875 Road,1308
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Best for both,38.73924,-96.48687,2.0,3.4,residential,South 875 Road,1308
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Avoid for US,38.72889,-96.5729,-0.1,0.1,unclassified,Kelso Road,1278
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Avoid for DX,38.72889,-96.5729,-0.1,0.1,unclassified,Kelso Road,1278
+Kansas,US-7924,Council Grove State Wildlife Area,yes,car,Avoid for both,38.72889,-96.5729,-0.1,0.1,unclassified,Kelso Road,1278
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Best for US,38.73585,-96.49377,0.7,0.7,closed road,,1280
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Best for DX,38.73276,-96.49601,0.5,0.9,closed road,,1278
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Best for both,38.73374,-96.49555,0.6,0.9,closed road,,1278
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Avoid for US,38.73222,-96.49612,-0.2,-0.2,closed road,,1277
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Avoid for DX,38.73222,-96.49612,-0.2,-0.2,closed road,,1277
+Kansas,US-7924,Council Grove State Wildlife Area,yes,on foot,Avoid for both,38.73222,-96.49612,-0.2,-0.2,closed road,,1277
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Best for US,37.87206,-96.78892,0.5,0.9,grounds,,1360
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Best for DX,37.87246,-96.79045,0.3,1.0,grounds,,1353
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Best for both,37.87206,-96.78892,0.5,0.9,grounds,,1360
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Avoid for US,37.87286,-96.79148,-0.6,0.1,grounds,,1339
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Avoid for DX,37.87367,-96.79148,-0.4,-0.0,grounds,,1337
+Kansas,US-7925,El Dorado State Wildlife Area,no,car,Avoid for both,37.87286,-96.79148,-0.6,0.1,grounds,,1339
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Best for US,37.24942,-95.85114,1.7,2.9,residential,County Road 4600,895
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Best for DX,37.24942,-95.85114,1.7,2.9,residential,County Road 4600,895
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Best for both,37.24942,-95.85114,1.7,2.9,residential,County Road 4600,895
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Avoid for US,37.30287,-95.91956,-2.4,0.4,residential,5600 Road,851
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Avoid for DX,37.30231,-95.91657,-0.1,-0.5,residential,5600 Road,843
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,car,Avoid for both,37.30287,-95.91956,-2.4,0.4,residential,5600 Road,851
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Best for US,37.27908,-95.79961,3.0,4.1,path,Elk River Hiking Trail,890
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Best for DX,37.27901,-95.79909,2.9,5.3,path,Elk River Hiking Trail,894
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Best for both,37.27901,-95.79909,2.9,5.3,path,Elk River Hiking Trail,894
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Avoid for US,37.2681,-95.82069,-4.7,-2.8,path,Elk River Hiking Trail,826
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Avoid for DX,37.2684,-95.82096,-4.6,-2.9,path,Elk River Hiking Trail,822
+Kansas,US-7926,Elk City Reservoir State Wildlife Area,yes,on foot,Avoid for both,37.2681,-95.82069,-4.7,-2.8,path,Elk River Hiking Trail,826
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Best for US,37.72086,-96.1984,1.9,1.9,grounds,,982
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Best for DX,37.72167,-96.19788,1.5,2.6,grounds,,984
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Best for both,37.72167,-96.19788,1.5,2.6,grounds,,984
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Avoid for US,37.72127,-96.19737,-0.6,-0.5,grounds,,963
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Avoid for DX,37.72127,-96.20095,-0.3,-0.7,grounds,,967
+Kansas,US-7927,Fall River State Wildlife Area,no,car,Avoid for both,37.72127,-96.19737,-0.6,-0.5,grounds,,963
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Best for US,39.47577,-98.42683,3.1,3.5,tertiary,Lake Drive,1484
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Best for DX,39.47577,-98.42683,3.1,3.5,tertiary,Lake Drive,1484
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Best for both,39.47577,-98.42683,3.1,3.5,tertiary,Lake Drive,1484
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Avoid for US,39.47961,-98.38311,-0.6,1.0,unclassified,,1490
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Avoid for DX,39.44031,-98.48933,-0.3,-0.3,residential,West 80th Drive,1470
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,car,Avoid for both,39.44031,-98.48933,-0.3,-0.3,residential,West 80th Drive,1470
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Best for US,39.49409,-98.54456,2.0,2.5,track,,1496
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Best for DX,39.49409,-98.54456,2.0,2.5,track,,1496
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Best for both,39.49409,-98.54456,2.0,2.5,track,,1496
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Avoid for US,39.49345,-98.5462,-0.7,-0.1,track,,1463
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Avoid for DX,39.49493,-98.49367,-0.4,-0.4,track,,1459
+Kansas,US-7928,Glen Elder State Wildlife Area,yes,on foot,Avoid for both,39.49345,-98.5462,-0.7,-0.1,track,,1463
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Best for US,38.65129,-94.90817,2.3,3.7,tertiary,Lake Road,943
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Best for DX,38.657,-94.90026,2.1,4.1,tertiary,Lake Road,941
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Best for both,38.657,-94.90026,2.1,4.1,tertiary,Lake Road,941
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Avoid for US,38.73536,-94.95925,-1.1,0.0,residential,West 217th Street,937
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Avoid for DX,38.66963,-94.90039,0.2,-1.5,service,,923
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,car,Avoid for both,38.69937,-94.98296,-0.9,-0.6,service,,922
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Best for US,38.6637,-94.89766,3.2,3.1,bridleway,Red Trail,995
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Best for DX,38.67526,-94.90007,1.9,4.0,bridleway,Blue Camp Trail,970
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Best for both,38.6637,-94.89766,3.2,3.1,bridleway,Red Trail,995
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Avoid for US,38.66431,-94.89588,-3.2,-2.1,path,Hidden Springs Nature Trail,955
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Avoid for DX,38.66383,-94.89405,-1.3,-2.8,path,Hidden Springs Nature Trail,947
+Kansas,US-7929,Hillsdale State Wildlife Area,yes,on foot,Avoid for both,38.66431,-94.89588,-3.2,-2.1,path,Hidden Springs Nature Trail,955
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Best for US,37.77608,-94.82602,1.0,1.3,unclassified,Hackberry Road,832
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Best for DX,37.77608,-94.82602,1.0,1.3,unclassified,Hackberry Road,832
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Best for both,37.77608,-94.82602,1.0,1.3,unclassified,Hackberry Road,832
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Avoid for US,37.77608,-94.82684,-1.5,-0.6,unclassified,Hackberry Road,815
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Avoid for DX,37.77608,-94.82684,-1.5,-0.6,unclassified,Hackberry Road,815
+Kansas,US-7930,Hollister State Wildlife Area,yes,car,Avoid for both,37.77608,-94.82684,-1.5,-0.6,unclassified,Hackberry Road,815
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Best for US,39.64317,-97.91091,0.7,1.3,service,,1442
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Best for DX,39.64317,-97.91091,0.7,1.3,service,,1442
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Best for both,39.64317,-97.91091,0.7,1.3,service,,1442
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Avoid for US,39.65201,-97.91286,-1.0,0.1,unclassified,10th Road,1443
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Avoid for DX,39.64992,-97.9128,-0.5,-0.1,unclassified,10th Road,1448
+Kansas,US-7931,Jamestown State Wildlife Area,yes,car,Avoid for both,39.65201,-97.91286,-1.0,0.1,unclassified,10th Road,1443
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Best for US,39.64807,-97.89915,0.6,0.7,track,,1391
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Best for DX,39.64355,-97.89195,0.3,1.0,track,,1393
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Best for both,39.64807,-97.89915,0.6,0.7,track,,1391
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Avoid for US,39.63676,-97.89372,-0.0,0.6,track,,1393
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Avoid for DX,39.64509,-97.88777,0.1,0.2,track,,1390
+Kansas,US-7931,Jamestown State Wildlife Area,yes,on foot,Avoid for both,39.64509,-97.88777,0.1,0.2,track,,1390
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Best for US,39.19128,-101.76712,2.3,2.2,grounds,,3651
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Best for DX,39.19209,-101.76764,2.1,2.8,grounds,,3643
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Best for both,39.19209,-101.76764,2.1,2.8,grounds,,3643
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Avoid for US,39.19249,-101.76294,-0.1,0.8,grounds,,3606
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Avoid for DX,39.19087,-101.76399,0.2,0.3,grounds,,3605
+Kansas,US-7932,Kansas Veterans State Wildlife Area,no,car,Avoid for both,39.19128,-101.76346,-0.0,0.5,grounds,,3604
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Best for US,37.01724,-96.90651,2.4,2.4,tertiary,County Road 1,1056
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Best for DX,37.00347,-96.92129,1.3,2.6,service,,1053
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Best for both,37.01724,-96.90651,2.4,2.4,tertiary,County Road 1,1056
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Avoid for US,37.00011,-96.92167,-3.1,-1.4,tertiary,332nd Road,1048
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Avoid for DX,37.00053,-96.92153,-2.3,-1.4,tertiary,332nd Road,1048
+Kansas,US-7933,Kaw State Wildlife Area,yes,car,Avoid for both,37.00011,-96.92167,-3.1,-1.4,tertiary,332nd Road,1048
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Best for US,37.04426,-96.96497,0.8,0.8,track,,1055
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Best for DX,37.04317,-97.00421,0.6,1.8,track,,1057
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Best for both,37.04317,-97.00421,0.6,1.8,track,,1057
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Avoid for US,37.04412,-97.00365,-0.2,0.8,track,,1046
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Avoid for DX,37.03611,-96.93804,0.2,0.2,track,,1044
+Kansas,US-7933,Kaw State Wildlife Area,yes,on foot,Avoid for both,37.03611,-96.93804,0.2,0.2,track,,1044
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Best for US,39.89285,-98.07185,1.8,2.4,unclassified,S Road,1627
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Best for DX,39.88357,-98.02642,1.0,4.3,residential,,1639
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Best for both,39.88357,-98.02642,1.0,4.3,residential,,1639
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Avoid for US,39.88315,-98.03017,-2.4,1.4,residential,,1674
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Avoid for DX,39.88656,-98.02596,-0.5,-0.2,service,,1548
+Kansas,US-7934,Lovewell State Wildlife Area,yes,car,Avoid for both,39.88315,-98.03017,-2.4,1.4,residential,,1674
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Best for US,39.88517,-98.02814,3.8,3.9,track,,1607
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Best for DX,39.89201,-98.02624,3.7,4.2,track,,1608
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Best for both,39.89201,-98.02624,3.7,4.2,track,,1608
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Avoid for US,39.8921,-98.07465,-0.6,0.9,track,,1601
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Avoid for DX,39.89924,-98.02432,0.4,0.5,track,,1578
+Kansas,US-7934,Lovewell State Wildlife Area,yes,on foot,Avoid for both,39.8921,-98.07465,-0.6,0.9,track,,1601
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Best for US,38.28114,-94.73186,1.9,2.2,residential,,795
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Best for DX,38.24963,-94.699,1.1,2.5,residential,,789
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Best for both,38.28114,-94.73186,1.9,2.2,residential,,795
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Avoid for US,38.253,-94.688,-4.3,-4.1,residential,,818
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Avoid for DX,38.25369,-94.68842,-3.3,-4.9,residential,,813
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,car,Avoid for both,38.25336,-94.68819,-4.0,-4.6,residential,,813
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Best for US,38.22618,-94.69652,1.6,2.2,unknown,,797
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Best for DX,38.22618,-94.69652,1.6,2.2,unknown,,797
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Best for both,38.22618,-94.69652,1.6,2.2,unknown,,797
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Avoid for US,38.25259,-94.68837,-4.8,-3.4,track,,793
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Avoid for DX,38.253,-94.688,-4.3,-4.1,track,,818
+Kansas,US-7935,Marais des Cygnes State Wildlife Area,yes,on foot,Avoid for both,38.253,-94.688,-4.3,-4.1,track,,818
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Best for US,38.45696,-97.20617,1.3,1.6,unclassified,Indigo Road,1370
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Best for DX,38.44942,-97.19672,0.7,2.0,unclassified,260th Street,1376
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Best for both,38.45696,-97.20617,1.3,1.6,unclassified,Indigo Road,1370
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Avoid for US,38.44527,-97.20149,-1.3,-0.2,service,,1362
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Avoid for DX,38.4741,-97.22511,-0.4,-0.5,service,,1358
+Kansas,US-7936,Marion State Wildlife Area,yes,car,Avoid for both,38.44527,-97.20149,-1.3,-0.2,service,,1362
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Best for US,38.42537,-97.15522,0.9,1.6,path,,1363
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Best for DX,38.42537,-97.15522,0.9,1.6,path,,1363
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Best for both,38.42537,-97.15522,0.9,1.6,path,,1363
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Avoid for US,38.42894,-97.13244,-0.5,-0.1,track,Mustang Road,1360
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Avoid for DX,38.41986,-97.13023,-0.1,-0.3,track,240th Street,1351
+Kansas,US-7936,Marion State Wildlife Area,yes,on foot,Avoid for both,38.42894,-97.13244,-0.5,-0.1,track,Mustang Road,1360
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Best for US,38.39921,-97.74952,0.5,0.7,service,,1501
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Best for DX,38.39921,-97.74952,0.5,0.7,service,,1501
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Best for both,38.39921,-97.74952,0.5,0.7,service,,1501
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Avoid for US,38.40094,-97.74695,-0.1,-0.1,service,,1492
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Avoid for DX,38.40094,-97.74695,-0.1,-0.1,service,,1492
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,car,Avoid for both,38.40094,-97.74695,-0.1,-0.1,service,,1492
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Best for US,38.20285,-97.73765,0.2,0.4,track,Arrowhead Road,1437
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Best for DX,38.20285,-97.73765,0.2,0.4,track,Arrowhead Road,1437
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Best for both,38.20285,-97.73765,0.2,0.4,track,Arrowhead Road,1437
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Avoid for US,38.20284,-97.73533,0.0,0.1,track,Arrowhead Road,1439
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Avoid for DX,38.20281,-97.73244,0.0,0.1,track,Arrowhead Road,1440
+Kansas,US-7937,McPherson Valley Wetlands State Wildlife Area,yes,on foot,Avoid for both,38.20281,-97.73244,0.0,0.1,track,Arrowhead Road,1440
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Best for US,39.05642,-96.94429,2.4,3.1,tertiary,Milford Lake Road North,1227
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Best for DX,39.07708,-96.94748,1.9,4.1,residential,,1197
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Best for both,39.07708,-96.94748,1.9,4.1,residential,,1197
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Avoid for US,39.23656,-96.97246,-3.0,-0.3,tertiary,Valley View Road,1162
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Avoid for DX,39.24153,-96.97237,-0.3,-1.4,residential,,1149
+Kansas,US-7938,Milford State Wildlife Area,yes,car,Avoid for both,39.23656,-96.97246,-3.0,-0.3,tertiary,Valley View Road,1162
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Best for US,39.14606,-96.94292,1.3,1.2,unknown,,1217
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Best for DX,39.26588,-97.03897,0.8,1.8,track,,1163
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Best for both,39.26588,-97.03897,0.8,1.8,track,,1163
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Avoid for US,39.24905,-96.9938,-1.9,-0.3,track,,1146
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Avoid for DX,39.27792,-97.02674,-1.4,-0.8,track,,1158
+Kansas,US-7938,Milford State Wildlife Area,yes,on foot,Avoid for both,39.24905,-96.9938,-1.9,-0.3,track,,1146
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Best for US,37.42211,-94.75978,1.7,2.1,service,,928
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Best for DX,37.39007,-94.77539,1.0,2.1,service,,946
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Best for both,37.42211,-94.75978,1.7,2.1,service,,928
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Avoid for US,37.38695,-94.77752,-1.2,-0.9,service,,929
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Avoid for DX,37.38695,-94.77752,-1.2,-0.9,service,,929
+Kansas,US-7939,Mined Land State Wildlife Area,yes,car,Avoid for both,37.38695,-94.77752,-1.2,-0.9,service,,929
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Best for US,37.42441,-94.75941,0.6,1.1,footway,,924
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Best for DX,37.42441,-94.75941,0.6,1.1,footway,,924
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Best for both,37.42441,-94.75941,0.6,1.1,footway,,924
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Avoid for US,37.42185,-94.75802,-0.2,0.1,track,,911
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Avoid for DX,37.3893,-94.77163,-0.2,-0.0,footway,,923
+Kansas,US-7939,Mined Land State Wildlife Area,yes,on foot,Avoid for both,37.3893,-94.77163,-0.2,-0.0,footway,,923
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Best for US,39.80218,-99.92931,3.9,4.3,residential,,2338
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Best for DX,39.80218,-99.92931,3.9,4.3,residential,,2338
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Best for both,39.80218,-99.92931,3.9,4.3,residential,,2338
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Avoid for US,39.80065,-99.92464,-3.7,-1.7,residential,,2255
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Avoid for DX,39.80065,-99.92464,-3.7,-1.7,residential,,2255
+Kansas,US-7940,Norton State Wildlife Area,yes,car,Avoid for both,39.80065,-99.92464,-3.7,-1.7,residential,,2255
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Best for US,39.79768,-99.99727,2.2,2.3,closed road,,2362
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Best for DX,39.79594,-100.00116,1.5,2.5,closed road,,2371
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Best for both,39.79768,-99.99727,2.2,2.3,closed road,,2362
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Avoid for US,39.79787,-99.99506,-1.2,-0.5,closed road,,2338
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Avoid for DX,39.79691,-99.99929,-0.4,-0.7,closed road,,2328
+Kansas,US-7940,Norton State Wildlife Area,yes,on foot,Avoid for both,39.79787,-99.99506,-1.2,-0.5,closed road,,2338
+Kansas,US-7941,Perry State Wildlife Area,no,car,Best for US,39.36167,-95.47764,0.6,1.5,grounds,,950
+Kansas,US-7941,Perry State Wildlife Area,no,car,Best for DX,39.36208,-95.47764,0.5,1.6,grounds,,949
+Kansas,US-7941,Perry State Wildlife Area,no,car,Best for both,39.36208,-95.47764,0.5,1.6,grounds,,949
+Kansas,US-7941,Perry State Wildlife Area,no,car,Avoid for US,39.3641,-95.47398,-0.2,0.7,grounds,,918
+Kansas,US-7941,Perry State Wildlife Area,no,car,Avoid for DX,39.36086,-95.47503,0.0,0.5,grounds,,918
+Kansas,US-7941,Perry State Wildlife Area,no,car,Avoid for both,39.36006,-95.47555,-0.2,0.5,grounds,,918
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Best for US,37.74284,-98.99576,0.7,0.8,residential,Northwest 140th Avenue,2068
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Best for DX,37.71834,-98.97722,0.6,1.0,unclassified,Northwest 50th Street,2068
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Best for both,37.71834,-98.97722,0.6,1.0,unclassified,Northwest 50th Street,2068
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Avoid for US,37.74611,-98.99575,-0.5,-0.1,residential,Northwest 140th Avenue,2056
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Avoid for DX,37.73671,-98.99579,-0.5,-0.3,residential,Northwest 140th Avenue,2058
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,car,Avoid for both,37.73671,-98.99579,-0.5,-0.3,residential,Northwest 140th Avenue,2058
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Best for US,37.73905,-99.0019,0.5,0.6,track,,2067
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Best for DX,37.72311,-99.01357,0.2,0.6,unknown,,2077
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Best for both,37.73905,-99.0019,0.5,0.6,track,,2067
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Avoid for US,37.74469,-98.99765,-0.7,-0.4,track,,2056
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Avoid for DX,37.74469,-98.99765,-0.7,-0.4,track,,2056
+Kansas,US-7942,Pratt Sandhills State Wildlife Area,yes,on foot,Avoid for both,37.74469,-98.99765,-0.7,-0.4,track,,2056
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Best for US,37.93295,-100.88422,2.0,2.5,track,,2896
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Best for DX,37.93295,-100.88422,2.0,2.5,track,,2896
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Best for both,37.93295,-100.88422,2.0,2.5,track,,2896
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Avoid for US,37.9328,-100.88627,-0.9,0.1,track,,2873
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Avoid for DX,37.94265,-100.89039,-0.6,-0.7,track,,2868
+Kansas,US-7943,Sandsage Bison Range State Wildlife Area,yes,car,Avoid for both,37.94265,-100.89039,-0.6,-0.7,track,,2868
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Best for US,38.64508,-97.98775,1.0,2.0,grounds,,1531
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Best for DX,38.64548,-97.98775,1.0,2.5,grounds,,1531
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Best for both,38.64548,-97.98775,1.0,2.5,grounds,,1531
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Avoid for US,38.64589,-97.9893,-1.7,-0.9,grounds,,1495
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Avoid for DX,38.64589,-97.9893,-1.7,-0.9,grounds,,1495
+Kansas,US-7944,Smoky Hill State Wildlife Area,no,car,Avoid for both,38.64589,-97.9893,-1.7,-0.9,grounds,,1495
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Best for US,37.81686,-95.95655,2.4,3.7,grounds,,942
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Best for DX,37.81686,-95.95655,2.4,3.7,grounds,,942
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Best for both,37.81686,-95.95655,2.4,3.7,grounds,,942
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Avoid for US,37.81807,-95.95297,-0.8,-0.1,grounds,,911
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Avoid for DX,37.81929,-95.95297,-0.5,-0.7,grounds,,917
+Kansas,US-7945,Toronto State Wildlife Area,no,car,Avoid for both,37.81929,-95.95297,-0.5,-0.7,grounds,,917
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Best for US,39.53206,-96.63362,2.2,1.9,residential,,1140
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Best for DX,39.58944,-96.57814,0.6,3.2,residential,13th Road,1130
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Best for both,39.58779,-96.57845,1.5,3.1,residential,13th Road,1163
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Avoid for US,39.46805,-96.74,-3.2,-2.1,residential,Fancy Creek Road,1093
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Avoid for DX,39.45979,-96.68219,0.5,-3.1,residential,Case Ravine Road,1086
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,car,Avoid for both,39.46805,-96.74,-3.2,-2.1,residential,Fancy Creek Road,1093
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Best for US,39.68757,-96.66651,1.9,3.5,track,,1134
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Best for DX,39.68785,-96.66605,1.9,3.6,track,,1134
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Best for both,39.68785,-96.66605,1.9,3.6,track,,1134
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Avoid for US,39.4649,-96.7367,-3.8,-3.1,track,,1096
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Avoid for DX,39.4649,-96.7367,-3.8,-3.1,track,,1096
+Kansas,US-7946,Tuttle Creek State Wildlife Area,yes,on foot,Avoid for both,39.4649,-96.7367,-3.8,-3.1,track,,1096
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Best for US,39.38022,-99.4461,1.7,2.9,service,,1909
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Best for DX,39.3806,-99.4459,1.5,3.0,service,,1907
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Best for both,39.38022,-99.4461,1.7,2.9,service,,1909
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Avoid for US,39.41429,-99.41646,-2.0,-1.0,residential,11 Road,1874
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Avoid for DX,39.41429,-99.41646,-2.0,-1.0,residential,11 Road,1874
+Kansas,US-7947,Webster State Wildlife Area,yes,car,Avoid for both,39.41429,-99.41646,-2.0,-1.0,residential,11 Road,1874
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Best for US,39.40363,-99.42021,0.9,1.5,closed road,,1860
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Best for DX,39.40363,-99.42021,0.9,1.5,closed road,,1860
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Best for both,39.40363,-99.42021,0.9,1.5,closed road,,1860
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Avoid for US,39.40322,-99.42181,-2.1,-1.2,closed road,,1854
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Avoid for DX,39.40322,-99.42181,-2.1,-1.2,closed road,,1854
+Kansas,US-7947,Webster State Wildlife Area,yes,on foot,Avoid for both,39.40322,-99.42181,-2.1,-1.2,closed road,,1854
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Best for US,38.99357,-98.68677,3.1,2.5,grounds,,1652
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Best for DX,38.99519,-98.68729,0.4,3.1,grounds,,1703
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Best for both,38.99357,-98.68365,2.9,2.9,grounds,,1716
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Avoid for US,38.99276,-98.68573,-4.1,-1.8,grounds,,1585
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Avoid for DX,38.99357,-98.68573,-4.1,-3.5,grounds,,1606
+Kansas,US-7948,Wilson State Wildlife Area,no,car,Avoid for both,38.99357,-98.68573,-4.1,-3.5,grounds,,1606
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Best for US,37.79191,-95.83745,2.2,2.6,service,Fegan Road,1059
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Best for DX,37.78774,-95.84267,1.5,3.8,service,Fegan Road,969
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Best for both,37.78774,-95.84267,1.5,3.8,service,Fegan Road,969
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Avoid for US,37.73565,-95.84908,-2.6,-0.6,residential,10th Road,891
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Avoid for DX,37.73563,-95.84866,-2.3,-0.8,residential,10th Road,901
+Kansas,US-7949,Woodson State Wildlife Area,yes,car,Avoid for both,37.73565,-95.84908,-2.6,-0.6,residential,10th Road,891
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Best for US,37.77802,-95.84599,1.3,1.8,track,,1053
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Best for DX,37.77802,-95.84599,1.3,1.8,track,,1053
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Best for both,37.77802,-95.84599,1.3,1.8,track,,1053
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Avoid for US,37.80207,-95.8445,0.4,0.4,footway,,972
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Avoid for DX,37.80207,-95.8445,0.4,0.4,footway,,972
+Kansas,US-7949,Woodson State Wildlife Area,yes,on foot,Avoid for both,37.80207,-95.8445,0.4,0.4,footway,,972
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Best for US,39.04578,-95.39203,2.0,3.4,grounds,,893
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Best for DX,39.04538,-95.39567,1.8,3.7,grounds,,944
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Best for both,39.04538,-95.39567,1.8,3.7,grounds,,944
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Avoid for US,39.0474,-95.39567,-0.4,0.8,grounds,,881
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Avoid for DX,39.04659,-95.39255,-0.1,0.4,grounds,,867
+Kansas,US-9177,Constitution Hall State Historic Site,no,car,Avoid for both,39.04659,-95.39255,-0.1,0.4,grounds,,867
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Best for US,38.86234,-99.34174,0.9,1.6,grounds,,2016
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Best for DX,38.86264,-99.34212,0.6,1.7,grounds,,2017
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Best for both,38.86234,-99.34174,0.9,1.6,grounds,,2016
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Avoid for US,38.86144,-99.34405,-0.2,0.3,grounds,,2011
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Avoid for DX,38.86204,-99.34443,-0.1,0.2,grounds,,2013
+Kansas,US-9178,Fort Hays State Historic Site,yes,car,Avoid for both,38.86144,-99.34405,-0.2,0.3,grounds,,2011
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Best for US,39.07609,-94.76201,3.2,3.4,grounds,,854
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Best for DX,39.07609,-94.75941,2.1,3.8,grounds,,833
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Best for both,39.07609,-94.76201,3.2,3.4,grounds,,854
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Avoid for US,39.07528,-94.75837,-2.8,-0.9,grounds,,772
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Avoid for DX,39.07609,-94.75785,-2.3,-1.2,grounds,,772
+Kansas,US-9179,Grinter Place State Historic Site,no,car,Avoid for both,39.07528,-94.75837,-2.8,-0.9,grounds,,772
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Best for US,39.90196,-96.84736,1.8,2.4,grounds,,1314
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Best for DX,39.90196,-96.84736,1.8,2.4,grounds,,1314
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Best for both,39.90196,-96.84736,1.8,2.4,grounds,,1314
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Avoid for US,39.90358,-96.84789,-0.7,0.1,grounds,,1307
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Avoid for DX,39.90236,-96.84525,-0.6,-0.3,grounds,,1292
+Kansas,US-9180,Hollenberg Pony Express Station State Historic Site,yes,car,Avoid for both,39.90155,-96.84525,-0.6,-0.3,grounds,,1286
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Best for US,38.66426,-96.4957,2.4,4.3,grounds,,1312
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Best for DX,38.66426,-96.4957,2.4,4.3,grounds,,1312
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Best for both,38.66426,-96.4957,2.4,4.3,grounds,,1312
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Avoid for US,38.66386,-96.49415,-1.1,0.3,grounds,,1236
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Avoid for DX,38.66467,-96.49104,-0.4,0.2,grounds,,1220
+Kansas,US-9181,Kaw Mission State Historic Site,no,car,Avoid for both,38.66386,-96.49415,-1.1,0.3,grounds,,1236
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Best for US,39.9085,-97.8608,1.4,2.7,grounds,,1595
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Best for DX,39.9085,-97.8608,1.4,2.7,grounds,,1595
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Best for both,39.9085,-97.8608,1.4,2.7,grounds,,1595
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Avoid for US,39.90789,-97.85946,-0.2,0.7,grounds,,1565
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Avoid for DX,39.9083,-97.85946,-0.1,0.2,grounds,,1558
+Kansas,US-9182,Pawnee Indian Museum State Historic Site,yes,car,Avoid for both,39.9083,-97.85946,-0.1,0.2,grounds,,1558
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Best for US,38.41079,-96.17594,0.3,0.5,grounds,,1162
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Best for DX,38.41039,-96.1744,0.3,0.9,grounds,,1159
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Best for both,38.41039,-96.1744,0.3,0.9,grounds,,1159
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Avoid for US,38.4116,-96.17543,-0.0,0.3,grounds,,1153
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Avoid for DX,38.40796,-96.17698,0.1,0.1,grounds,,1159
+Kansas,US-9183,Red Rocks State Historic Site,no,car,Avoid for both,38.40796,-96.17698,0.1,0.1,grounds,,1159
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Best for US,39.3567,-100.17355,1.3,1.7,grounds,,2428
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Best for DX,39.3567,-100.17355,1.3,1.7,grounds,,2428
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Best for both,39.3567,-100.17355,1.3,1.7,grounds,,2428
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Avoid for US,39.35508,-100.17198,-0.3,0.2,grounds,,2392
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Avoid for DX,39.35629,-100.1746,-0.3,-0.2,grounds,,2406
+Kansas,US-9184,Cottonwood Ranch State Historic Site,no,car,Avoid for both,39.35629,-100.1746,-0.3,-0.2,grounds,,2406
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Best for US,39.08346,-96.76327,1.4,2.3,grounds,,1069
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Best for DX,39.08346,-96.76327,1.4,2.3,grounds,,1069
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Best for both,39.08346,-96.76327,1.4,2.3,grounds,,1069
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Avoid for US,39.08306,-96.76223,-0.4,-0.3,grounds,,1034
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Avoid for DX,39.08669,-96.76379,0.1,-0.5,grounds,,1085
+Kansas,US-9185,First Territorial Capitol State Historic Site,no,car,Avoid for both,39.08306,-96.76223,-0.4,-0.3,grounds,,1034
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Best for US,39.18996,-96.59707,1.4,2.1,grounds,,1142
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Best for DX,39.18996,-96.59707,1.4,2.1,grounds,,1142
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Best for both,39.18996,-96.59707,1.4,2.1,grounds,,1142
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Avoid for US,39.18996,-96.59499,-0.2,0.4,grounds,,1101
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Avoid for DX,39.19036,-96.59446,0.0,0.3,grounds,,1091
+Kansas,US-9186,Goodnow House State Historic Site,no,car,Avoid for both,39.18996,-96.59499,-0.2,0.4,grounds,,1101
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Best for US,38.49983,-94.95988,0.9,2.9,grounds,,894
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Best for DX,38.50015,-94.95988,0.9,3.1,grounds,,893
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Best for both,38.50015,-94.95988,0.9,3.1,grounds,,893
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Avoid for US,38.49886,-94.95823,-0.6,0.2,grounds,,856
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Avoid for DX,38.49821,-94.95988,-0.2,0.1,grounds,,874
+Kansas,US-9187,John Brown Museum State Historic Site,yes,car,Avoid for both,38.49886,-94.95823,-0.6,0.2,grounds,,856
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Best for US,39.03398,-94.62501,1.2,1.6,grounds,,929
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Best for DX,39.03423,-94.62534,0.8,1.7,grounds,,931
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Best for both,39.03398,-94.62501,1.2,1.6,grounds,,929
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Avoid for US,39.03194,-94.62534,-1.7,-0.7,grounds,,897
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Avoid for DX,39.03194,-94.62534,-1.7,-0.7,grounds,,897
+Kansas,US-9188,Shawnee Indian Mission State Historic Site,yes,car,Avoid for both,39.03194,-94.62534,-1.7,-0.7,grounds,,897
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Best for US,39.866,-95.23058,2.0,2.4,grounds,,1015
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Best for DX,39.86196,-95.229,1.8,3.4,grounds,,1034
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Best for both,39.86196,-95.229,1.8,3.4,grounds,,1034
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Avoid for US,39.86317,-95.23216,-1.2,-0.0,grounds,,974
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Avoid for DX,39.86317,-95.229,-1.1,-0.6,grounds,,996
+Kansas,US-9189,Iowa and Sac & Fox Mission State Historic Site,no,car,Avoid for both,39.86317,-95.229,-1.1,-0.6,grounds,,996
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Best for US,38.28056,-94.62031,2.5,2.3,grounds,,939
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Best for DX,38.28097,-94.62031,1.8,2.6,grounds,,949
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Best for both,38.28056,-94.62031,2.5,2.3,grounds,,939
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Avoid for US,38.28137,-94.62289,-2.9,-2.3,grounds,,890
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Avoid for DX,38.28137,-94.62289,-2.9,-2.3,grounds,,890
+Kansas,US-9190,Marais des Cygnes Massacre State Historic Site,no,car,Avoid for both,38.28137,-94.62289,-2.9,-2.3,grounds,,890
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Best for US,38.27224,-98.98189,2.7,3.4,grounds,,2008
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Best for DX,38.27224,-98.98212,2.3,3.4,grounds,,2013
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Best for both,38.27224,-98.98189,2.7,3.4,grounds,,2008
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Avoid for US,38.27206,-98.98121,0.1,0.0,grounds,,1968
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Avoid for DX,38.2717,-98.98166,0.5,-0.3,grounds,,1970
+Kansas,US-9191,Pawnee Rock State Historic Site,yes,car,Avoid for both,38.2717,-98.98143,0.3,-0.3,grounds,,1965
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Best for US,37.90222,-95.39267,2.5,3.3,service,,980
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Best for DX,37.90222,-95.39267,2.5,3.3,service,,980
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Best for both,37.90222,-95.39267,2.5,3.3,service,,980
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Avoid for US,37.90148,-95.39768,-1.2,0.3,service,,965
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Avoid for DX,37.90134,-95.39729,-0.6,0.2,service,,966
+Kansas,US-9752,Lehigh Portland State Park,yes,car,Avoid for both,37.90148,-95.39768,-1.2,0.3,service,,965
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Best for US,37.90797,-95.39304,2.4,3.5,path,Lehigh Portland Trails: Mt. Lehigh,991
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Best for DX,37.90796,-95.3925,1.4,3.5,path,Lehigh Portland Trails: Mt. Lehigh,992
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Best for both,37.90797,-95.39304,2.4,3.5,path,Lehigh Portland Trails: Mt. Lehigh,991
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Avoid for US,37.90701,-95.39394,-1.5,-0.4,path,Lehigh Portland Trails: South Loop,955
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Avoid for DX,37.90636,-95.3931,-0.6,-0.7,path,Lehigh Portland Trails: South Loop,958
+Kansas,US-9752,Lehigh Portland State Park,yes,on foot,Avoid for both,37.90701,-95.39394,-1.5,-0.4,path,Lehigh Portland Trails: South Loop,955
 Texas,US-0006,Big Bend National Park,yes,car,Best for US,29.30629,-103.26344,4.3,-0.2,tertiary,Chisos Basin Road,4566
 Texas,US-0006,Big Bend National Park,yes,car,Best for DX,29.2664,-103.52796,2.0,4.1,unclassified,Old Maverick Road,2614
 Texas,US-0006,Big Bend National Park,yes,car,Best for both,29.2664,-103.52796,2.0,4.1,unclassified,Old Maverick Road,2614

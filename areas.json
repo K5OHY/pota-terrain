@@ -32,6 +32,22 @@
 ]
 },
 {
+"id": "ks",
+"label": "Kansas",
+"where": "Kansas",
+"state": true,
+"n": 140,
+"grid": "EM08",
+"us": 80,
+"aspect": 1.9036,
+"edges": [
+-102.102,
+-94.538,
+36.943,
+40.053
+]
+},
+{
 "id": "tx",
 "label": "Texas",
 "where": "Texas",
