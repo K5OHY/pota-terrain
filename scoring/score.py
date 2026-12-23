@@ -2,7 +2,7 @@
 import sys, math, os, json
 import numpy as np, rasterio
 from rasterio.windows import Window
-import engine, cfg
+import engine, dem as tiles
 FT=3.28084; FREQ=14.2; ANT_FT=30.0; R=6371008.8
 STEP=30.0; DIST=np.arange(0,4411,STEP); ANG=engine.ANGLES; HERE=os.path.dirname(os.path.abspath(__file__))
 # US metros: name, lat, lon, population (millions, 2020 census metro areas, rounded)
@@ -58,8 +58,8 @@ class Dem:
         s.z=np.full((ny,nx),np.nan,np.float32)
         for la in range(math.floor(so),math.floor(n)+1):
             for lo in range(math.floor(w),math.floor(e)+1):
-                f=f"{cfg.DEM}/n{la+1:02d}w{-lo:03d}.tif"
-                if not os.path.exists(f): continue
+                f=tiles.fetch(tiles.tile(la,lo))
+                if f is None: continue
                 with rasterio.open(f) as d:
                     # tile pixel (r,c) centre: lon = left+(c+.5)/3600
                     ox=round(d.transform.c*3600-.0,3); oy=round(d.transform.f*3600,3)

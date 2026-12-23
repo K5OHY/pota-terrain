@@ -1,18 +1,16 @@
 import cfg
-import os,math,pickle,numpy as np,rasterio
+import math,numpy as np,dem
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw
-from rasterio.enums import Resampling
 import json; AR=json.load(open('area.json')); STATE=AR.get('state')
 if STATE: W,S_,E,N=AR['bbox']; kx=math.cos(math.radians((S_+N)/2)); P=1500/max(N-S_,(E-W)*kx)
 else: la0,lo0=AR['center']; hr=AR['miles']/69.05*1.045; kx=math.cos(math.radians(la0)); W,E,S_,N=lo0-hr/kx,lo0+hr/kx,la0-hr,la0+hr; P=1400/(2*hr)
 Z=np.full((int((N-S_)*P),int((E-W)*P)),np.nan,np.float32)
 n=math.ceil(P)+1
-for la in range(math.floor(S_)+1,math.floor(N)+2):
-    for lo in range(math.floor(-E),math.floor(-W)+2):
-        f=cfg.DEM+f'/n{la:02d}w{lo:03d}.tif'
-        if not os.path.exists(f): continue
-        with rasterio.open(f) as d: v=d.read(1,out_shape=(n,n),resampling=Resampling.average,window=rasterio.windows.Window(6,6,3600,3600)).astype(np.float32)
-        v[(v<-500)|(v>9000)]=np.nan
+T=[(la,lo) for la in range(math.floor(S_)+1,math.floor(N)+2) for lo in range(math.floor(-E),math.floor(-W)+2)]
+with ThreadPoolExecutor(12) as p:
+    for (la,lo),v in zip(T,p.map(lambda t:dem.overview(f'n{t[0]:02d}w{t[1]:03d}',n),T)):
+        if v is None: continue
         r=round((N-la)*P); c=round((-lo-W)*P); a,b=max(0,r),min(Z.shape[0],r+n); g,h=max(0,c),min(Z.shape[1],c+n)
         if a<b and g<h: Z[a:b,g:h]=v[a-r:b-r,g-c:h-c]
 sea=np.isnan(Z)|(Z<=0); Z=np.where(sea,0,Z)

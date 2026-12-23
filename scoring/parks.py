@@ -1,5 +1,5 @@
 """Park list for a circle or a whole state, with boundaries from Overture/OSM and USGS PAD-US -> work/bounds.pkl"""
-import csv,json,re,math,pickle,collections,sys,os,requests,shapely
+import csv,json,time,re,math,pickle,collections,sys,os,requests,shapely
 from concurrent.futures import ThreadPoolExecutor
 from shapely import wkb; from shapely.geometry import Point,shape; from shapely.ops import unary_union; from shapely import affinity
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
@@ -14,6 +14,7 @@ W,So,E,N=AR['bbox']
 if STATE:      # parks listed for the state, and only the land inside it
     P=[r for r in P if STATE in r['locationDesc'].split(',')]; d=pq.read_table('work/div.parquet',columns=['subtype','region','geometry']).to_pylist()
     box=unary_union([valid(wkb.loads(x['geometry'])) for x in d if x['subtype']=='region' and x['region']==STATE])
+    box=box.intersection(shapely.box(W,So,E,N))
     if box.is_empty: sys.exit('no outline for '+STATE)
 else:          # nothing beyond the search circle
     la0,lo0=AR['center']; P=[r for r in P if mi(la0,lo0,float(r['latitude']),float(r['longitude']))<=AR['miles']]
@@ -22,12 +23,19 @@ else:          # nothing beyond the search circle
 if not os.path.exists('work/pad_all.pkl'):
     U='https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
     q=dict(where="Own_Type IN ('FED','STAT','LOC','JNT','TRIB','DIST','NGO') AND Des_Tp NOT IN ('LP','PREC','PCON','PPRK')",geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects')
-    ids=requests.post(U,data=dict(q,returnIdsOnly='true',f='json'),timeout=100).json()['objectIds']; print('PAD ids',len(ids))
+    def ask():
+        for k in range(6):
+            try: return requests.post(U,data=dict(q,returnIdsOnly='true',f='json'),timeout=100).json()['objectIds'] or []
+            except Exception as ex: err=ex; time.sleep(5*(k+1))
+        raise err
+    ids=ask(); print('PAD ids',len(ids))
     def g(c):
-        for k in range(5):
+        for k in range(4):
+            time.sleep(3*k)
             try: return requests.post(U,data=dict(objectIds=','.join(map(str,c)),outFields='Unit_Nm,Des_Tp,Pub_Access,GIS_Acres,Own_Type',outSR=4326,maxAllowableOffset=0.0001,f='geojson'),timeout=90).json()['features']
             except Exception as ex: err=ex
-        print('fail',len(c),err); return []
+        if len(c)>1: return g(c[:len(c)//2])+g(c[len(c)//2:])      # one oversized shape shouldn't cost its neighbors
+        print('fail',c,err); return []
     with ThreadPoolExecutor(6) as p: F=sum(p.map(g,[ids[i:i+25] for i in range(0,len(ids),25)]),[])
     pickle.dump(F,open('work/pad_all.pkl','wb'))
 F=[(f['properties'],valid(shape(f['geometry']))) for f in pickle.load(open('work/pad_all.pkl','rb')) if f.get('geometry') and f['properties']['Unit_Nm']]
@@ -47,7 +55,7 @@ D=collections.defaultdict(list); AC=collections.defaultdict(set)
 for p,g in F: D[p['Unit_Nm']].append(g); AC[p['Unit_Nm']].add(p['Pub_Access'])
 IDX+=[(n,set(tok(n)),unary_union(v),'pad') for n,v in D.items()]
 km2=lambda g:g.area*111.32**2*math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
-LINE=re.compile(r'Historic Trail|Scenic Trail|River$|Rail.?[Tt]rail|National Trail|Scenic River|Heritage Trail|Trail State Park')
+LINE=re.compile(r'Historic Trail|Scenic Trail|River$|Rail.?[Tt]rail|National Trail|Scenic River|Heritage Trail')
 B={}; miss=[]
 for p in P:
     r=p['reference']; pt=Point(float(p['longitude']),float(p['latitude'])); t=set(tok(p['name'])); core=t-GEN; h=HAND.get(r)

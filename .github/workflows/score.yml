@@ -52,7 +52,6 @@ jobs:
         run: |
           export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem
           cd "run/${AREA#score/}"
-          python ../../scoring/dem.py ${{ matrix.shard }} $SHARDS
           python ../../scoring/search.py ${{ matrix.shard }} $SHARDS
       - uses: actions/upload-artifact@v4
         with: { name: "scores-${{ matrix.shard }}", path: "run/*/work/res/*.pkl", retention-days: 7 }
@@ -75,7 +74,6 @@ jobs:
         run: |
           export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/out
           mkdir -p out/s; cd "run/${AREA#score/}"
-          python ../../scoring/dem.py area
           for s in export sheets relief; do python ../../scoring/$s.py; done
           tar czf ../../out/scores.tgz work/res
       - name: Save to the results branch
