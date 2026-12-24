@@ -1,0 +1,164 @@
+// 3D view of one park: elevation from the public AWS terrain tiles, draped with the park's own picture,
+// with its best spots, the spots to avoid, and dots colored by score along the roads and trails.
+import * as T from './lib/three.module.min.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {ground, shade} from './ground.js';
+import {quick} from './quick.js';
+import {heights, picture} from './picture.js';
+
+const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
+
+/** Edges [W, S, E, N] of the park's picture. Older data has no `bb`, so work them out from the spots drawn on it. */
+export function edges(p) {
+  if (p.bb) return p.bb;
+  const s = Object.values(p.m).flatMap(m => ['e', 'd', 'b', 'we', 'wd', 'wb'].map(k => m[k]));
+  const fit = (u, v) => {                       // v = a + b u, least squares; null when the spots sit too close together
+    const n = u.length, mu = u.reduce((a, b) => a + b) / n, mv = v.reduce((a, b) => a + b) / n;
+    const d = u.reduce((a, x) => a + (x - mu) ** 2, 0);
+    return d < 100 ? null : (b => [mv - b * mu, b])(u.reduce((a, x, i) => a + (x - mu) * (v[i] - mv), 0) / d);
+  };
+  const k = Math.cos(s[0].a * Math.PI / 180), h = p.mi / .621371 / 111.32;
+  const X = fit(s.map(q => q.x), s.map(q => q.o)) || [s[0].o - s[0].x / 100 * h / k, h / k / 100];
+  const Y = fit(s.map(q => q.y), s.map(q => q.a)) || [s[0].a + s[0].y / 100 * h * 460 / 720, -h * 460 / 720 / 100];
+  return [X[0], Y[0] + 100 * Y[1], X[0] + 100 * X[1], Y[0]];
+}
+
+/** Colored dots, or null for an area scored before they were kept. */
+async function dots(url) {
+  if (!url) return null;
+  try {
+    const r = await fetch(url); if (!r.ok) return null;
+    const b = await r.arrayBuffer(), n = b.byteLength / 7;
+    return {n, x: new Uint16Array(b, 0, n), y: new Uint16Array(b, 2 * n, n), e: new Int8Array(b, 4 * n, n), d: new Int8Array(b, 5 * n, n), walk: new Uint8Array(b, 6 * n, n)};
+  } catch { return null; }
+}
+
+/**
+ * Draw the park into `box`. o: {park, lines (their address, for picture.js), dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
+ * ground: where the whole-park scores are, names: the words for the best and worst ground}
+ * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
+ * Returns {height(k), clear(), free()}.
+ */
+export async function open(box, o) {
+  const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  const [H, sheet, D] = await Promise.all([heights(B, NX, NY), picture(o.lines, B0, 1440, !!G?.own), dots(o.dots)]);
+  const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
+  let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
+  const at = (x, y) => {                        // height in scene units at a fraction of the picture
+    const u = Math.min(1, Math.max(0, x)) * (NX - 1), v = Math.min(1, Math.max(0, y)) * (NY - 1), i = Math.min(NX - 2, Math.floor(u)), j = Math.min(NY - 2, Math.floor(v)), a = u - i, b = v - j, q = j * NX + i;
+    return (((H[q] * (1 - a) + H[q + 1] * a) * (1 - b) + (H[q + NX] * (1 - a) + H[q + NX + 1] * a) * b) - lo) * unit;
+  };
+
+  const R = new T.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio)); box.append(R.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 1000), ctl = new OrbitControls(cam, R.domElement);
+  scene.background = new T.Color('#0e151c'); 
+  scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
+  ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
+
+  const c = document.createElement('canvas'), tint = G && shade(G, o.target, o.color); c.width = 1440; c.height = 920;
+  const paint = on => {                         // the park's picture, with the ground scores over it
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
+    g.drawImage(sheet, 0, 0, 1440, 920);
+    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, 1440, 920); }
+  };
+  paint(true);
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
+  const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
+  const geo = new T.PlaneGeometry(w, dep, NX - 1, NY - 1); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setY(i, (H[i] - lo) * unit); geo.computeVertexNormals();
+  land.add(new T.Mesh(geo, new T.MeshLambertMaterial({map: tex})));
+  const rim = [], wall = (i, j) => { const q = j * NX + i, x = P.getX(q), z = P.getZ(q); rim.push([x, P.getY(q), z]); };      // the cut edge of the block
+  for (let i = 0; i < NX; i++) wall(i, NY - 1); for (let j = NY - 1; j >= 0; j--) wall(NX - 1, j); for (let i = NX - 1; i >= 0; i--) wall(i, 0); for (let j = 0; j < NY; j++) wall(0, j);
+  const side = [], ix = []; rim.forEach(([x, y, z], i) => { side.push(x, y, z, x, -1.5 / auto, z); if (i) ix.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1); });
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
+  land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
+
+  const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
+  let pts = null; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
+  if (D && D.n) {
+    const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
+    for (let i = 0; i < D.n; i++) {
+      const [x, y] = put(B0[0] + D.x[i] / 65535 * (B0[2] - B0[0]), B0[3] - D.y[i] / 65535 * (B0[3] - B0[1])), v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
+      pos.set([(x - .5) * w, at(x, y), (y - .5) * dep], 3 * i); q.setStyle(o.color(v)); col.set([q.r, q.g, q.b], 3 * i);
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 32; const h = dot.getContext('2d'); h.fillStyle = '#fff'; h.beginPath(); h.arc(16, 16, 14, 0, 7); h.fill();
+    pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
+  }
+
+  const pins = o.pins.map(p => ({...p}));
+  if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
+    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40);
+    if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
+    else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
+  });
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', here: '#7dff9b'}, mark = p => {
+    const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
+    const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
+    const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
+    g.add(ring, pole); g.position.set((x - .5) * w, 0, (y - .5) * dep); scene.add(g);
+    const el = document.createElement('b'); el.className = 'tag ' + p.kind; el.textContent = p.text; box.append(el);
+    return {g, el, y0, p};
+  }, marks = pins.map(mark);
+  let ex = 1; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; };
+  height(auto);
+  const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
+  const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
+  ctl.target.set(0, tall * .4, 0); cam.position.set(0, tall * .4 + far * .57, far * .82); scene.fog = new T.Fog('#0e151c', far * 1.7, far * 4); ctl.maxDistance = far * 2.2;
+
+  const size = () => { const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  const v = new T.Vector3(); let live = true;
+  
+  const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges
+    const el = document.createElement('b'); el.className = 'side' + (t === 'N' ? ' n' : ''); el.textContent = t; box.append(el);
+    return {el, at: new T.Vector3(x * (w / 2 + 4), 0, z * (dep / 2 + 4))};
+  });
+  const frame = () => {
+    if (!live) return; requestAnimationFrame(frame); ctl.update(); R.render(scene, cam);
+    o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
+    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
+    const put = [];
+    for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
+      for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
+      m.y = Math.max(m.y, 104); m.x = Math.min(box.clientWidth - 74, Math.max(74, m.x)); put.push(m); m.m.el.style.transform = `translate(-50%,-100%) translate(${m.x}px,${m.y}px)`; m.m.el.hidden = m.z > 1;
+    }
+  };
+  frame();
+
+  // A click, not a drag: on a label it picks that spot, on the ground the place under the pointer.
+  let down = null, here = null, turnNo = 0; const ray = new T.Raycaster(), ground3 = land.children[0];
+  const drop = p => {
+    if (here) { marks.splice(marks.indexOf(here), 1); scene.remove(here.g); here.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); here.el.remove(); here = null; }
+    if (p) { marks.push(here = mark(p)); height(ex); }
+  };
+  R.domElement.addEventListener('pointerdown', e => { down = !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
+  const up = e => { const d = down; if (d && --d.n < 1) down = null; return d && !d.far && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.timeStamp - d.t < 1000; };
+  R.domElement.addEventListener('pointercancel', up);
+  R.domElement.addEventListener('pointerup', e => {
+    if (!up(e) || e.button) return;
+    const tag = marks.find(m => { const b = m.el.getBoundingClientRect(); return m !== here && !m.el.hidden && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; });
+    const c = R.domElement.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), cam);
+    const hit = !tag && ray.intersectObject(ground3)[0]; if (!tag && !hit) return;
+    const off = m => Math.hypot(m.g.position.x - hit.point.x, m.g.position.z - hit.point.z);        // inside a pin's ring means that pin
+    const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
+    const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
+    const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text}, n = ++turnNo;
+    if (pin) { drop(null); return void o.click?.(s); }
+    const near = [];                            // the colors around here: their squares can be very wide, so they only say whether this is in the park
+    if (G) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) near.push(G.E[(Math.floor(y * G.ny) + a) * G.nx + Math.floor(x * G.nx) + b]);
+    s.out = near.every(e => e === undefined || e === -128) && !!G; s.wait = true;
+    const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : o.target === 'b' ? (q.e + q.d) / 2 : q.r[o.target])} dB`;
+    drop({a: s.a, o: s.o, kind: 'here', text: 'Working it out…'}); o.click?.(s);
+    quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => {
+      if (!live || n !== turnNo) return;
+      here.el.textContent = say(q); o.click?.({...s, ...q, wait: false});
+    });
+  });
+  if (G && pts) pts.visible = false;
+  const north = () => {                        // turn back to north at the same distance and tilt
+    const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); cam.position.set(ctl.target.x, cam.position.y, ctl.target.z + r); ctl.update();
+  };
+  return {auto, north, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+}
