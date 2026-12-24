@@ -1,4 +1,4 @@
-# How the POTA terrain ranking works, and what we want to speed up
+# How the POTA Terrain works, and what we want to speed up
 
 Written for an outside reviewer (human or AI). December 22, 2026.
 

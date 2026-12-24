@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>POTA terrain ranking</title>
+<title>POTA Terrain</title>
 <meta name="description" content="Best spots and spots to avoid in Parks on the Air parks, ranked by how the terrain helps or blocks your 20 m signal.">
 <link rel="canonical" href="https://k5ohy.github.io/pota-terrain/">
-<meta property="og:title" content="POTA terrain ranking"><meta property="og:description" content="Best spots and spots to avoid in Parks on the Air parks, ranked by how the terrain helps or blocks your 20 m signal."><meta property="og:type" content="website"><meta property="og:url" content="https://k5ohy.github.io/pota-terrain/"><meta property="og:image" content="https://k5ohy.github.io/pota-terrain/preview.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="POTA Terrain"><meta property="og:description" content="Best spots and spots to avoid in Parks on the Air parks, ranked by how the terrain helps or blocks your 20 m signal."><meta property="og:type" content="website"><meta property="og:url" content="https://k5ohy.github.io/pota-terrain/"><meta property="og:image" content="https://k5ohy.github.io/pota-terrain/preview.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315202a'/%3E%3Cpath d='M3 25l9-15 6 9 4-5 7 11z' fill='%23f0a63a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="lib/leaflet.css">
@@ -94,7 +94,7 @@ footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margi
 </style></head><body>
 <div id="k5ohy-bar" data-app="pota" style="height:40px;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
 <script async src="https://k5ohy.github.io/bar.js"></script>
-<div class="w"><header><h1 id="ttl">POTA terrain ranking</h1>
+<div class="w"><header><h1 id="ttl">POTA Terrain</h1>
 <p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a dipole at 30 ft on 20 m.</p></header>
 <div class="bar">
 <label class="f">Area<select id="area"></select></label>
@@ -161,7 +161,7 @@ const all=P.filter(p=>p.b&&(!S.type||p.ty===S.type)&&(!at||p.di<=R)).sort((a,b)=
 shown=all.filter(p=>!q||(p.n+' '+p.id).toLowerCase().includes(q));
 if(!keep||!shown.some(p=>p.id===S.sel))S.sel=shown[0]?.id||null;
 const A=AREA[S.ar],nm=p=>p.n.replace(/ (Natural )?State (Park|Conservation Area)$/,''),wh=at?`the parks within ${R} miles`:S.type?'this list':A.where;
-$('ttl').textContent=!all.length?'POTA terrain ranking':S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
+$('ttl').textContent=!all.length?'POTA Terrain':S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
 $('near').setCustomValidity('');const bad=$('near').value.trim()&&!at;
 $('cnt').textContent=bad?'Type a grid square like EM12 or EM12kp, or lat, lon':`${shown.length} parks${at?` within ${R} miles`:''}, ${S.a==='drive'?'spots by car':'spots by car or on a trail'}`;
 $('lt').textContent={best:'Best spots',worst:'Spots to avoid, worst first',gap:'Biggest gap between best and worst'}[S.m]+' for '+TN[S.t];$('h1c').textContent='Best';$('h2c').textContent='Typical';$('h3c').textContent='Worst';$('dh').textContent=at?'Miles':'';
