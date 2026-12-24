@@ -1,11 +1,21 @@
-"""USGS 3DEP 1 arc-second elevation tiles, fetched the first time they are needed and shared by every process."""
+"""1 arc-second elevation tiles, USGS 3DEP for the US and Copernicus GLO-30 south of it, fetched the first time they are needed and shared by every process."""
 import fcntl, os
 import requests, cfg
 URL = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/{0}/USGS_1_{0}.tif"
 
 
+COP = "https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif"      # a surface model: it includes trees and buildings
+SOUTH = 13                                     # below this latitude USGS has nothing the site needs
+
+
+def url(t):
+    return (COP if t.startswith("Cop") else URL).format(t)
+
+
 def tile(la, lo):
     """Name of the tile whose south-west corner is (la, lo)."""
+    if la < SOUTH:
+        return f"Copernicus_DSM_COG_10_{'S' if la < 0 else 'N'}{abs(la):02d}_00_{'W' if lo < 0 else 'E'}{abs(lo):03d}_00_DEM"
     return f"n{la + 1:02d}w{-lo:03d}"
 
 
@@ -23,7 +33,7 @@ def fetch(t):
             return f
         for _ in range(5):
             try:
-                with requests.get(URL.format(t), stream=True, timeout=60) as r:
+                with requests.get(url(t), stream=True, timeout=60) as r:
                     if r.status_code in (403, 404):
                         open(f + ".none", "w").close()
                         return None
@@ -73,7 +83,7 @@ def overview(t, n):
     if not os.path.exists(f):
         for _ in range(5):
             try:
-                code = requests.head(URL.format(t), timeout=30).status_code
+                code = requests.head(url(t), timeout=30).status_code
                 break
             except requests.RequestException as ex:
                 err = ex
@@ -81,7 +91,7 @@ def overview(t, n):
             raise err
         if code in (403, 404):
             return None
-        f = "/vsicurl/" + URL.format(t)
+        f = "/vsicurl/" + url(t)
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY=6, GDAL_HTTP_RETRY_DELAY=1), rasterio.open(f) as d:
         v = d.read(1, out_shape=(n, n), resampling=Resampling.average, window=Window(6, 6, 3600, 3600)).astype(np.float32)
     v[(v < -500) | (v > 9000)] = np.nan

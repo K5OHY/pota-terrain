@@ -22,13 +22,14 @@ def entry(aid):
     else:
         (la, lo), r = a["center"], a["miles"] / 69.05 * 1.045          # as in relief.py
         k = r / math.cos(math.radians(la))
-        w, s, e, n, label, where = lo - k, la - r, lo + k, la + r, a["label"], f"the {a['name']} area"
+        w, s, e, n, label, where = lo - k, la - r, lo + k, la + r, a["label"], f"the parks scored in {a['name']}" if "parks" in a else f"the {a['name']} area"
     heads = {}
     for t in score.targets(la, lo):
         if t[1] == "US":
             heads[round(t[2] / 10) * 10 % 360] = heads.get(round(t[2] / 10) * 10 % 360, 0) + t[4]
     im = Image.open(f"{aid}.jpg").size
-    return dict(id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
+    more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if "parks" in a else {}
+    return dict(**more, id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
 
 
@@ -75,11 +76,16 @@ if __name__ == "__main__":
         os.makedirs("g", exist_ok=True)
         for p in glob.glob(f"{src}/g/*"):                  # colors for the whole park, from ground.py
             shutil.copy(p, f"g/{aid}-{os.path.basename(p)}")
+    # areas marked "preview" go only to areas-preview.json, which preview.html reads
     have = [os.path.basename(f)[:-5] for f in glob.glob("areas/*.json") if not f.endswith(".names.json")]
     A = [entry(a) for a in have if os.path.exists(a + ".json")]
     for a in A:
         anywhere(a["id"])
     A.sort(key=lambda a: (a["state"], a["label"]))
+    draft = {a for a in have if json.load(open(f"areas/{a}.json")).get("preview")}
+    if draft:
+        json.dump(A, open("areas-preview.json", "w"), indent=0, ensure_ascii=False)
+        A = [a for a in A if a["id"] not in draft]
     json.dump(A, open("areas.json", "w"), indent=0, ensure_ascii=False)
     with open("pota-spots.csv", "w", newline="", encoding="utf-8-sig") as o:
         w = csv.writer(o)

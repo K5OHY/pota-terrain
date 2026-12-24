@@ -24,25 +24,26 @@ const heading = b => Math.round(b / 10) * 10 % 360;
 const sum = a => a.reduce((x, y) => x + y, 0);
 
 /** Arrival angles for one overseas region: the four 10 degree squares around the spot, or the nearest one with data. */
-function overseas(lat, lon, r) {
+function overseas(lat, lon, r) {                // r: a column of table.dx, or -1 for the US seen from far south of it
+  const of = i => r < 0 ? table.far[i] : table.dx[i][r];
   const a0 = Math.floor(lat / 10) * 10, o0 = Math.floor(lon / 10) * 10, t = new Array(40).fill(0); let w = 0;
   table.cells.forEach(([a, o], i) => {
-    const q = (1 - Math.abs(lat - a) / 10) * (1 - Math.abs(lon - o) / 10), v = table.dx[i][r];
+    const q = (1 - Math.abs(lat - a) / 10) * (1 - Math.abs(lon - o) / 10), v = of(i);
     if ((a === a0 || a === a0 + 10) && (o === o0 || o === o0 + 10) && q > 0 && sum(v) > 0) { v.forEach((x, k) => t[k] += q * x); w += q; }
   });
   if (!w) {
-    const near = table.cells.map(([a, o], i) => [km(lat, lon, a, o), i]).filter(([, i]) => sum(table.dx[i][r]) > 0).sort((x, y) => x[0] - y[0])[0][1];
-    table.dx[near][r].forEach((x, k) => t[k] = x);
+    const near = table.cells.map(([a, o], i) => [km(lat, lon, a, o), i]).filter(([, i]) => sum(of(i)) > 0).sort((x, y) => x[0] - y[0])[0][1];
+    of(near).forEach((x, k) => t[k] = x);
   }
   const all = sum(t); return t.map(x => x / all * 100);
 }
 
 /** Where the signal should go from here: {heading: [[target 'e' or 'd', arrival angles, weight]]}. */
 function targets(lat, lon) {
-  const out = {}, cities = {}; let total = 0;
+  const out = {}, cities = {}, far = lat < table.south && overseas(lat, lon, -1); let total = 0;
   for (const [la, lo, people] of table.metros) {
     const d = km(lat, lon, la, lo); if (d < table.km[0]) continue;
-    const [i, f] = between(d, table.km), a = table.us[i].map((v, k) => v * (1 - f) + table.us[i + 1][k] * f), low = sum(a.slice(0, 34)) / 100;
+    const [i, f] = between(d, table.km), a = far || table.us[i].map((v, k) => v * (1 - f) + table.us[i + 1][k] * f), low = sum(a.slice(0, 34)) / 100;
     const w = people * lerp(d, table.km, table.open) * low; if (!(w > 0) || low < .5) continue;
     (cities[heading(bearing(lat, lon, la, lo))] ??= []).push(['e', a, w]); total += w;
   }

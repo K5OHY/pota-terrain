@@ -1,0 +1,1 @@
+{"id": "cl", "preview": true, "name": "Chile", "center": [-33.27, -70.51], "miles": 14, "bbox": [-70.62, -33.36, -70.4, -33.15], "towns": [["Santiago", -33.4489, -70.6693], ["Lo Barnechea", -33.35, -70.518]], "label": "Chile (one park so far)", "parks": {"CL-0324": {"osm": "Parque Natural Las Hualtatas", "foot": true}}}

@@ -98,7 +98,7 @@ export function create(el, o) {
     const near = seen.length <= 45 || z >= 10.5; let n = 0;
     if (near) for (const p of [...seen].sort((x, y) => (y.id === sel) - (x.id === sel))) if (n < 60 && (put(p.n, [p.la, p.lo], 'pn', 15, 6.6) || put(p.n, [p.la, p.lo], 'pn', -15, 6.6))) n++;
     n = 0; const small = z < 6 ? 3e5 : z < 7 ? 9e4 : z < 8 ? 35000 : z < 9 ? 12000 : z < 10 ? 4000 : 1000;
-    if (kind !== 'Topo') for (const [name, la, lo, pop] of places) {
+    if (kind !== 'Topo') for (const [name, la, lo, pop] of A.places || places) {
       if (pop < small || n >= 40) break;
       if (b.contains([la, lo]) && put(name, [la, lo], 'tn', 0, 6)) n++;
     }
@@ -173,7 +173,8 @@ export function create(el, o) {
 
   return {
     area(a, parks) {
-      A = a; all = parks; list = []; sel = null; group.clearLayers(); spots.clearLayers(); place.clearLayers(); const [w, e, s, n] = a.edges; home = L.latLngBounds([[s, w], [n, e]]); map.closePopup();
+      A = a; all = parks; if (a.abroad) kind = 'Relief'; bar.getContainer().hidden = !!a.abroad;      // USGS maps cover only the US
+       list = []; sel = null; group.clearLayers(); spots.clearLayers(); place.clearLayers(); const [w, e, s, n] = a.edges; home = L.latLngBounds([[s, w], [n, e]]); map.closePopup();
       const el = parks.flatMap(p => Object.values(p.m).map(m => m.b.z / 3.28084)).sort((x, y) => x - y), at = q => el[Math.floor(q * (el.length - 1))] ?? 0;
       relief.range = [at(.02), Math.max(at(.02) + 120, at(.98) * 1.08)];
       for (const s of shapes.values()) s.remove(); shapes.clear(); loaded.clear(); map.invalidateSize({pan: false}); map.fitBounds(home, {animate: false});

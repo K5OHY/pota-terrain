@@ -9,7 +9,7 @@ Z=np.full((int((N-S_)*P),int((E-W)*P)),np.nan,np.float32)
 n=math.ceil(P)+1
 T=[(la,lo) for la in range(math.floor(S_)+1,math.floor(N)+2) for lo in range(math.floor(-E),math.floor(-W)+2)]
 with ThreadPoolExecutor(12) as p:
-    for (la,lo),v in zip(T,p.map(lambda t:dem.overview(f'n{t[0]:02d}w{t[1]:03d}',n),T)):
+    for (la,lo),v in zip(T,p.map(lambda t:dem.overview(dem.tile(t[0]-1,-t[1]),n),T)):
         if v is None: continue
         r=round((N-la)*P); c=round((-lo-W)*P); a,b=max(0,r),min(Z.shape[0],r+n); g,h=max(0,c),min(Z.shape[1],c+n)
         if a<b and g<h: Z[a:b,g:h]=v[a-r:b-r,g-c:h-c]

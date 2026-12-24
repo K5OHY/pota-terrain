@@ -1,0 +1,849 @@
+[
+{
+"abroad": true,
+"places": [
+[
+"Santiago",
+-33.4489,
+-70.6693,
+1000000.0
+],
+[
+"Lo Barnechea",
+-33.35,
+-70.518,
+1000000.0
+]
+],
+"id": "cl",
+"label": "Chile (one park so far)",
+"where": "the parks scored in Chile",
+"state": false,
+"n": 1,
+"grid": "FF46",
+"us": 350,
+"aspect": 1.0,
+"edges": [
+-70.7634,
+-70.2566,
+-33.4819,
+-33.0581
+]
+},
+{
+"id": "al",
+"label": "Alabama",
+"where": "Alabama",
+"state": true,
+"n": 152,
+"grid": "EM62",
+"us": 280,
+"aspect": 0.636,
+"edges": [
+-88.523,
+-84.838,
+30.176,
+35.058
+]
+},
+{
+"id": "ak",
+"label": "Alaska",
+"where": "Alaska",
+"state": true,
+"n": 159,
+"grid": "BP21",
+"us": 80,
+"aspect": 1.1755,
+"edges": [
+-180,
+-129.9,
+51,
+71.5
+]
+},
+{
+"id": "az",
+"label": "Arizona",
+"where": "Arizona",
+"state": true,
+"n": 114,
+"grid": "DM44",
+"us": 70,
+"aspect": 0.8426,
+"edges": [
+-114.868,
+-108.995,
+31.282,
+37.054
+]
+},
+{
+"id": "ar",
+"label": "Arkansas",
+"where": "Arkansas",
+"state": true,
+"n": 301,
+"grid": "EM34",
+"us": 60,
+"aspect": 1.1601,
+"edges": [
+-94.668,
+-89.593,
+32.954,
+36.55
+]
+},
+{
+"id": "ca",
+"label": "California",
+"where": "California",
+"state": true,
+"n": 401,
+"grid": "DM07",
+"us": 70,
+"aspect": 0.8627,
+"edges": [
+-124.46,
+-114.081,
+32.484,
+42.059
+]
+},
+{
+"id": "co",
+"label": "Colorado",
+"where": "Colorado",
+"state": true,
+"n": 270,
+"grid": "DM78",
+"us": 80,
+"aspect": 1.3465,
+"edges": [
+-109.11,
+-101.992,
+36.943,
+41.053
+]
+},
+{
+"id": "ct",
+"label": "Connecticut",
+"where": "Connecticut",
+"state": true,
+"n": 154,
+"grid": "FN31",
+"us": 270,
+"aspect": 1.3066,
+"edges": [
+-73.778,
+-71.737,
+40.931,
+42.101
+]
+},
+{
+"id": "de",
+"label": "Delaware",
+"where": "Delaware",
+"state": true,
+"n": 86,
+"grid": "FM29",
+"us": 280,
+"aspect": 0.4367,
+"edges": [
+-75.839,
+-75.0,
+38.401,
+39.89
+]
+},
+{
+"id": "fl",
+"label": "Florida",
+"where": "Florida",
+"state": true,
+"n": 456,
+"grid": "EL87",
+"us": 30,
+"aspect": 1.0366,
+"edges": [
+-87.685,
+-79.981,
+24.473,
+31.051
+]
+},
+{
+"id": "ga",
+"label": "Georgia",
+"where": "Georgia",
+"state": true,
+"n": 235,
+"grid": "EM82",
+"us": 280,
+"aspect": 0.8633,
+"edges": [
+-85.655,
+-80.79,
+30.306,
+35.051
+]
+},
+{
+"id": "hi",
+"label": "Hawaii",
+"where": "Hawaii",
+"state": true,
+"n": 100,
+"grid": "BL10",
+"us": 50,
+"aspect": 1.5091,
+"edges": [
+-160.4,
+-154.6,
+18.8,
+22.4
+]
+},
+{
+"id": "id",
+"label": "Idaho",
+"where": "Idaho",
+"state": true,
+"n": 349,
+"grid": "DN25",
+"us": 90,
+"aspect": 0.6207,
+"edges": [
+-117.293,
+-110.994,
+41.939,
+49.051
+]
+},
+{
+"id": "il",
+"label": "Illinois",
+"where": "Illinois",
+"state": true,
+"n": 213,
+"grid": "EM59",
+"us": 270,
+"aspect": 0.6271,
+"edges": [
+-91.563,
+-86.97,
+36.92,
+42.558
+]
+},
+{
+"id": "in",
+"label": "Indiana",
+"where": "Indiana",
+"state": true,
+"n": 228,
+"grid": "EM69",
+"us": 270,
+"aspect": 0.6413,
+"edges": [
+-88.147,
+-84.735,
+37.722,
+41.811
+]
+},
+{
+"id": "ia",
+"label": "Iowa",
+"where": "Iowa",
+"state": true,
+"n": 177,
+"grid": "EN31",
+"us": 90,
+"aspect": 1.5228,
+"edges": [
+-96.69,
+-90.09,
+40.326,
+43.551
+]
+},
+{
+"id": "ks",
+"label": "Kansas",
+"where": "Kansas",
+"state": true,
+"n": 140,
+"grid": "EM08",
+"us": 80,
+"aspect": 1.9036,
+"edges": [
+-102.102,
+-94.538,
+36.943,
+40.053
+]
+},
+{
+"id": "ky",
+"label": "Kentucky",
+"where": "Kentucky",
+"state": true,
+"n": 184,
+"grid": "EM77",
+"us": 270,
+"aspect": 2.2157,
+"edges": [
+-89.622,
+-81.915,
+36.447,
+39.198
+]
+},
+{
+"id": "la",
+"label": "Louisiana",
+"where": "Louisiana",
+"state": true,
+"n": 121,
+"grid": "EM40",
+"us": 50,
+"aspect": 1.0893,
+"edges": [
+-94.093,
+-88.771,
+28.88,
+33.07
+]
+},
+{
+"id": "me",
+"label": "Maine",
+"where": "Maine",
+"state": true,
+"n": 145,
+"grid": "FN55",
+"us": 270,
+"aspect": 0.6513,
+"edges": [
+-71.134,
+-66.9,
+42.931,
+47.51
+]
+},
+{
+"id": "md",
+"label": "Maryland",
+"where": "Maryland",
+"state": true,
+"n": 180,
+"grid": "FM18",
+"us": 270,
+"aspect": 1.8315,
+"edges": [
+-79.537,
+-75.0,
+37.841,
+39.773
+]
+},
+{
+"id": "ma",
+"label": "Massachusetts",
+"where": "Massachusetts",
+"state": true,
+"n": 411,
+"grid": "FN42",
+"us": 270,
+"aspect": 1.5641,
+"edges": [
+-73.558,
+-69.879,
+41.189,
+42.937
+]
+},
+{
+"id": "mi",
+"label": "Michigan",
+"where": "Michigan",
+"state": true,
+"n": 371,
+"grid": "EN65",
+"us": 260,
+"aspect": 0.8847,
+"edges": [
+-90.469,
+-82.073,
+41.646,
+48.356
+]
+},
+{
+"id": "mn",
+"label": "Minnesota",
+"where": "Minnesota",
+"state": true,
+"n": 326,
+"grid": "EN36",
+"us": 110,
+"aspect": 0.9047,
+"edges": [
+-97.289,
+-89.433,
+43.449,
+49.434
+]
+},
+{
+"id": "ms",
+"label": "Mississippi",
+"where": "Mississippi",
+"state": true,
+"n": 153,
+"grid": "EM52",
+"us": 280,
+"aspect": 0.626,
+"edges": [
+-91.705,
+-88.048,
+30.124,
+35.046
+]
+},
+{
+"id": "mo",
+"label": "Missouri",
+"where": "Missouri",
+"state": true,
+"n": 554,
+"grid": "EM38",
+"us": 70,
+"aspect": 1.127,
+"edges": [
+-95.824,
+-89.049,
+35.946,
+40.664
+]
+},
+{
+"id": "mt",
+"label": "Montana",
+"where": "Montana",
+"state": true,
+"n": 245,
+"grid": "DN46",
+"us": 90,
+"aspect": 1.7523,
+"edges": [
+-116.099,
+-103.99,
+44.308,
+49.051
+]
+},
+{
+"id": "ne",
+"label": "Nebraska",
+"where": "Nebraska",
+"state": true,
+"n": 198,
+"grid": "EN01",
+"us": 80,
+"aspect": 2.1368,
+"edges": [
+-104.103,
+-95.258,
+39.95,
+43.051
+]
+},
+{
+"id": "nv",
+"label": "Nevada",
+"where": "Nevada",
+"state": true,
+"n": 358,
+"grid": "DM18",
+"us": 70,
+"aspect": 0.6687,
+"edges": [
+-120.057,
+-113.99,
+34.952,
+42.05
+]
+},
+{
+"id": "nh",
+"label": "New Hampshire",
+"where": "New Hampshire",
+"state": true,
+"n": 199,
+"grid": "FN44",
+"us": 270,
+"aspect": 0.5433,
+"edges": [
+-72.607,
+-70.56,
+42.647,
+45.356
+]
+},
+{
+"id": "nj",
+"label": "New Jersey",
+"where": "New Jersey",
+"state": true,
+"n": 127,
+"grid": "FN20",
+"us": 270,
+"aspect": 0.5344,
+"edges": [
+-75.61,
+-73.844,
+38.88,
+41.407
+]
+},
+{
+"id": "nm",
+"label": "New Mexico",
+"where": "New Mexico",
+"state": true,
+"n": 125,
+"grid": "DM64",
+"us": 70,
+"aspect": 0.882,
+"edges": [
+-109.1,
+-102.952,
+31.282,
+37.05
+]
+},
+{
+"id": "ny",
+"label": "New York",
+"where": "New York",
+"state": true,
+"n": 845,
+"grid": "FN22",
+"us": 270,
+"aspect": 1.2733,
+"edges": [
+-79.812,
+-71.806,
+40.446,
+45.066
+]
+},
+{
+"id": "nc",
+"label": "North Carolina",
+"where": "North Carolina",
+"state": true,
+"n": 249,
+"grid": "FM05",
+"us": 280,
+"aspect": 2.5773,
+"edges": [
+-84.372,
+-75.411,
+33.793,
+36.638
+]
+},
+{
+"id": "nd",
+"label": "North Dakota",
+"where": "North Dakota",
+"state": true,
+"n": 152,
+"grid": "DN97",
+"us": 100,
+"aspect": 1.6234,
+"edges": [
+-104.099,
+-96.504,
+45.885,
+49.051
+]
+},
+{
+"id": "oh",
+"label": "Ohio",
+"where": "Ohio",
+"state": true,
+"n": 274,
+"grid": "EN80",
+"us": 270,
+"aspect": 0.834,
+"edges": [
+-84.87,
+-80.469,
+38.353,
+42.375
+]
+},
+{
+"id": "ok",
+"label": "Oklahoma",
+"where": "Oklahoma",
+"state": true,
+"n": 199,
+"grid": "EM05",
+"us": 70,
+"aspect": 2.0325,
+"edges": [
+-103.052,
+-94.381,
+33.569,
+37.052
+]
+},
+{
+"id": "or",
+"label": "Oregon",
+"where": "Oregon",
+"state": true,
+"n": 414,
+"grid": "CN94",
+"us": 80,
+"aspect": 1.3393,
+"edges": [
+-124.616,
+-116.413,
+41.943,
+46.341
+]
+},
+{
+"id": "pa",
+"label": "Pennsylvania",
+"where": "Pennsylvania",
+"state": true,
+"n": 481,
+"grid": "FN11",
+"us": 270,
+"aspect": 1.5432,
+"edges": [
+-80.571,
+-74.64,
+39.67,
+42.566
+]
+},
+{
+"id": "ri",
+"label": "Rhode Island",
+"where": "Rhode Island",
+"state": true,
+"n": 60,
+"grid": "FN41",
+"us": 270,
+"aspect": 0.67,
+"edges": [
+-71.942,
+-71.071,
+41.097,
+42.069
+]
+},
+{
+"id": "sc",
+"label": "South Carolina",
+"where": "South Carolina",
+"state": true,
+"n": 166,
+"grid": "EM93",
+"us": 280,
+"aspect": 1.2469,
+"edges": [
+-83.404,
+-78.492,
+31.984,
+35.265
+]
+},
+{
+"id": "sd",
+"label": "South Dakota",
+"where": "South Dakota",
+"state": true,
+"n": 116,
+"grid": "DN94",
+"us": 90,
+"aspect": 1.5528,
+"edges": [
+-104.108,
+-96.386,
+42.43,
+45.995
+]
+},
+{
+"id": "tn",
+"label": "Tennessee",
+"where": "Tennessee",
+"state": true,
+"n": 273,
+"grid": "EM75",
+"us": 280,
+"aspect": 3.9683,
+"edges": [
+-90.36,
+-81.597,
+34.933,
+36.728
+]
+},
+{
+"id": "tx",
+"label": "Texas",
+"where": "Texas",
+"state": true,
+"n": 218,
+"grid": "DM91",
+"us": 60,
+"aspect": 1.046,
+"edges": [
+-106.7,
+-93.5,
+25.8,
+36.6
+]
+},
+{
+"id": "ut",
+"label": "Utah",
+"where": "Utah",
+"state": true,
+"n": 673,
+"grid": "DM49",
+"us": 80,
+"aspect": 0.7727,
+"edges": [
+-114.103,
+-108.992,
+36.948,
+42.052
+]
+},
+{
+"id": "vt",
+"label": "Vermont",
+"where": "Vermont",
+"state": true,
+"n": 107,
+"grid": "FN33",
+"us": 270,
+"aspect": 0.6253,
+"edges": [
+-73.488,
+-71.415,
+42.677,
+45.067
+]
+},
+{
+"id": "va",
+"label": "Virginia",
+"where": "Virginia",
+"state": true,
+"n": 176,
+"grid": "FM08",
+"us": 270,
+"aspect": 2.2255,
+"edges": [
+-83.725,
+-75.193,
+36.491,
+39.516
+]
+},
+{
+"id": "wa",
+"label": "Washington",
+"where": "Washington",
+"state": true,
+"n": 527,
+"grid": "CN97",
+"us": 90,
+"aspect": 1.5152,
+"edges": [
+-124.804,
+-116.866,
+45.494,
+49.052
+]
+},
+{
+"id": "dc",
+"label": "Washington, DC",
+"where": "Washington, DC",
+"state": true,
+"n": 29,
+"grid": "FM18",
+"us": 270,
+"aspect": 0.796,
+"edges": [
+-77.17,
+-76.859,
+38.742,
+39.046
+]
+},
+{
+"id": "wv",
+"label": "West Virginia",
+"where": "West Virginia",
+"state": true,
+"n": 167,
+"grid": "EM98",
+"us": 270,
+"aspect": 1.1054,
+"edges": [
+-82.695,
+-77.669,
+37.151,
+40.689
+]
+},
+{
+"id": "wi",
+"label": "Wisconsin",
+"where": "Wisconsin",
+"state": true,
+"n": 346,
+"grid": "EN54",
+"us": 250,
+"aspect": 0.9707,
+"edges": [
+-92.939,
+-86.2,
+42.442,
+47.36
+]
+},
+{
+"id": "wy",
+"label": "Wyoming",
+"where": "Wyoming",
+"state": true,
+"n": 283,
+"grid": "DN63",
+"us": 80,
+"aspect": 1.2637,
+"edges": [
+-111.105,
+-104.002,
+40.945,
+45.056
+]
+}
+]

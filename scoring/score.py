@@ -30,21 +30,21 @@ _open=np.array([_us[k]['open'] for k in KM]); _ang=np.array([_us[k]['pct'] for k
 _dx=dict(np.load(HERE+'/data/dx20.npz')); CELL={(int(a),int(b)):i for i,(a,b) in enumerate(_dx['cells'])}; REG=[str(r) for r in _dx['regions']]
 def us_angles(d): return np.array([np.interp(d,KM,_ang[:,i]) for i in range(40)])
 def dx_angles(lat,lon,reg):
-    """Blend of the four surrounding 10 deg cells, or the nearest cell where those are ocean."""
-    r=REG.index(reg); a0,o0=math.floor(lat/10)*10,math.floor(lon/10)*10; t=np.zeros(40); w=0
+    """Blend of the four surrounding 10 deg cells, or the nearest cell where those are ocean. reg 'US' is for stations far south of it."""
+    P=_dx['us'] if reg=='US' else _dx['pct'][:,REG.index(reg)]; a0,o0=math.floor(lat/10)*10,math.floor(lon/10)*10; t=np.zeros(40); w=0
     for a in(a0,a0+10):
         for o in(o0,o0+10):
             i=CELL.get((a,o)); q=(1-abs(lat-a)/10)*(1-abs(lon-o)/10)
-            if i is not None and q>0 and _dx['pct'][i,r].sum()>0: t+=q*_dx['pct'][i,r]; w+=q
+            if i is not None and q>0 and P[i].sum()>0: t+=q*P[i]; w+=q
     if w==0:
-        i=min((i for i in CELL.values() if _dx['pct'][i,r].sum()>0),key=lambda i:km(lat,lon,*_dx['cells'][i])); t=_dx['pct'][i,r].astype(float)
+        i=min((i for i in CELL.values() if P[i].sum()>0),key=lambda i:km(lat,lon,*_dx['cells'][i])); t=P[i].astype(float)
     return t/t.sum()*100
 def targets(lat,lon):
     """[(key, group, bearing, angle shares, weight)]. US = population x how often 20 m is open that far, which drops the skip zone."""
     M=[]
     for n,la,lo,w in METROS:
         d=km(lat,lon,la,lo); o=float(np.interp(d,KM,_open)) if d>=KM[0] else 0.
-        a=us_angles(d); in34=a[:34].sum()/100              # the engine covers 1-34 deg; closer cities arrive steeper than that
+        a=us_angles(d) if lat>tiles.SOUTH else dx_angles(lat,lon,'US'); in34=a[:34].sum()/100              # the engine covers 1-34 deg; closer cities arrive steeper than that
         if o>0 and in34>=.5: M.append((n,'US',bearing(lat,lon,la,lo),a,w*o*in34))
     tot=sum(m[4] for m in M); by={}
     for m in M: by.setdefault(hd(m),[]).append(m)
@@ -59,18 +59,18 @@ def is_land(la,lo):
     r=np.clip(r,0,L['bits'].shape[0]-1); c=np.clip(c,0,L['bits'].shape[1]*8-1)
     return (L['bits'][r,c>>3]>>(7-(c&7))&1).astype(bool)
 class Dem:
-    """USGS 3DEP 1 arc-second tiles mosaicked for one area plus the profile length."""
+    """1 arc-second elevation tiles (dem.py) mosaicked for one area plus the profile length."""
     def __init__(s,w,so,e,n,pad=4600):
         dy=pad/111320; dx=dy/math.cos(math.radians((so+n)/2)); w-=dx;e+=dx;so-=dy;n+=dy
         s.x0=math.floor(w*3600); s.y0=math.ceil(n*3600); nx=math.ceil(e*3600)-s.x0+2; ny=s.y0-math.floor(so*3600)+2
-        s.z=np.full((ny,nx),np.nan,np.float32)
+        s.z=np.full((ny,nx),np.nan,np.float32); s.h=0. if n<tiles.SOUTH else .5      # Copernicus points sit on whole arc-seconds, USGS pixels between them
         for la in range(math.floor(so),math.floor(n)+1):
             for lo in range(math.floor(w),math.floor(e)+1):
                 f=tiles.fetch(tiles.tile(la,lo))
                 if f is None: continue
                 with rasterio.open(f) as d:
                     # tile pixel (r,c) centre: lon = left+(c+.5)/3600
-                    ox=round(d.transform.c*3600-.0,3); oy=round(d.transform.f*3600,3)
+                    ox=round(d.transform.c*3600+.5-s.h,3); oy=round(d.transform.f*3600-.5+s.h,3)
                     c0=s.x0-round(ox); r0=round(oy)-s.y0
                     a,b=max(0,r0),min(d.height,r0+ny); g,h=max(0,c0),min(d.width,c0+nx)
                     if a>=b or g>=h: continue
@@ -81,7 +81,7 @@ class Dem:
             r,c=np.nonzero(m); la=np.clip(n-(r+.5)/3600,-89.9,89.9); lo=w+(c+.5)/3600; land=is_land(la,lo)
             s.z[m]=0; s.z[r[land],c[land]]=np.nan; s.hole=bool(land.any())
     def at(s,lat,lon):
-        fx=lon*3600-s.x0-.5; fy=s.y0-lat*3600-.5
+        fx=lon*3600-s.x0-s.h; fy=s.y0-lat*3600-s.h
         x=np.clip(np.floor(fx).astype(int),0,s.z.shape[1]-2); y=np.clip(np.floor(fy).astype(int),0,s.z.shape[0]-2)
         a=np.clip(fx-x,0,1); b=np.clip(fy-y,0,1); z=s.z
         return (z[y,x]*(1-a)+z[y,x+1]*a)*(1-b)+(z[y+1,x]*(1-a)+z[y+1,x+1]*a)*b

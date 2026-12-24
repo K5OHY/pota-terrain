@@ -54,7 +54,7 @@ def picture(ref,g,W,So,E,N):
     return im
 def park(f):
     o=pickle.load(open(f,'rb')); ref=o['ref']; g=B[ref][1]
-    if 'Wilderness' in o['name'] and 'walk' in o['res']: o['res'].pop('drive',None)      # no cars in a wilderness
+    if ('Wilderness' in o['name'] or B[ref][4].get('foot')) and 'walk' in o['res']: o['res'].pop('drive',None)      # no cars in a wilderness
     W,So,E,N=frame(o,g); k=math.cos(math.radians((So+N)/2)); hy=N-So; hx=hy*PW/PH
     picture(ref,g,W,So,E,N).save(f'work/p/{ref}.jpg',quality=74)
     dots(o,ref,W,So,E,N)
