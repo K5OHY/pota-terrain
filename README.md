@@ -1,4 +1,4 @@
-# POTA terrain ranking
+# POTA Terrain
 
 Where to set up in a Parks on the Air park, and where not to, judged by how the ground helps or blocks a 20 m signal.
 
