@@ -107,7 +107,7 @@ footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margi
 <label class="f">Park type<select id="type"></select></label>
 <div class="f"><span>Parks near you</span><button id="me" title="Your location stays in your browser">Use my location</button></div>
 <label class="f">Near (grid or lat, lon)<input id="near" placeholder="EM12kp" autocomplete="off" spellcheck="false"></label>
-<label class="f">Within<select id="rad"><option value="25">25 miles</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="200">200 miles</option></select></label>
+<label class="f">Within<select id="rad"><option value="25">25 miles</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="150">150 miles</option><option value="200">200 miles</option></select></label>
 <p class="full" id="mem" role="status"></p></div>
 <section class="main"><div><div id="map" role="region" aria-label="Map with a dot for each park"></div><div class="key"><em>dB over flat ground</em><span>−12</span><i></i><span>+7 or more</span></div></div><article id="park" aria-live="polite"><div class="pb"><p class="sub">Loading the parks…</p></div></article></section>
 <section><div class="lh"><h2 id="lt">Ranking</h2><p class="sub" id="cnt"></p><p class="sub" id="tie"></p></div>
@@ -131,7 +131,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const TO={EU:[50,12],JA:[36,138],SA:[-18,-58],AF:[-27,25],OC:[-33,150],AS:[20,80]};      // as CENTERS in scoring/score.py
 const REG={EU:'Europe',JA:'Japan',SA:'South America',AF:'Southern Africa',OC:'Australia/Pacific',AS:'South Asia'};
 let AREA={},M=null;
-const S={t:'e',a:'drive',m:'best',ar:'rc',type:'',all:false,sel:null,mine:false};      // mine: the visitor chose this park, so changing the target keeps it open
+const S={t:'e',a:'drive',m:'best',ar:'tx',type:'',all:false,sel:null,mine:false};      // mine: the visitor chose this park, so changing the target keeps it open
 let P=[],shown=[],ranked=0;const cache={};
 const type=n=>/BLM/.test(n)?'BLM land':/Fish Hatchery|Fishing Lake/.test(n)?'Fishing lake or hatchery':/National Historic|Monument|Memorial|Battlefield|State Historic|Historical/.test(n)?'Historic site':/Wildlife Management|Wildlife Area|Wildlife Habitat|Game Production/.test(n)?'Wildlife management area':/Wildlife Refuge/.test(n)?'Wildlife refuge':/Forest|Grassland|Nature Reserve/.test(n)?'Forest or grassland':/Wilderness/.test(n)?'Wilderness':/National/.test(n)?'National park':/Recreation Area/.test(n)?'State recreation area':/State Park/.test(n)?'State park':'State natural area';
 const val=(s,t=S.t)=>t==='e'?s.e:t==='d'?s.d:t==='b'?(s.e+s.d)/2:s.v;
@@ -209,7 +209,7 @@ const get=a=>cache[a]?Promise.resolve(cache[a]):fetch(a+'.json',{cache:'no-cache
 const types=()=>{const l=[...new Set(P.map(p=>p.ty))].sort();if(!l.includes(S.type))S.type='';$('type').innerHTML='<option value="">All types</option>'+l.map(t=>`<option${t===S.type?' selected':''}>${t}</option>`).join('')};
 let seek=0;
 const setup=(d,keep)=>{P=d;S.type='';S.all=false;S.sel=null;S.mine=false;$('q').value='';if(!keep){$('near').value='';$('mem').textContent='';seek++}const A=AREA[S.ar];$('map').style.aspectRatio=Math.max(.8,Math.min(1.5,A.aspect));S.here='';M?.area(A,P);$('near').placeholder=A.grid;$('area').value=S.ar;types();if(!keep)show()};
-const load=a=>{S.ar=a;try{history.replaceState(null,'','#'+a)}catch{}get(a).then(d=>{if(S.ar===a)setup(d)}).catch(e=>{console.error(e);$('park').innerHTML='<div class="pb"><p>The park data didn\'t load. Reload the page to try again.</p></div>'})};
+const load=a=>{S.ar=a;try{history.replaceState(null,'','#'+a)}catch{}return get(a).then(d=>{if(S.ar===a)setup(d)}).catch(e=>{console.error(e);$('park').innerHTML='<div class="pb"><p>The park data didn\'t load. Reload the page to try again.</p></div>'})};
 /** Parks around the place in the Near box, from every state the circle touches. home: open the state the place is in. */
 const nearby=async home=>{const at=loc($('near').value),n=++seek,R=+$('rad').value;
 if(!at){P=cache[S.ar]||[];M?.parks(P);types();return show()}
@@ -221,7 +221,10 @@ const own=cache[S.ar]||[],have=new Set(own.map(p=>p.id));P=[...own,...all.filter
 $('me').onclick=()=>{const b=$('me'),say=t=>{b.disabled=false;b.textContent='Use my location';$('mem').textContent=t};if(!navigator.geolocation)return say('This browser can\'t share a location. Type your grid square instead.');
 b.disabled=true;b.textContent='Finding you…';navigator.geolocation.getCurrentPosition(g=>{const{latitude:a,longitude:o}=g.coords;$('near').value=`${a.toFixed(4)}, ${o.toFixed(4)}`;$('q').value='';say('');nearby(true).then(()=>{if(!shown.length)$('mem').textContent='No parks in this list are that close. Try a bigger radius.';$('map').scrollIntoView({block:'nearest',behavior:'smooth'})})},
 e=>say(e.code===1?'Your browser didn\'t share your location. Allow it for this site, or type your grid square.':'Your location didn\'t come through. Try again, or type your grid square.'),{timeout:15000,maximumAge:6e5})};
-const hash=()=>{const h=location.hash.slice(1);return AREA[h]?h:null};addEventListener('hashchange',()=>{const h=hash();if(h&&h!==S.ar)load(h)});Promise.all([fetch('areas.json',{cache:'no-cache'}).then(r=>r.json()),import('./map.js'+fresh).then(m=>M=m.create($('map'),{color:mix,db:f,spots:p=>spots(p),pick:id=>pick(id,innerWidth<900),url:p=>p.src==='pin'?null:`g/${p.ar}-${p.id}.gz`,region:p=>colors(p)})).catch(e=>console.error(e))]).then(([L])=>{for(const a of L)AREA[a.id]=a;const o=l=>l.map(a=>`<option value="${esc(a.id)}">${esc(a.label)}</option>`).join('');
-$('area').innerHTML=`<optgroup label="States">${o(L.filter(a=>a.state))}</optgroup><optgroup label="Around a town">${o(L.filter(a=>!a.state))}</optgroup>`;load(hash()||(AREA.rc?'rc':L[0].id))}).catch(()=>{$('park').innerHTML='<div class="pb"><p>The list of areas didn\'t load. Reload the page to try again.</p></div>'});
+/** Links from before every state was covered: open the state and show the same circle around the town. */
+const OLD={rc:['sd','44.0805, -103.231',200,'Rapid City'],ww:['wa','46.0646, -118.343',150,'Walla Walla']};
+const old=()=>{const o=OLD[location.hash.slice(1)];if(!o)return false;load(o[0]).then(()=>{$('near').value=o[1];$('rad').value=o[2];return nearby()}).then(()=>{$('mem').textContent=`Showing parks within ${o[2]} miles of ${o[3]}, from every state nearby.`});return true};
+const hash=()=>{const h=location.hash.slice(1);return AREA[h]?h:null};addEventListener('hashchange',()=>{if(old())return;const h=hash();if(h&&h!==S.ar)load(h)});Promise.all([fetch('areas.json',{cache:'no-cache'}).then(r=>r.json()),import('./map.js'+fresh).then(m=>M=m.create($('map'),{color:mix,db:f,spots:p=>spots(p),pick:id=>pick(id,innerWidth<900),url:p=>p.src==='pin'?null:`g/${p.ar}-${p.id}.gz`,region:p=>colors(p)})).catch(e=>console.error(e))]).then(([L])=>{for(const a of L)AREA[a.id]=a;const o=l=>l.map(a=>`<option value="${esc(a.id)}">${esc(a.label)}</option>`).join('');
+$('area').innerHTML=o(L);if(!old())load(hash()||'tx')}).catch(()=>{$('park').innerHTML='<div class="pb"><p>The list of areas didn\'t load. Reload the page to try again.</p></div>'});
 $('src').textContent='Data: POTA park list (Dec 22, 2026); boundaries, roads and trails from Overture Maps and © OpenStreetMap contributors, plus USGS PAD-US 4.1; USGS 3DEP elevation; OpenHFTA engine. Not scored: trails, rivers and byways, which are routes rather than areas.';
 }</script></body></html>

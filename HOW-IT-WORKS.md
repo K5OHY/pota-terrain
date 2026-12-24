@@ -22,7 +22,7 @@ For every Parks on the Air (POTA) park in an area, find the spot where the groun
 | Texas | 218 | 10½ minutes |
 | 150 miles around Walla Walla | 303 | 19 minutes |
 
-That averages 43 core-seconds a park, down from 66. The remaining states are being added.
+That averages 43 core-seconds a park, down from 66. These were the first three areas. All 50 states and Washington, DC are now scored, so the two town areas were folded into their states.
 
 ## What changed after the first review
 
