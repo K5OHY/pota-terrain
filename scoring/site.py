@@ -1,5 +1,5 @@
 """Put one area's results on the page: site.py AREA RESULTS_FOLDER  (run from the repository's top folder).
-Copies the pictures and data, then rebuilds areas.json, us10.json and pota-spots.csv from everything on the page."""
+Copies the pictures and data, then rebuilds areas.json, us10.json, parks.json and pota-spots.csv from everything on the page."""
 import csv, glob, gzip, json, math, os, re, shutil, struct, sys
 from PIL import Image
 import score
@@ -35,6 +35,19 @@ def entry(aid):
     more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if "parks" in a else {}
     return dict(**more, id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
+
+
+def index():
+    """parks.json: [number, name, areas it is listed in] for every park on the page, for the search box. The area whose middle is
+    nearest the park's pin comes first, and opens when the park is picked."""
+    L = {}
+    for a in json.load(open("areas.json")):
+        for p in json.load(open(a["id"] + ".json")):
+            w, e, s, n = a["edges"]
+            far = max(abs(p["p"][1] - (w + e) / 2) / (e - w), abs(p["p"][0] - (s + n) / 2) / (n - s))
+            L.setdefault(p["id"], [p["id"], p["n"], []])[2].append((far, a["id"]))
+    rows = [[i, n, " ".join(x[1] for x in sorted(ar))] for i, n, ar in sorted(L.values(), key=lambda v: (len(v[0]), v[0]))]
+    json.dump(rows, open("parks.json", "w"), separators=(",", ":"), ensure_ascii=False)
 
 
 def us10():
@@ -160,6 +173,7 @@ if __name__ == "__main__":
         A = [a for a in A if a["id"] not in draft]
     json.dump(A, open("areas.json", "w"), indent=0, ensure_ascii=False)
     us10()
+    index()
     with open("pota-spots.csv", "w", newline="", encoding="utf-8-sig") as o:
         w = csv.writer(o)
         w.writerow(["Area", "Reference", "Park", "Boundary known", "Access", "Spot", "Latitude", "Longitude", "US dB", "DX dB",

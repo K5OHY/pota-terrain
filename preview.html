@@ -91,6 +91,7 @@ footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margi
 @media(max-width:600px){#v3 .comp{--d:150px;right:12px;top:auto;bottom:calc(var(--ctl,190px) + 12px);width:auto;left:12px;grid-template-columns:auto auto;justify-content:end;align-items:end}#v3 .comp div:last-child{flex-direction:column;align-items:flex-end}#v3 .comp .globe{order:2}}
 #map .leaflet-tile-container img{width:256.6px!important;height:256.6px!important;mix-blend-mode:normal!important}
 #me{background:var(--card2);color:var(--amber);border:1px solid var(--line2);border-radius:8px;font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}#me:disabled{opacity:.6}#mem{margin:0;color:#f6d9a3;font-size:14px}#mem:empty{display:none}
+.find{position:relative}#ql{position:absolute;left:0;top:calc(100% + 4px);z-index:1200;width:min(400px,calc(100vw - 32px));margin:0;padding:4px;list-style:none;background:var(--card2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px #000b;max-height:min(440px,60vh);overflow:auto}#ql li{padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1.3}#ql li small{display:block;color:var(--mute);font-size:13px}#ql li.none{cursor:default;color:var(--mute)}#ql li[aria-selected=true]{background:#33475a}
 .me i{display:block;width:16px;height:16px;border-radius:50%;background:#3b9dff;border:3px solid #fff;box-shadow:0 0 0 2px #0008;transform:translate(-50%,-50%);box-sizing:border-box}
 </style></head><body>
 <div id="k5ohy-bar" data-app="pota" style="height:40px;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
@@ -99,7 +100,7 @@ footer a{color:var(--amber)}footer .src{color:var(--mute);font-size:13.5px;margi
 <p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a dipole at 30 ft on 20 m.</p></header>
 <div class="bar">
 <label class="f">Area<select id="area"></select></label>
-<label class="f">Find a park<input id="q" type="search" enterkeyhint="search" placeholder="Name or US-3022" autocomplete="off"></label>
+<div class="f find"><label for="q">Find a park, any state</label><input id="q" type="search" enterkeyhint="search" placeholder="Name or US-3022" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list"><ul id="ql" role="listbox" aria-label="Matching parks" hidden></ul></div>
 <div class="f full"><span id="l1">Rank by</span><div class="seg" id="tgt" role="group" aria-labelledby="l1"><button data-v="e">US population</button><button data-v="d">Long-haul DX</button><button data-v="b">Both</button></div></div>
 <label class="f">DX toward<select id="reg"><option value="">All six regions, averaged</option></select></label>
 <div class="f full"><span id="l3">Show</span><div class="seg" id="mode" role="group" aria-labelledby="l3"><button data-v="best">Best spots</button><button data-v="worst">Spots to avoid</button><button data-v="gap">Biggest gap</button></div></div>
@@ -173,7 +174,7 @@ const typ=p=>{const m=p.m[p.b.m];return S.t==='e'?m.te:S.t==='d'?m.td:S.t==='b'?
 const draw=keep=>{const at=loc($('near').value),q=$('q').value.trim().toLowerCase(),R=+$('rad').value;
 for(const p of P){p.b=best(p);p.w=end(p,true);p.v=!p.b?null:S.m==='best'?val(p.b.s):S.m==='worst'?val(p.w.s):val(p.b.s)-val(p.w.s);p.di=at?miles(at,[p.la,p.lo]):null}
 const all=P.filter(p=>p.b&&(!S.type||p.ty===S.type)&&(!at||p.di<=R)).sort((a,b)=>(a.src==='pin')-(b.src==='pin')||(S.m==='worst'?a.v-b.v:b.v-a.v)||typ(a)-typ(b));all.forEach((p,i)=>p.rk=p.src==='pin'?999:i+1);const real=all.filter(p=>p.src!=='pin');ranked=real.length;const ties=real.filter(p=>Math.abs(p.v-real[0].v)<=1.001).length;
-shown=all.filter(p=>!q||(p.n+' '+p.id).toLowerCase().includes(q));
+shown=all.filter(p=>!q||(p.n+' '+p.id).toLowerCase().includes(q)||plain(p.n).includes(plain(q)));
 if(!(keep||S.mine)||!shown.some(p=>p.id===S.sel)){S.sel=shown[0]?.id||null;S.mine=!!q&&!!S.sel}
 const A=AREA[S.ar],nm=p=>p.n.replace(/ (Natural )?State (Park|Conservation Area)$/,''),wh=at?`the parks within ${R} miles`:S.type?'this list':A.where;
 $('ttl').textContent=!all.length?'POTA Terrain':S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
@@ -194,7 +195,7 @@ for(const m in p.m)if(v[m]){p.m[m][k]=at({},v[m].b);p.m[m]['w'+k]=at({},v[m].w);
 let turnR=0;const show=async keep=>{const n=++turnR;if(REG[S.t])try{await Promise.all([...new Set(P.map(p=>p.ar))].map(a=>region(a,S.t)))}catch(e){console.error(e);if(n!==turnR)return;$('mem').textContent=`The spots for ${REG[S.t]} didn't load. Showing all six regions averaged.`;S.t='d'}if(n===turnR)draw(keep)};
 $('reg').innerHTML+=Object.entries(REG).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('reg').onchange=e=>{S.t=e.target.value||'d';$('mem').textContent='';show()};
 $('tgt').onclick=e=>{const v=e.target.dataset.v;if(v){S.t=v;draw()}};$('mode').onclick=e=>{const v=e.target.dataset.v;if(v){S.m=v;draw()}};$('area').onchange=e=>load(e.target.value);$('acc').onclick=e=>{const v=e.target.dataset.v;if(v){S.a=v;draw()}};
-$('type').onchange=e=>{S.type=e.target.value;draw()};$('near').oninput=()=>{$('mem').textContent='';nearby()};$('q').oninput=()=>{const t=!!$('q').value.trim();if(t)S.mine=false;draw(!t)};$('q').onkeydown=e=>{if(e.key==='Enter'&&shown.length){$('q').blur();$('park').scrollIntoView({block:'nearest'})}};$('rad').onchange=()=>nearby();$('more').onclick=()=>{S.all=true;draw(true)};
+$('type').onchange=e=>{S.type=e.target.value;draw()};$('near').oninput=()=>{$('mem').textContent='';nearby()};$('rad').onchange=()=>nearby();$('more').onclick=()=>{S.all=true;draw(true)};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true,true)};
 let V=null,ask=0,was='';
 /** The world map beside the 3D view. It turns with the view, so up on the map is the way you're looking. */
@@ -231,6 +232,25 @@ let seek=0;
 const setup=(d,keep,id)=>{P=d;S.type='';S.all=false;S.sel=null;S.mine=false;$('q').value='';if(!keep){$('near').value='';$('mem').textContent='';seek++}const A=AREA[S.ar];$('map').style.aspectRatio=Math.max(.8,Math.min(1.5,A.aspect));S.here='';M?.area(A,P);$('near').placeholder=A.grid;$('area').value=S.ar;types();if(S.a==='drive'&&!d.some(p=>p.m.drive))S.a='any';      // nothing here can be reached by car
 if(!keep)show().then(()=>{if(id&&P===d&&d.some(p=>p.id===id))pick(id,innerWidth<900)})};
 const load=(a,id,t)=>{S.ar=a;if(REG[t]||'edb'.includes(t||'-'))S.t=t;try{history.replaceState(null,'','#'+[a,id,t].filter(Boolean).join('/'))}catch{}return get(a).then(d=>{if(S.ar===a)setup(d,false,id)}).catch(e=>{console.error(e);$('park').innerHTML='<div class="pb"><p>The park data didn\'t load. Reload the page to try again.</p></div>'})};
+/** The search box: every park on the page by number or name, from parks.json, with this area's parks first among equals. */
+let every=null,hits=[],at3=-1;
+const plain=t=>t.toLowerCase().replace(/[.'’]/g,'').replace(/\s+/g,' ').trim();
+const book=()=>every??=fetch('parks.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.map(([id,n,ar])=>{n=neat(n);return{id,n,ar:ar.split(' ').filter(a=>AREA[a]),k:plain(n),no:id.replace(/\D/g,'').replace(/^0+/,'')}}).filter(p=>p.ar.length)).catch(e=>{every=null;throw e});
+/** How well a park fits, 0 best, or -1. Numbers can be typed as US-3022, us3022, K-3022 (the old style) or 3022. */
+const fit=(p,q,words,no)=>{if(no!=null)return p.no===no?0:p.no.startsWith(no)&&no.length>2?1:-1;if(!words.every(w=>p.k.includes(w)))return-1;
+return p.k===q?0:p.k.startsWith(q)?1:words.every(w=>(' '+p.k.replace(/[^a-z0-9]+/g,' ')).includes(' '+w.replace(/[^a-z0-9]+/g,' ')))?p.k.includes(q)?2:3:4};
+const shut=()=>{hits=[];at3=-1;$('ql').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')};
+const hint=async()=>{const q=plain($('q').value);if(q.length<2)return shut();const L=await book().catch(()=>null);if(plain($('q').value)!==q)return;
+if(!L){shut();$('mem').textContent='The list of all parks didn\'t load, so only this state is searched. Try again in a moment.';return}
+const m=q.match(/^(?:us|k)?[ -]?0*(\d+)$/),words=q.split(' '),all=L.map(p=>[fit(p,q,words,m?m[1]:null),p.ar.includes(S.ar)?0:1,p]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].n.localeCompare(b[2].n));
+hits=all.slice(0,8).map(x=>x[2]);at3=hits.length?0:-1;$('ql').innerHTML=hits.map((p,i)=>`<li role="option" id="ql${i}" data-i="${i}" aria-selected="${i===at3}">${esc(p.n)}<small>${p.id} · ${p.ar.map(a=>esc(AREA[a]?.label||a)).join(', ')}</small></li>`).join('')+(all.length>8?`<li class="none" role="presentation">${(all.length-8).toLocaleString('en-US')} more. Keep typing to narrow it down.</li>`:hits.length?'':'<li class="none" role="presentation">No US park matches that name or number.</li>');
+$('ql').hidden=false;$('q').setAttribute('aria-expanded','true');point(at3)};
+const point=i=>{at3=i;for(const e of $('ql').querySelectorAll('[data-i]')){const on=+e.dataset.i===i;e.setAttribute('aria-selected',on);if(on)e.scrollIntoView({block:'nearest'})}if(i<0)$('q').removeAttribute('aria-activedescendant');else $('q').setAttribute('aria-activedescendant','ql'+i)};
+/** Open a park from the list, switching to its state if it isn't in the one that's open. The chosen target stays. */
+const go=p=>{shut();$('q').value='';$('q').blur();if(P.some(x=>x.id===p.id)){S.type='';types();draw(true);pick(p.id,true,'zoom')}else load(p.ar.includes(S.ar)?S.ar:p.ar[0],p.id).then(()=>$('park').scrollIntoView({block:'nearest'}))};
+$('q').oninput=()=>{const t=!!$('q').value.trim();if(t)S.mine=false;draw(!t);hint()};$('q').onfocus=()=>{book().catch(()=>{});if($('q').value.trim())hint()};$('q').onblur=()=>setTimeout(shut,150);
+$('q').onkeydown=e=>{const n=hits.length;if(e.key==='Enter'){if(n)go(hits[Math.max(0,at3)]);else if(shown.length){$('q').blur();$('park').scrollIntoView({block:'nearest'})}}else if(e.key==='Escape'&&!$('ql').hidden){e.preventDefault();shut()}else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();point((at3+(e.key==='ArrowDown'?1:n-1))%n)}};
+$('ql').onmousedown=e=>e.preventDefault();$('ql').onclick=e=>{const l=e.target.closest('[data-i]');if(l)go(hits[+l.dataset.i])};
 /** Parks around the place in the Near box, from every state the circle touches. home: open the state the place is in. */
 const nearby=async home=>{const at=loc($('near').value),n=++seek,R=+$('rad').value;
 if(!at){P=cache[S.ar]||[];M?.parks(P);types();return show()}
