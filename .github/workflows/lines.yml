@@ -1,0 +1,55 @@
+# Outlines, roads and trails for the sharp 3D view (scoring/lines.py). Run it by hand with the areas to make, such as
+# "ok nm la"; the files land on the branch lines, in l/, next to those already there.
+name: Draw the lines
+on:
+  workflow_dispatch:
+    inputs:
+      areas: { description: "Areas, with spaces between them", required: true }
+permissions:
+  contents: read
+concurrency:
+  group: lines
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs: { areas: "${{ steps.a.outputs.areas }}" }
+    steps:
+      - id: a
+        env: { AREAS: "${{ inputs.areas }}" }
+        run: |
+          [[ "$AREAS" =~ ^[a-z\ ]+$ ]]
+          echo "areas=$(jq -cn '$ARGS.positional' --args $AREAS)" >> "$GITHUB_OUTPUT"
+  lines:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix: { area: "${{ fromJSON(needs.list.outputs.areas) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: STEPS="parks roads" scoring/prep.sh ${{ matrix.area }}
+      - run: cd run/${{ matrix.area }} && PYTHONPATH=../../scoring python ../../scoring/lines.py ${{ matrix.area }} /tmp/l
+      - uses: actions/upload-artifact@v4
+        with: { name: "lines-${{ matrix.area }}", retention-days: 7, path: /tmp/l }
+  finish:
+    needs: lines
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "lines-*", merge-multiple: true, path: /tmp/l }
+      - name: Save to the lines branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan new; git rm -rqf .
+          if git fetch -q --depth 1 origin lines; then git archive FETCH_HEAD | tar x; fi
+          mkdir -p l; cp /tmp/l/*.gz l/; git add l; git commit -qm "Lines from ${GITHUB_SHA::7}"; git push -qf origin new:lines
