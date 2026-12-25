@@ -1,5 +1,7 @@
 // A park's picture, drawn here instead of stored: shaded relief from the public AWS elevation tiles, with the park's
 // outline, roads and trails from l/<area>-<park>.gz (made by scoring/lines.py). The look follows scoring/export.py.
+import {elevations} from './usgs.js';
+
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const GX = 2880, GY = 1840;                    // the grid the lines are stored on
 const RAMP = [[0, 34, 58, 62], [.35, 62, 80, 68], [.7, 112, 104, 78], [1, 178, 158, 124]];
@@ -35,6 +37,10 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
     const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
     const h = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
     H[j * nx + i] = below ? h : Math.max(0, h);
+  }
+  if (S > 50) {                                 // around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights
+    const P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) P.push([N - (N - S) * j / (ny - 1), W + (E - W) * i / (nx - 1)]);
+    (await elevations(P, (N - S) * 111320 / ny).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
   }
   return H;
 });

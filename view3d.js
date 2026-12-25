@@ -4,6 +4,7 @@ import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js';
+import {elevations} from './usgs.js';
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
@@ -46,6 +47,10 @@ async function heights([W, S, E, N]) {
     const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
     H[j * NX + i] = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
     if (!below) H[j * NX + i] = Math.max(0, H[j * NX + i]);
+  }
+  if (S > 50) {                                 // around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights
+    const P = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) P.push([N - (N - S) * j / (NY - 1), W + (E - W) * i / (NX - 1)]);
+    (await elevations(P, (N - S) * 111320 / NY).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
   }
   return H;
 }

@@ -1,5 +1,7 @@
 // The score at one exact spot, worked out in the browser with the terrain engine itself (scoring/fast) and elevations
-// from the public AWS terrain tiles.
+// from USGS, as in the park scores (usgs.js). The public AWS terrain tiles stand in outside the US or when USGS doesn't answer.
+import {elevations} from './usgs.js';
+
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const STEP = 30, N = 148, FT = 3.28084, BLOCK = 12, R = 6371008.8, RAD = Math.PI / 180;
 const tiles = new Map(); let table = null;
@@ -103,7 +105,10 @@ export async function quick(lat, lon) {
     const la = y * RAD, d = i * STEP / R, b = h * RAD, p = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
     pts.push([p / RAD, x + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(p)) / RAD]);
   }
-  const Z = await heights(pts, Math.ceil(Math.log2(156543 * Math.cos(lat * RAD) / 31))), flat = run(new Array(N).fill(0));
+  let Z = lat > table.south && await elevations(pts).catch(e => (console.error(e), null));
+  if (Z && !Number.isNaN(Z[0])) for (let i = 1; i < Z.length; i++) { if (Number.isNaN(Z[i])) Z[i] = i % N ? Z[i - 1] : 0; }      // past the edge of the data the last height carries on
+  else Z = await heights(pts, Math.ceil(Math.log2(156543 * Math.cos(lat * RAD) / 31)));
+  const flat = run(new Array(N).fill(0));
   const one = {}, got = {e: [0, 0, 0, 0, 0], d: [0, 0, 0, 0, 0]}, all = {e: 0, d: 0}, dB = (g, a) => 10 * Math.log10(g.reduce((s, v, i) => s + v * a[i], 0));
   for (const [k, h] of H.entries()) {
     const G = five.map((_, i) => run(Z.slice((5 * k + i) * N, (5 * k + i + 1) * N)));
