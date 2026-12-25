@@ -63,6 +63,7 @@ async function dots(url) {
 /**
  * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
+ * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep: an element their labels stay clear of.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
  */
@@ -141,10 +142,27 @@ export async function open(box, o) {
     const el = document.createElement('b'); el.className = 'side' + (t === 'N' ? ' n' : ''); el.textContent = t; box.append(el);
     return {el, at: new T.Vector3(x * (w / 2 + 4), 0, z * (dep / 2 + 4))};
   });
+  // Which way the targets lie: an arrow and a label past the edge, and for a single target a line over the land from the best spot.
+  const from = pins.find(p => p.kind === 'car' || p.kind === 'foot') || pins[0], aims = (o.aims || []).map(({deg, text, line}) => {
+    const s = Math.sin(deg * Math.PI / 180), c = -Math.cos(deg * Math.PI / 180), start = line && from ? put(from.o, from.a) : [.5, .5];
+    const x0 = Math.min(1, Math.max(0, start[0])) * w - w / 2, z0 = Math.min(1, Math.max(0, start[1])) * dep - dep / 2;
+    const t = Math.min(((s > 0 ? w : -w) / 2 - x0) / (s || 1e-9), ((c > 0 ? dep : -dep) / 2 - z0) / (c || 1e-9));
+    const strip = P => { const g = new T.BufferGeometry(), ix = []; for (let i = 2; i < P.length / 3; i += 2) ix.push(i - 2, i - 1, i, i, i - 1, i + 1); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(ix);
+      const m = new T.Mesh(g, new T.MeshBasicMaterial({color: '#f0a63a', side: T.DoubleSide, transparent: true, opacity: .85, depthTest: false, fog: false})); m.renderOrder = 1; return m; };
+    if (line) {
+      const L = []; for (let i = 0; i <= 160; i++) { const x = x0 + s * t * i / 160, z = z0 + c * t * i / 160, y = at(x / w + .5, z / dep + .5); L.push(x - c * .3, y, z + s * .3, x + c * .3, y, z - s * .3); }
+      land.add(strip(L));
+    }
+    const tip = (d, b) => [x0 + s * (t + d) - c * b, .1, z0 + c * (t + d) + s * b, x0 + s * (t + d) + c * b, .1, z0 + c * (t + d) - s * b];
+    scene.add(strip([...tip(line ? 0 : 1.5, .3), ...tip(5, .3)]), strip([...tip(5, 1.5), ...tip(8, 0)]));
+    const el = document.createElement('b'); el.className = 'tag aim'; el.textContent = text; if (line || box.clientWidth > 600) box.append(el);     // on a phone the world map names them
+    return {el, at: new T.Vector3(x0 + s * (t + 11), 0, z0 + c * (t + 11))};
+  });
   const frame = () => {
     if (!live) return; requestAnimationFrame(frame); ctl.update(); R.render(scene, cam);
     o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
-    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
+    for (const s of [...sides, ...aims]) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; if (aims.includes(s) && Math.abs(v.x) < 1.6) { const m = 1 - (s.el.offsetWidth + 12) / box.clientWidth, g = o.keep?.getBoundingClientRect(), y = (1 - v.y) / 2 * box.clientHeight;      // stay on the screen and off the world map
+      v.x = Math.max(-m, Math.min(m - (g && y > g.top - 20 && y < g.bottom + 20 ? 2 * (box.clientWidth - g.left) / box.clientWidth : 0), v.x)); } s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
     const put = [];
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
       for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
@@ -184,8 +202,8 @@ export async function open(box, o) {
     });
   });
   if (G && pts) pts.visible = false;
-  const north = () => {                        // turn back to north at the same distance and tilt
-    const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); cam.position.set(ctl.target.x, cam.position.y, ctl.target.z + r); ctl.update();
+  const face = (deg = 0) => {                  // look that way from the same distance and tilt
+    const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
   };
-  return {auto, north, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, face, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { paint(on); tex.needsUpdate = true; }, height, show: on => { if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
