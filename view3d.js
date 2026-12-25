@@ -68,7 +68,7 @@ async function dots(url) {
 /**
  * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
- * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep: an element their labels stay clear of.
+ * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
  */
@@ -134,7 +134,7 @@ export async function open(box, o) {
     const el = document.createElement('b'); el.className = 'tag ' + p.kind; el.textContent = p.text; box.append(el);
     return {g, el, y0, p};
   }, marks = pins.map(mark);
-  let ex = 1; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; };
+  let ex = 1, high = []; const height = v => { ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; for (const a of high) a.rise(v); };
   height(auto);
   const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
   const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
@@ -147,31 +147,49 @@ export async function open(box, o) {
     const el = document.createElement('b'); el.className = 'side' + (t === 'N' ? ' n' : ''); el.textContent = t; box.append(el);
     return {el, at: new T.Vector3(x * (w / 2 + 4), 0, z * (dep / 2 + 4))};
   });
-  // Which way the targets lie: an arrow and a label past the edge, and for a single target a line over the land from the best spot.
+  // Which way the targets lie. A single target gets a solid, level arrow on the best spot's pole, clear of the land under it;
+  // several get a short one each at the edge of the block.
   const from = pins.find(p => p.kind === 'car' || p.kind === 'foot') || pins[0], aims = (o.aims || []).map(({deg, text, line}) => {
-    const s = Math.sin(deg * Math.PI / 180), c = -Math.cos(deg * Math.PI / 180), start = line && from ? put(from.o, from.a) : [.5, .5];
-    const x0 = Math.min(1, Math.max(0, start[0])) * w - w / 2, z0 = Math.min(1, Math.max(0, start[1])) * dep - dep / 2;
-    const t = Math.min(((s > 0 ? w : -w) / 2 - x0) / (s || 1e-9), ((c > 0 ? dep : -dep) / 2 - z0) / (c || 1e-9));
-    const strip = P => { const g = new T.BufferGeometry(), ix = []; for (let i = 2; i < P.length / 3; i += 2) ix.push(i - 2, i - 1, i, i, i - 1, i + 1); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(ix);
-      const m = new T.Mesh(g, new T.MeshBasicMaterial({color: '#f0a63a', side: T.DoubleSide, transparent: true, opacity: .85, depthTest: false, fog: false})); m.renderOrder = 1; return m; };
-    if (line) {
-      const L = []; for (let i = 0; i <= 160; i++) { const x = x0 + s * t * i / 160, z = z0 + c * t * i / 160, y = at(x / w + .5, z / dep + .5); L.push(x - c * .3, y, z + s * .3, x + c * .3, y, z - s * .3); }
-      land.add(strip(L));
-    }
-    const tip = (d, b) => [x0 + s * (t + d) - c * b, .1, z0 + c * (t + d) + s * b, x0 + s * (t + d) + c * b, .1, z0 + c * (t + d) - s * b];
-    scene.add(strip([...tip(line ? 0 : 1.5, .3), ...tip(5, .3)]), strip([...tip(5, 1.5), ...tip(8, 0)]));
-    const el = document.createElement('b'); el.className = 'tag aim'; el.textContent = text; if (line || box.clientWidth > 600) box.append(el);     // on a phone the world map names them
-    return {el, at: new T.Vector3(x0 + s * (t + 11), 0, z0 + c * (t + 11))};
-  });
+    const s = Math.sin(deg * Math.PI / 180), c = -Math.cos(deg * Math.PI / 180), one = line && from, start = one ? put(from.o, from.a) : [.5, .5], long = one ? 24 : 8;
+    let x0 = (start[0] - .5) * w, z0 = (start[1] - .5) * dep;
+    if (!one) { const t = 1.5 + Math.min(w / 2 / Math.abs(s || 1e-9), dep / 2 / Math.abs(c || 1e-9)); x0 = s * t; z0 = c * t; }
+    const g = new T.Group(), part = (geo, y) => {
+      for (const edge of [0, .16]) {            // a dark copy, a little larger and inside out, makes the outline
+        const m = new T.Mesh(geo(edge), edge ? new T.MeshBasicMaterial({color: '#0b1219', side: T.BackSide}) : new T.MeshLambertMaterial({color: '#f0a63a', emissive: '#7a4a08'}));
+        m.position.y = y; g.add(m);
+      }
+    };
+    part(e => new T.CylinderGeometry(.4 + e, .4 + e, long - 4 + 2 * e, 20), (long - 4) / 2); part(e => new T.ConeGeometry(1.4 + 2 * e, 4 + 3 * e, 28), long - 2);
+    g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(s, 0, c)); scene.add(g);
+    const stem = one && new T.Mesh(new T.CylinderGeometry(.13, .13, 1, 8), new T.MeshBasicMaterial({color: '#f0a63a'})); if (stem) scene.add(stem);
+    const el = document.createElement('b'); el.className = 'tag aim'; el.textContent = text; if (one || box.clientWidth > 600) box.append(el);     // on a phone the world map names them
+    const a = {el, at: new T.Vector3(), tail: new T.Vector3(), rise(v) {
+      let y = 1.2;
+      if (one) { const base = at(...start) * v; y = base + 5; for (let d = 0; d <= long + 2; d++) { const X = (x0 + s * d) / w + .5, Z = (z0 + c * d) / dep + .5; if (X >= 0 && X <= 1 && Z >= 0 && Z <= 1) y = Math.max(y, at(X, Z) * v + 2); }
+        stem.scale.y = y - base; stem.position.set(x0, (y + base) / 2, z0); }
+      g.position.set(x0, y, z0); a.at.set(x0 + s * (long + .8), y, z0 + c * (long + .8)); a.tail.set(x0, y, z0);
+    }};
+    a.rise(ex); return a;
+  }); high = aims;
   const frame = () => {
     if (!live) return; requestAnimationFrame(frame); ctl.update(); R.render(scene, cam);
     o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
-    for (const s of [...sides, ...aims]) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; if (aims.includes(s) && Math.abs(v.x) < 1.6) { const m = 1 - (s.el.offsetWidth + 12) / box.clientWidth, g = o.keep?.getBoundingClientRect(), y = (1 - v.y) / 2 * box.clientHeight;      // stay on the screen and off the world map
-      v.x = Math.max(-m, Math.min(m - (g && y > g.top - 20 && y < g.bottom + 20 ? 2 * (box.clientWidth - g.left) / box.clientWidth : 0), v.x)); } s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
+    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
     const put = [];
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; }).sort((a, b) => a.z - b.z)) {
       for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
       m.y = Math.max(m.y, 104); m.x = Math.min(box.clientWidth - 74, Math.max(74, m.x)); put.push(m); m.m.el.style.transform = `translate(-50%,-100%) translate(${m.x}px,${m.y}px)`; m.m.el.hidden = m.z > 1;
+    }
+    const map = o.keep?.getBoundingClientRect(), foot = o.foot?.getBoundingClientRect().top ?? box.clientHeight;
+    for (const s of aims) {                      // these labels stay on the screen, above the controls, and off the world map and the other labels
+      v.copy(s.tail).project(cam); const tx = (v.x + 1) / 2 * box.clientWidth, ty = (1 - v.y) / 2 * box.clientHeight, tz = v.z;
+      v.copy(s.at).project(cam); s.el.hidden = v.z > 1 || Math.abs(v.x) > 1.4 || Math.abs(v.y) > 1.15; const half = s.el.offsetWidth / 2 + 8;
+      let x = (v.x + 1) / 2 * box.clientWidth, y = (1 - v.y) / 2 * box.clientHeight, a = x - tx, b = y - ty; const l = Math.hypot(a, b);
+      if (tz > 1 || l < 8) { a = 0; b = 1; } else { a /= l; b /= l; }      // just past the point, on the arrow's own line
+      const past = Math.min(half / Math.max(Math.abs(a), .01), 20 / Math.max(Math.abs(b), .01)); x += a * past; y = Math.max(96, Math.min(foot - 20, y + b * past));
+      for (const q of [...put].sort((a, b) => a.y - b.y)) if (Math.abs(q.x - x) < half + q.m.el.offsetWidth / 2 && Math.abs(q.y - 13 - y) < 28) y = q.y + 16;
+      x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : box.clientWidth) - half, x));
+      s.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     }
   };
   frame();
