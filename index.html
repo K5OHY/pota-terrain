@@ -135,6 +135,7 @@ header a{color:var(--amber);font-weight:600;white-space:nowrap}
 <script>{
 const LAB='https://hfta-lab.web.app/';      // HF Terrain Lab's address: change it here only
 document.querySelectorAll('[data-lab]').forEach(a=>a.href=LAB);
+const SHARP=['tx'];      // areas with the sharp 3D view, which needs their l/ files (scoring/lines.py)
 const fresh='?v='+Date.parse(document.lastModified);      // a new page must not run a saved copy of an older script
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
 const TO={EU:[50,12],JA:[36,138],SA:[-18,-58],AF:[-27,25],OC:[-33,150],AS:[20,80]};      // as CENTERS in scoring/score.py
@@ -241,7 +242,7 @@ $('v3p').onclick=e=>{if(e.target.closest('.shut')){gone3();V?.clear();return}con
 const colors=p=>REG[S.t]?{url:`q/${p.ar}-${p.id}.gz`,i:Object.keys(REG).indexOf(S.t)}:null;
 const open3=async()=>{gone3();const p=P.find(x=>x.id===S.sel);if(!p)return;S.mine=true;const n=++ask,d=$('v3'),box=d.querySelector('.stage'),msg=d.querySelector('.msg'),pins=spots(p).filter(s=>s.kind!=='any');
 $('v3t').textContent=p.n;$('v3s').textContent=`Scores for ${TN[S.t]}. Click any spot for its score. Drag to turn, scroll or pinch to zoom. The round map shows the true direction to each target from here. White labels mark the best and worst ground anywhere, which you may not be able to reach safely.`;msg.textContent='Loading the terrain…';if(!d.open)d.showModal();
-try{const[m,z]=await Promise.all([import('./view3d.js'+fresh),import('./azimap.js'+fresh)]);if(n!==ask)return;const heads=aims(p,z);const v=await m.open(box,{park:p,sheet:`s/${p.ar}-${String(p.s[0]).padStart(2,'0')}.jpg`,dots:REG[S.t]?null:`h/${p.ar}-${p.id}.bin`,region:colors(p),any:p.g?.[S.t],target:S.t,aims:heads,keep:$('v3').querySelector('.globe'),foot:$('v3').querySelector('.ctl'),color:mix,pins,db:f,turn,click:here3,ground:p.src==="pin"?null:`g/${p.ar}-${p.id}.gz`,wide:`g/${p.ar}-${p.id}.jpg`});if(n!==ask)return v.free();
+try{const[m,z]=await Promise.all([import('./view3d.js'+fresh),import('./azimap.js'+fresh)]);if(n!==ask)return;const heads=aims(p,z);const v=await m.open(box,{park:p,lines:SHARP.includes(p.ar)?`l/${p.ar}-${p.id}.gz`:null,sheet:`s/${p.ar}-${String(p.s[0]).padStart(2,'0')}.jpg`,dots:REG[S.t]?null:`h/${p.ar}-${p.id}.bin`,region:colors(p),any:p.g?.[S.t],target:S.t,aims:heads,keep:$('v3').querySelector('.globe'),foot:$('v3').querySelector('.ctl'),color:mix,pins,db:f,turn,click:here3,ground:p.src==="pin"?null:`g/${p.ar}-${p.id}.gz`,wide:`g/${p.ar}-${p.id}.jpg`});if(n!==ask)return v.free();
 V=v;msg.textContent='';$('v3l').hidden=!v.dots;$('v3d').checked=!v.ground;$('v3m').hidden=!v.ground;$('v3g').checked=true;const h=$('v3h');h.value=v.auto;$('v3x').textContent=(+h.value).toFixed(1)+'×'}catch(e){console.error(e);if(n===ask)msg.textContent='The 3D view didn\'t load. It needs WebGL and a connection to the elevation server.'}};
 $('v3h').oninput=e=>{V?.height(+e.target.value);$('v3x').textContent=(+e.target.value).toFixed(1)+'×'};$('v3d').onchange=e=>V?.show(e.target.checked);$('v3g').onchange=e=>V?.tint(e.target.checked);
 $('v3').querySelector('.x').onclick=()=>$('v3').close();$('v3').onclose=()=>{ask++;gone3();V?.free();V=null;$('v3').querySelector('.stage').replaceChildren()};

@@ -20,7 +20,7 @@ const image = src => new Promise((ok, no) => {
 
 /** Heights in meters on an nx x ny grid over [W, S, E, N], edge to edge, north-west corner first. */
 export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
-  const [W, S, E, N] = bb, z = Math.max(5, Math.min(14, Math.round(Math.log2(360 / (E - W) * nx * (nx > 400 ? .75 : 1.2) / 256))));
+  const [W, S, E, N] = bb, z = Math.max(5, Math.min(14, Math.round(Math.log2(360 / (E - W) * nx * (nx > 400 ? .75 : 1.4) / 256))));
   const n = 2 ** z, px = lo => (lo + 180) / 360 * n * 256;
   const py = la => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n * 256;
   const x0 = Math.floor(px(W) / 256), x1 = Math.floor(px(E) / 256), y0 = Math.floor(py(N) / 256), y1 = Math.floor(py(S) / 256);
@@ -82,10 +82,10 @@ function relief(H, nx, ny, [W, S, E, N]) {
   g.putImageData(im, 0, 0); return c;
 }
 
-/** Draw a park on a canvas of `width`. wide: the whole park instead of the close-up, where it has such a view. */
-export async function picture(url, bb, width, wide) {
+/** Draw a park on a canvas of `width`. wide: the whole park instead of the close-up, where it has such a view. strict: fail when the lines are missing, instead of drawing bare land. */
+export async function picture(url, bb, width, wide, strict) {
   const nx = width / 2, ny = Math.round(nx * 460 / 720);
-  const [all, H0] = await Promise.all([lines(url).catch(e => (console.error(e), [])), wide ? null : heights(bb, nx, ny)]);
+  const [all, H0] = await Promise.all([lines(url).catch(e => { if (strict) throw e; console.error(e); return []; }), wide ? null : heights(bb, nx, ny)]);
   const V = all[wide ? all.length - 1 : 0], box = V?.bb ?? bb, H = H0 ?? await heights(box, nx, ny);
   const c = document.createElement('canvas'), k = width / GX; c.width = width; c.height = Math.round(width * 460 / 720);
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.lineJoin = g.lineCap = 'round';
@@ -95,8 +95,12 @@ export async function picture(url, bb, width, wide) {
   };
   const one = width / 720, far = box[2] - box[0] > .8, edge = path(0), out = path(0); out.rect(0, 0, c.width, c.height);
   g.fillStyle = 'rgba(14,21,28,.5)'; g.fill(out, 'evenodd');                                         // the land outside is dimmer
-  g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(path(2));
-  g.strokeStyle = 'rgb(225,230,232)'; g.lineWidth = one * (far ? 1 : 1.6); g.stroke(path(1));
-  g.strokeStyle = 'rgb(94,200,216)'; g.lineWidth = 2 * one; g.stroke(edge);
-  return c;
+  const roads = path(1), trails = path(2);
+  c.lines = g => {                               // on their own as well, to go over the score colors
+    g.lineJoin = g.lineCap = 'round';
+    g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(trails);
+    g.strokeStyle = 'rgb(225,230,232)'; g.lineWidth = one * (far ? 1 : 1.6); g.stroke(roads);
+    g.strokeStyle = 'rgb(94,200,216)'; g.lineWidth = 2 * one; g.stroke(edge);
+  };
+  c.lines(g); return c;
 }
