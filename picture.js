@@ -50,6 +50,31 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
 /** The USGS satellite and air photo of [W, S, E, N]. The server draws it to fit, evenly in latitude and longitude like everything here. */
 export const photo = (bb, width) => once(`p${bb}|${width}`, () => image(`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=${bb}&bboxSR=4326&imageSR=4326&size=${width},${Math.round(width * 460 / 720)}&format=jpg&f=image`), 8);
 
+// Outside the US the photo comes from Esri, whose key may be public: it only opens their base maps.
+const ESRI = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile', KEY = 'AAPTaGxvVENSTzlKxxS10Taqk6g..M81atCgGb_fmEESAeCoOd-Znzia8QrFwFRJgf_zJhy9GM0Ghj0iFZQPH-vizZj7bdIpaJ7WLTmBepblUSy59MjYhvR4vS8l10IImbmTZmPMiGXHFkvVvO48hmB-SR-5--JtIikJsM73ZRWFWzZene75c61j5EmywVoMr4D2LKtw919IkLY_zdO2MBQetOesbbmWLVib_fl_cB0pNP05QiS6_5FbGgOIHvSFk0cKJNENVh3IGMrNcTCrI0w..AT1_O74aEdEc';
+/** One tile, or where there is no photo that close, its part of the tile above. */
+const tile = (z, x, y, up = 0) => {
+  const k = 2 ** up, n = 2 ** (z - up);
+  return image(`${ESRI}/${z - up}/${Math.floor(y / k)}/${(Math.floor(x / k) % n + n) % n}?blankTile=false&token=${KEY}`)
+    .then(i => ({i, s: 256 / k, x: (x / k - Math.floor(x / k)) * 256, y: (y / k - Math.floor(y / k)) * 256}), e => { if (up > 3) throw e; return tile(z, x, y, up + 1); });
+};
+/** Esri's satellite and air photo of [W, S, E, N], put together from its square map tiles and evened out in latitude. */
+export const photoAbroad = (bb, width) => once(`e${bb}|${width}`, async () => {
+  const [W, S, E, N] = bb, z = Math.min(19, Math.round(Math.log2(360 / (E - W) * width / 256) - .2)), n = 2 ** z * 256;
+  const px = lo => (lo + 180) / 360 * n, py = la => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n;
+  const x0 = Math.floor(px(W) / 256), x1 = Math.floor(px(E) / 256), y0 = Math.floor(py(N) / 256), y1 = Math.floor(py(S) / 256);
+  const c = document.createElement('canvas'); c.width = (x1 - x0 + 1) * 256; c.height = (y1 - y0 + 1) * 256; const g = c.getContext('2d'), jobs = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++)
+    jobs.push(tile(z, x, y).then(t => g.drawImage(t.i, t.x, t.y, t.s, t.s, (x - x0) * 256, (y - y0) * 256, 256, 256)));
+  await Promise.all(jobs);
+  const o = document.createElement('canvas'), h = Math.round(width * 460 / 720), q = o.getContext('2d'); o.width = width; o.height = h;
+  for (let j = 0; j < h; j += 8) {               // strips this thin are straight enough
+    const k = Math.min(8, h - j), a = py(N - (N - S) * j / h) - y0 * 256, b = py(N - (N - S) * (j + k) / h) - y0 * 256;
+    q.drawImage(c, px(W) - x0 * 256, a, px(E) - px(W), b - a, 0, j, width, k);
+  }
+  return o;
+}, 8);
+
 /** [{bb, L: [{kind: 0 outline ring, 1 road, 2 trail, xy}]}]: the close-up, then the whole park if that is a wider view. */
 const lines = url => once(url, async () => {
   const r = await fetch(url); if (!r.ok) throw new Error(url);
