@@ -4,10 +4,11 @@ import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js';
-import {elevations} from './usgs.js';
+import {heights, picture} from './picture.js';
 
-const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
-const NX = 360, NY = 230;                       // terrain mesh, the picture's 720:460 shape
+// Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
+const PLAIN = [360, 230, 1440], PHONE = [720, 460, 2048], SHARP = [1080, 690, 2880];
+const phone = () => Math.min(screen.width, screen.height) < 600 || navigator.deviceMemory < 4;
 
 const image = src => new Promise((ok, no) => {
   const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src;
@@ -28,33 +29,6 @@ export function edges(p) {
   return [X[0], Y[0] + 100 * Y[1], X[0] + 100 * X[1], Y[0]];
 }
 
-/** Heights in meters on an NX x NY grid over the picture, north-west corner first. */
-async function heights([W, S, E, N]) {
-  const z = Math.max(5, Math.min(14, Math.round(Math.log2(360 / (E - W) * NX * 1.4 / 256))));
-  const n = 2 ** z, px = lo => (lo + 180) / 360 * n * 256;
-  const py = la => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n * 256;
-  const x0 = Math.floor(px(W) / 256), x1 = Math.floor(px(E) / 256), y0 = Math.floor(py(N) / 256), y1 = Math.floor(py(S) / 256);
-  const c = document.createElement('canvas'); c.width = (x1 - x0 + 1) * 256; c.height = (y1 - y0 + 1) * 256;
-  const g = c.getContext('2d', {willReadFrequently: true}), jobs = [];
-  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++)
-    jobs.push(image(`${TILES}/${z}/${(x % n + n) % n}/${y}.png`).then(i => g.drawImage(i, (x - x0) * 256, (y - y0) * 256)));
-  await Promise.all(jobs);
-  const d = g.getImageData(0, 0, c.width, c.height).data;
-  const at = (x, y) => { const i = 4 * (Math.min(c.height - 1, Math.max(0, y)) * c.width + Math.min(c.width - 1, Math.max(0, x))); return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768; };
-  const H = new Float32Array(NX * NY), below = N < 38 && S > 32 && W > -119 && E < -114;     // the tiles include the sea floor; only the California deserts really lie below sea level
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
-    const x = px(W + (E - W) * i / (NX - 1)) - x0 * 256 - .5, y = py(N - (N - S) * j / (NY - 1)) - y0 * 256 - .5;
-    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
-    H[j * NX + i] = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
-    if (!below) H[j * NX + i] = Math.max(0, H[j * NX + i]);
-  }
-  if (S > 50) {                                 // around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights
-    const P = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) P.push([N - (N - S) * j / (NY - 1), W + (E - W) * i / (NX - 1)]);
-    (await elevations(P, (N - S) * 111320 / NY).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
-  }
-  return H;
-}
-
 /** Colored dots, or null for an area scored before they were kept. */
 async function dots(url) {
   if (!url) return null;
@@ -67,6 +41,7 @@ async function dots(url) {
 
 /**
  * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
+ * lines: their address (for picture.js) where the park has them, which makes the view sharp; without them, or if that fails, it is the plain view of the stored picture.
  * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
@@ -74,7 +49,9 @@ async function dots(url) {
  */
 export async function open(box, o) {
   const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
-  const [H, sheet, D] = await Promise.all([heights(B), image(G?.own ? o.wide : o.sheet), dots(o.dots)]);
+  const load = ([nx, ny, width], draw) => Promise.all([heights(B, nx, ny), draw(width)]), size0 = o.lines && (phone() ? PHONE : SHARP), D0 = dots(o.dots);
+  const sharp = size0 && await load(size0, n => picture(o.lines, B0, n, !!G?.own, true)).catch(e => (console.error(e), null));
+  const [H, sheet] = sharp || await load(PLAIN, () => image(G?.own ? o.wide : o.sheet)), D = await D0, [NX, NY, PW] = sharp ? size0 : PLAIN;
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
   const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
@@ -89,11 +66,11 @@ export async function open(box, o) {
   scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
   ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
 
-  const c = document.createElement('canvas'), tint = G && shade(G, o.target, o.color); c.width = 1440; c.height = 920;
+  const c = document.createElement('canvas'), tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   const paint = on => {                         // the park's picture, with the ground scores over it
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
-    if (G?.own) g.drawImage(sheet, 0, 0, 1440, 920); else g.drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, 1440, 920);
-    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, 1440, 920); }
+    if (sharp || G?.own) g.drawImage(sheet, 0, 0, c.width, c.height); else g.drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, c.width, c.height);
+    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g); g.globalAlpha = 1; }
   };
   paint(true);
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
