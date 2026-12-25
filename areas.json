@@ -1,5 +1,60 @@
 [
 {
+"abroad": true,
+"places": [
+[
+"Vancouver",
+49.2827,
+-123.1207,
+1000000.0
+],
+[
+"Victoria",
+48.4284,
+-123.3656,
+1000000.0
+],
+[
+"Nanaimo",
+49.1659,
+-123.9401,
+1000000.0
+],
+[
+"Chilliwack",
+49.1579,
+-121.9515,
+1000000.0
+],
+[
+"Squamish",
+49.7016,
+-123.1558,
+1000000.0
+],
+[
+"Whistler",
+50.1163,
+-122.9574,
+1000000.0
+]
+],
+"id": "bc",
+"label": "British Columbia, 100 mi of Vancouver",
+"where": "the Vancouver area",
+"state": false,
+"n": 379,
+"grid": "CN89",
+"us": 90,
+"aspect": 1.0007,
+"edges": [
+-125.4407,
+-120.8007,
+47.7693,
+50.7961
+]
+},
+{
 "id": "al",
 "label": "Alabama",
 "where": "Alabama",
