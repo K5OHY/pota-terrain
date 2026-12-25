@@ -32,7 +32,7 @@ def entry(aid):
         if t[1] == "US":
             heads[round(t[2] / 10) * 10 % 360] = heads.get(round(t[2] / 10) * 10 % 360, 0) + t[4]
     im = Image.open(f"{aid}.jpg").size
-    more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if "parks" in a else {}
+    more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if a.get("parks") or a.get("refs") else {}
     return dict(**more, id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
 
@@ -56,6 +56,8 @@ def us10():
     Rows: [area, park, name, dB, square km, kind of road, gate]. "all" is every state, "48" leaves out Alaska and Hawaii."""
     parks, targets = {}, ["e", "d", "b", *score.REG]
     for a in json.load(open("areas.json")):
+        if a.get("abroad"):
+            continue
         R = {k: json.load(open(f"r/{a['id']}-{k}.json")) for k in score.REG}
         for p in json.load(open(f"{a['id']}.json")):
             (w, s, e, n), (la, lo) = p["bb"], p["p"]

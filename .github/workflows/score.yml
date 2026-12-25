@@ -4,13 +4,16 @@ name: Score an area
 on:
   push:
     branches: ["score/*", "fix/*"]
+  workflow_dispatch:      # or run it by hand for one area
+    inputs:
+      area: { description: "Area, such as bc", required: true }
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.ref }}
+  group: ${{ inputs.area && format('score/{0}', inputs.area) || github.ref }}
   cancel-in-progress: true
 env:
-  AREA: ${{ github.ref_name }}
+  AREA: ${{ inputs.area && format('score/{0}', inputs.area) || github.ref_name }}
   SHARDS: 8
 jobs:
   prep:
