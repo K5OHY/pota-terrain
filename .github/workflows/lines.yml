@@ -5,12 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       areas: { description: "Areas, with spaces between them", required: true }
+      from: { description: "Only save what this earlier run (its number) has made so far", required: false, default: "" }
 permissions:
   contents: read
 concurrency:
-  group: lines
+  group: lines${{ inputs.from }}
 jobs:
   list:
+    if: ${{ !inputs.from }}
     runs-on: ubuntu-24.04
     outputs: { areas: "${{ steps.a.outputs.areas }}" }
     steps:
@@ -43,10 +45,11 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: "lines-*", merge-multiple: true, path: /tmp/l }
+        with: { pattern: "lines-*", merge-multiple: true, path: /tmp/l, run-id: "${{ inputs.from || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Save to the lines branch
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
