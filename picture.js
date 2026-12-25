@@ -38,7 +38,9 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
     const h = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
     H[j * nx + i] = below ? h : Math.max(0, h);
   }
-  if (S > 50) {                                 // around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights (a big park's sharp view from the next smaller copy, a quarter of the download)
+  // Around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights: for a big park's sharp view from the next
+  // smaller copy, a quarter of the download. The Aleutians in one picture would need over a thousand files, so they stay as they are.
+  if (S > 50 && (E - W) * (N - S) < 150) {
     const P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) P.push([N - (N - S) * j / (ny - 1), W + (E - W) * i / (nx - 1)]);
     (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1)).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
   }
