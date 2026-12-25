@@ -143,7 +143,8 @@ export async function open(box, o) {
   ctl.target.set(0, tall * .4, 0); cam.position.set(0, tall * .4 + far * .57, far * .82); scene.fog = new T.Fog('#0e151c', far * 1.7, far * 4); ctl.maxDistance = far * 2.2;
 
   let BW = 1, BH = 1;                             // the view's size, kept because asking the page for it in every frame is slow
-  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); BW = a; BH = b; cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  // A new size empties the canvas, so it is drawn again at once: left for the next frame, the land would blink out.
+  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); BW = a; BH = b; cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); R.render(scene, cam); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
   
   const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges
