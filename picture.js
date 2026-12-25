@@ -45,6 +45,9 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
   return H;
 });
 
+/** The USGS satellite and air photo of [W, S, E, N]. The server draws it to fit, evenly in latitude and longitude like everything here. */
+export const photo = (bb, width) => once(`p${bb}|${width}`, () => image(`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=${bb}&bboxSR=4326&imageSR=4326&size=${width},${Math.round(width * 460 / 720)}&format=jpg&f=image`), 8);
+
 /** [{bb, L: [{kind: 0 outline ring, 1 road, 2 trail, xy}]}]: the close-up, then the whole park if that is a wider view. */
 const lines = url => once(url, async () => {
   const r = await fetch(url); if (!r.ok) throw new Error(url);
