@@ -277,9 +277,22 @@ export async function open(box, o) {
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
   };
   let picks = 0; const night = scene.background, fogs = [scene.fog.near, scene.fog.far];
+  // USGS has no photo of the open sea, only white or black there: fill that with the color of the water around it.
+  // Some small islands have none either, and those keep the drawn land. (Not in Alaska, where white is snow.)
+  const sea = p => {
+    const s = document.createElement('canvas'); s.width = p.width; s.height = p.height; const q = s.getContext('2d', {willReadFrequently: true}); q.drawImage(p, 0, 0);
+    if (!H.some(h => h < .5)) return s;
+    const m = q.getImageData(0, 0, s.width, s.height), d = m.data, own = B[1] < 50 && sheet.getContext?.('2d').getImageData(0, 0, s.width, s.height).data, gone = [], sum = [0, 0, 0]; let n = 0;
+    for (let y = 0, i = 0; y < s.height; y++) { const r = Math.round(y / (s.height - 1) * (NY - 1)) * NX; for (let x = 0; x < s.width; x++, i += 4) {
+      if (H[r + Math.round(x / (s.width - 1) * (NX - 1))] >= .5) { if (own && Math.min(d[i], d[i + 1], d[i + 2]) > 243) { d[i] = own[i]; d[i + 1] = own[i + 1]; d[i + 2] = own[i + 2]; } continue; }
+      const a = d[i], b = d[i + 1], c = d[i + 2]; if (Math.min(a, b, c) > 243 || Math.max(a, b, c) < 5) gone.push(i); else { sum[0] += a; sum[1] += b; sum[2] += c; n++; }
+    } }
+    const w = n > 5000 ? sum.map(v => v / n) : [38, 66, 82]; for (const i of gone) { d[i] = w[0]; d[i + 1] = w[1]; d[i + 2] = w[2]; }
+    q.putImageData(m, 0, 0); return s;
+  };
   const satellite = async on => {               // the real photo under a blue sky, or back to the drawn land
     const n = ++picks, got = on ? await photo(B, PW) : null; if (!live || n !== picks) return false;
-    sky = got; paint(); tex.needsUpdate = true;
+    sky = got && sea(got); paint(); tex.needsUpdate = true;
     if (on) {
       const s = document.createElement('canvas'); s.width = 2; s.height = 256; const q = s.getContext('2d'), f = q.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, '#2f6db3'); f.addColorStop(.55, '#a9c9e4'); f.addColorStop(1, '#c9dbe8'); q.fillStyle = f; q.fillRect(0, 0, 2, 256);
       scene.background = new T.CanvasTexture(s); scene.background.colorSpace = T.SRGBColorSpace; scene.fog.color.set('#a9c9e4'); scene.fog.near = far * 2.2; scene.fog.far = far * 6;

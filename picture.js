@@ -38,9 +38,11 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
     const h = (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v;
     H[j * nx + i] = below ? h : Math.max(0, h);
   }
-  if (S > 50) {                                 // around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights
+  // Around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights: for a big park's sharp view from the next
+  // smaller copy, a quarter of the download. The Aleutians in one picture would need over a thousand files, so they stay as they are.
+  if (S > 50 && (E - W) * (N - S) < 150) {
     const P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) P.push([N - (N - S) * j / (ny - 1), W + (E - W) * i / (nx - 1)]);
-    (await elevations(P, (N - S) * 111320 / ny).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
+    (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1)).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
   }
   return H;
 });
@@ -99,10 +101,12 @@ export async function picture(url, bb, width, wide, strict) {
   const one = width / 720, far = box[2] - box[0] > .8, edge = path(0), out = path(0); out.rect(0, 0, c.width, c.height);
   g.fillStyle = 'rgba(14,21,28,.5)'; g.fill(out, 'evenodd');                                         // the land outside is dimmer
   const roads = path(1), trails = path(2);
+  let ink = 0; for (const l of V.L) if (l.kind === 1) for (let i = 2; i < l.xy.length; i += 2) ink += Math.hypot(l.xy[i] - l.xy[i - 2], l.xy[i + 1] - l.xy[i - 1]);
+  const thin = Math.min(1, Math.max(.28, .1 / (ink * GX / 720 * 1.6 / GX / GY || .01)));                // a city's streets would run together into a white sheet: finer and fainter there
   c.lines = g => {                               // on their own as well, to go over the score colors
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(trails);
-    g.strokeStyle = 'rgb(225,230,232)'; g.lineWidth = one * (far ? 1 : 1.6); g.stroke(roads);
+    g.strokeStyle = `rgba(225,230,232,${.35 + .65 * thin})`; g.lineWidth = one * (far ? 1 : 1.6) * thin; g.stroke(roads);
     g.strokeStyle = 'rgb(94,200,216)'; g.lineWidth = 2 * one; g.stroke(edge);
   };
   c.lines(g); return c;
