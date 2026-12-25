@@ -139,7 +139,8 @@ export async function open(box, o) {
   const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
   ctl.target.set(0, tall * .4, 0); cam.position.set(0, tall * .4 + far * .57, far * .82); scene.fog = new T.Fog('#0e151c', far * 1.7, far * 4); ctl.maxDistance = far * 2.2;
 
-  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  let BW = 1, BH = 1;                             // the view's size, kept because asking the page for it in every frame is slow
+  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); BW = a; BH = b; cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
   
   const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges
@@ -179,6 +180,19 @@ export async function open(box, o) {
   const press = () => { held++; }, lift = () => { held = Math.max(0, held - 1); };
   R.domElement.addEventListener('pointerdown', press); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, lift);
   // Full detail when the view stands still, fewer triangles from the first move until it is let go and has settled, and nothing drawn when nothing changed.
+  // A graphics chip that is nearly busy skips pictures on the screen though the page still counts 60 a second, so its own time is measured too, now and then.
+  const gl = R.getContext(), timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let query = null, asked = false, turnN = 0; const chip = [];
+  const lighten = () => { if (!light) { light = true; if (moving) geo.setIndex(coarse); } else if (less > .6) { less *= .75; size(); } else return; chip.length = 0; };
+  const drawn = () => {
+    const ask = timer && moving && !asked && turnN++ % 6 === 0; if (ask) gl.beginQuery(timer.TIME_ELAPSED_EXT, query ??= gl.createQuery());
+    R.render(scene, cam);
+    if (ask) { gl.endQuery(timer.TIME_ELAPSED_EXT); asked = true; }
+    else if (asked && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
+      asked = false; if (gl.getParameter(timer.GPU_DISJOINT_EXT)) return;
+      chip.push(gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6); if (chip.length > 9) chip.shift();
+      if (chip.length > 8 && [...chip].sort((a, b) => a - b)[4] > 7) lighten();
+    }
+  };
   const seen = new T.Matrix4(); let moving = false, last = 0, moved = 0, n = 0, late = 0, map, foot; const gaps = [];
   const differs = most => cam.matrixWorld.elements.some((e, i) => Math.abs(e - seen.elements[i]) > (i > 11 ? 60 : 1) * most);
   const frame = now => {
@@ -193,33 +207,33 @@ export async function open(box, o) {
       if (!moving) { moving = true; n = late = 0; if (light) geo.setIndex(coarse); }
       else if (gap < 500 && document.hasFocus()) {      // frames under about 40 a second, most of the time: fewer pixels from here on
         n++; if (gap > 25) late++; if (gaps.push(gap) > 240) gaps.shift();
-        if (n >= 30) { if (late > 15) { if (!light) { light = true; geo.setIndex(coarse); } else if (less > .6) { less *= .75; size(); } } n = late = 0; }
+        if (n >= 30) { if (late > 15) lighten(); n = late = 0; }
       }
     } else if (moving && !held && now - moved > 350) { moving = false; geo.setIndex(fine); redraw(); }
     if (still && --due < 0) return;
-    if (still && due === 2 || !foot) { map = o.keep?.getBoundingClientRect(); foot = o.foot?.getBoundingClientRect().top || box.clientHeight; for (const m of marks) m.wide = m.el.offsetWidth; for (const s of aims) s.half = s.el.offsetWidth / 2 + 8; }
+    if (still && due === 2 || !foot) { map = o.keep?.getBoundingClientRect(); foot = o.foot?.getBoundingClientRect().top || BH; for (const m of marks) m.wide = m.el.offsetWidth; for (const s of aims) s.half = s.el.offsetWidth / 2 + 8; }
     for (const {g} of marks) { const t = Math.min(1, cam.position.distanceTo(g.position) / 45); g.scale.set(t, 1, t); }      // up close, poles and arrows get thinner instead of filling the screen
     for (const {g} of aims) { const t = Math.min(1, cam.position.distanceTo(g.position) / 45); g.scale.set(t, 1, t); }
-    R.render(scene, cam);
+    drawn();
     o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
-    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * box.clientWidth}px,${(1 - v.y) / 2 * box.clientHeight}px)`; }
+    for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * BW}px,${(1 - v.y) / 2 * BH}px)`; }
     const put = [], ease = (s, x, y, X, Y) => {     // a label that has to make room slides there instead of jumping; X, Y is the point it belongs to
       const f = s.off && !s.el.hidden ? part(.82) : 1, [a, b] = s.off || [0, 0]; s.off = [a + (x - X - a) * f, b + (y - Y - b) * f];
       if (Math.abs(x - X - s.off[0]) + Math.abs(y - Y - s.off[1]) > .5) due = Math.max(due, 1); else s.off = [x - X, y - Y]; return [X + s.off[0], Y + s.off[1]];
     };
-    for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * box.clientWidth, y: (1 - v.y) / 2 * box.clientHeight, z: v.z}; })) {
+    for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * BW, y: (1 - v.y) / 2 * BH, z: v.z}; })) {
       const Y = m.y; for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
-      m.y = Math.max(m.y, 104); m.x = Math.min(box.clientWidth - 74, Math.max(74, m.x)); put.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
+      m.y = Math.max(m.y, 104); m.x = Math.min(BW - 74, Math.max(74, m.x)); put.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
     }
     for (const s of aims) {                      // these labels stay on the screen, above the controls, and off the world map and the other labels
-      v.copy(s.tail).project(cam); const tx = (v.x + 1) / 2 * box.clientWidth, ty = (1 - v.y) / 2 * box.clientHeight, tz = v.z;
+      v.copy(s.tail).project(cam); const tx = (v.x + 1) / 2 * BW, ty = (1 - v.y) / 2 * BH, tz = v.z;
       v.copy(s.at).project(cam); s.el.hidden = v.z > 1 || Math.abs(v.x) > 1.4 || Math.abs(v.y) > 1.15; const half = s.half > 8 ? s.half : s.half = s.el.offsetWidth / 2 + 8;
-      let x = (v.x + 1) / 2 * box.clientWidth, y = (1 - v.y) / 2 * box.clientHeight, a = x - tx, b = y - ty; const l = Math.hypot(a, b), X = x, Y = y;
+      let x = (v.x + 1) / 2 * BW, y = (1 - v.y) / 2 * BH, a = x - tx, b = y - ty; const l = Math.hypot(a, b), X = x, Y = y;
       if (tz > 1 || l < 8) { a = 0; b = 1; } else { a /= l; b /= l; }      // just past the point, on the arrow's own line
       const past = Math.min(half / Math.max(Math.abs(a), .01), 20 / Math.max(Math.abs(b), .01)); x += a * past; y = Math.max(96, Math.min(foot - 20, y + b * past));
       for (const q of [...put].sort((a, b) => a.y - b.y)) if (Math.abs(q.x - x) < half + (q.m.wide ||= q.m.el.offsetWidth) / 2 && Math.abs(q.y - 13 - y) < 28) y = q.y + 16;
-      x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : box.clientWidth) - half, x));
-      [x, y] = ease(s, x, y, X, Y); x = Math.max(half, Math.min(box.clientWidth - half, x)); s.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
+      x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : BW) - half, x));
+      [x, y] = ease(s, x, y, X, Y); x = Math.max(half, Math.min(BW - half, x)); s.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     }
   };
   requestAnimationFrame(frame);
@@ -258,5 +272,5 @@ export async function open(box, o) {
   const face = (deg = 0) => {                  // look that way from the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
   };
-  return {auto, face, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, face, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
