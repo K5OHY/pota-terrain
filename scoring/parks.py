@@ -3,14 +3,14 @@ import csv,json,time,re,unicodedata,math,pickle,collections,sys,os,requests,shap
 from concurrent.futures import ThreadPoolExecutor
 from shapely import wkb; from shapely.geometry import Point,shape; from shapely.ops import unary_union; from shapely import affinity
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
-AR=json.load(open('area.json')); STATE=AR.get('state'); HAND=json.load(open('hand.json')) if os.path.exists('hand.json') else {}
+AR=json.load(open('area.json')); STATE=AR.get('state'); REFS=AR.get('refs','US-'); HAND=json.load(open('hand.json')) if os.path.exists('hand.json') else {}
 def valid(g):
     if STATE=='US-AK': return g.simplify(.001,preserve_topology=False).buffer(0)      # shorelines with millions of points take hours otherwise
     try: return shapely.make_valid(g)
     except shapely.errors.GEOSException: return shapely.make_valid(g,method='structure')
 def mi(a,b,c,d):
     r=math.radians;x=math.sin(r(c-a)/2)**2+math.cos(r(a))*math.cos(r(c))*math.sin(r(d-b)/2)**2;return 7917.5*math.asin(math.sqrt(x))
-P=[r for r in csv.DictReader(open('work/all_parks_ext.csv')) if r['active']=='1' and r['reference'].startswith('US-') and r['latitude']]
+P=[r for r in csv.DictReader(open('work/all_parks_ext.csv')) if r['active']=='1' and r['reference'].startswith(REFS) and r['latitude']]
 W,So,E,N=AR['bbox']
 if STATE:      # parks listed for the state, and only the land inside it
     P=[r for r in P if STATE in r['locationDesc'].split(',')]; d=pq.read_table('work/div.parquet',columns=['subtype','region','geometry']).to_pylist()
@@ -21,6 +21,7 @@ else:          # nothing beyond the search circle
     la0,lo0=AR['center']; P=[r for r in P if mi(la0,lo0,float(r['latitude']),float(r['longitude']))<=AR['miles']]
     box=shapely.box(W,So,E,N).intersection(affinity.scale(Point(lo0,la0).buffer((AR['miles']+4)/69.05,64),1/math.cos(math.radians(la0)),1))
 # --- boundaries
+if REFS!='US-': pickle.dump([],open('work/pad_all.pkl','wb'))      # PAD-US ends at the border
 if not os.path.exists('work/pad_all.pkl'):
     U='https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
     q=dict(where="Own_Type IN ('FED','STAT','LOC','JNT','TRIB','DIST','NGO') AND Des_Tp NOT IN ('LP','PREC','PCON','PPRK')",geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects')
@@ -44,12 +45,15 @@ if not os.path.exists('work/pad_all.pkl'):
 F=[(f['properties'],valid(shape(f['geometry']))) for f in pickle.load(open('work/pad_all.pkl','rb')) if f.get('geometry') and f['properties']['Unit_Nm']]
 t=pq.read_table('work/lu.parquet',columns=['class','names','geometry']); t=t.append_column('n',pc.struct_field(t['names'].combine_chunks(),'primary')); t=t.filter(pc.is_valid(t['n']))
 ok=['park','nature_reserve','species_management_area','wilderness_area','national_park','state_park','protected_landscape_seascape','forest','natural_monument','protected','recreation_ground','camp_site','aboriginal_land']
-t=t.filter(pc.is_in(t['class'],value_set=pa.array(ok))); A={}
+if REFS!='US-': ok.append('strict_nature_reserve')
+named=[n for v in HAND.values() if isinstance(v,list) for n in v] if REFS!='US-' else []      # shapes named by hand can be of any class, such as a garden
+t=t.filter(pc.or_(pc.is_in(t['class'],value_set=pa.array(ok)),pc.is_in(t['n'],value_set=pa.array(named,pa.string())))); A={}
 for n,cl,g in zip(t['n'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pylist()):
     g=wkb.loads(g)
     if g.geom_type in('Polygon','MultiPolygon'): A.setdefault(n,[]).append((cl,valid(g)))
 AB={'st':'saint','sp':'state park','wma':'wildlife management area','wa':'wildlife area','wra':'wildlife recreation area','nwr':'national wildlife refuge','mt':'mount','ft':'fort','rec':'recreation','gpa':'game production area','sna':'state natural area','sra':'state recreation area','whma':'wildlife habitat management area'}
 GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness multiple use mua natl'.split())
+if REFS=='CA-': GEN|=set('provincial regional municipal migratory bird sanctuary ecological urban community neighbourhood district city marine protected conservancy greenway beach'.split())-{'beach'}
 def tok(s):
     s=''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c)); s=re.sub(r"['’‘ʻ`.]",'',s.lower()); s=re.sub(r'[^a-z0-9]+',' ',s); return ' '.join(AB.get(w,w) for w in s.split()).split()
 kind=lambda x:'refuge' if 'refuge' in x else 'forest' if 'forest' in x or 'grassland' in x or 'grasslands' in x else 'wild' if {'wildlife','game','habitat'}&x else 'nat' if 'national' in x or 'monument' in x and 'state' not in x else 'other'
