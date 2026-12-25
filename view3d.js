@@ -9,7 +9,7 @@ import {heights, picture} from './picture.js';
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
 const COARSE = {721: 2, 1081: 3};               // while the view moves, draw only every 2nd or 3rd height point, which has to land on the last one too
-let slow = false;                               // this computer can't keep up even so: draw fewer pixels as well while moving
+let less = 1;                                   // goes down, once and for all, on a computer that can't keep up: the share of the screen's pixels to draw, each way
 const phone = () => Math.min(screen.width, screen.height) < 600 || navigator.deviceMemory < 4;
 
 const image = src => new Promise((ok, no) => {
@@ -62,7 +62,7 @@ export async function open(box, o) {
     return (((H[q] * (1 - a) + H[q + 1] * a) * (1 - b) + (H[q + NX] * (1 - a) + H[q + NX + 1] * a) * b) - lo) * unit;
   };
 
-  const R = new T.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio)); box.append(R.domElement);
+  const R = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); box.append(R.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 1000), ctl = new OrbitControls(cam, R.domElement);
   scene.background = new T.Color('#0e151c'); 
   scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.1)); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
@@ -125,7 +125,7 @@ export async function open(box, o) {
   const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
   ctl.target.set(0, tall * .4, 0); cam.position.set(0, tall * .4 + far * .57, far * .82); scene.fog = new T.Fog('#0e151c', far * 1.7, far * 4); ctl.maxDistance = far * 2.2;
 
-  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
   
   const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges
@@ -156,17 +156,31 @@ export async function open(box, o) {
     }};
     a.rise(ex); return a;
   }); high = aims;
-  // Full detail when the view stands still, fewer triangles while it moves, and nothing at all to draw when nothing changed.
-  const seen = new T.Matrix4(), full = Math.min(2, devicePixelRatio); let moving = false, last = 0, moved = 0, n = 0, late = 0, map, foot;
-  const lighter = on => { moving = on; geo.setIndex(on ? coarse : fine); if (slow) R.setPixelRatio(on ? Math.max(.7, full / 2) : full); n = late = 0; };
+  // The mouse wheel moves in notches, so the view glides to where they add up to. Pinching and the rest are left to the controls.
+  let zoom = 0, held = 0; const off = new T.Vector3();
+  R.domElement.addEventListener('wheel', e => {
+    e.preventDefault(); e.stopImmediatePropagation(); if (held) return;
+    const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 500 : 1); zoom = Math.max(-1.5, Math.min(1.5, zoom + Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0007)));
+  }, {passive: false, capture: true});
+  const press = () => { held++; }, lift = () => { held = Math.max(0, held - 1); };
+  R.domElement.addEventListener('pointerdown', press); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, lift);
+  // Full detail when the view stands still, fewer triangles from the first move until it is let go and has settled, and nothing drawn when nothing changed.
+  const seen = new T.Matrix4(); let moving = false, last = 0, moved = 0, n = 0, late = 0, map, foot; const gaps = [];
+  const differs = most => cam.matrixWorld.elements.some((e, i) => Math.abs(e - seen.elements[i]) > (i > 11 ? 60 : 1) * most);
   const frame = now => {
     if (!live) return; requestAnimationFrame(frame);
-    const gap = now - last; last = now; ctl.dampingFactor = 1 - .95 ** Math.min(12, gap / 16.7);      // coast for the same time at any speed
+    const gap = Math.max(1, now - last), part = r => 1 - r ** Math.min(12, gap / 16.7); last = now; ctl.dampingFactor = part(.88);      // glide for the same time at any speed
+    if (zoom) { const z = Math.abs(zoom) < .0005 ? zoom : zoom * part(.82); zoom -= z; off.copy(cam.position).sub(ctl.target); off.setLength(Math.min(ctl.maxDistance, Math.max(ctl.minDistance, off.length() * Math.exp(z)))); cam.position.copy(ctl.target).add(off); }
     ctl.update(); cam.updateMatrixWorld();
-    const still = cam.matrixWorld.elements.every((e, i) => Math.abs(e - seen.elements[i]) < (i > 11 ? .003 : .00005)); seen.copy(cam.matrixWorld);
-    if (!still) {
-      moved = now; if (!moving) lighter(true); else if (!slow && gap < 500) { n++; if (gap > 28) late++; if (n >= 10) { if (late > 6) { slow = true; lighter(true); } else n = late = 0; } }
-    } else if (moving && now - moved > 180) { lighter(false); redraw(); }
+    const still = !differs(1e-7), going = differs(3e-6 * Math.min(100, gap)); seen.copy(cam.matrixWorld);
+    if (going) {
+      moved = now;
+      if (!moving) { moving = true; n = late = 0; geo.setIndex(coarse); }
+      else if (gap < 500 && document.hasFocus()) {      // frames under about 40 a second, most of the time: fewer pixels from here on
+        n++; if (gap > 25) late++; if (gaps.push(gap) > 240) gaps.shift();
+        if (n >= 30) { if (late > 15 && less > .6) { less *= .75; size(); } n = late = 0; }
+      }
+    } else if (moving && !held && now - moved > 350) { moving = false; geo.setIndex(fine); redraw(); }
     if (still && --due < 0) return;
     if (still && due === 2 || !foot) { map = o.keep?.getBoundingClientRect(); foot = o.foot?.getBoundingClientRect().top || box.clientHeight; for (const m of marks) m.wide = m.el.offsetWidth; for (const s of aims) s.half = s.el.offsetWidth / 2 + 8; }
     R.render(scene, cam);
@@ -224,5 +238,5 @@ export async function open(box, o) {
   const face = (deg = 0) => {                  // look that way from the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
   };
-  return {auto, face, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, free() { live = false; ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, face, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
