@@ -18,6 +18,8 @@ Every park has its best spot by car, on a trail and anywhere in the park, and th
 
 Check that a spot is open, legal and safe before you go.
 
+The page also lists the 10 best and 10 worst parks in the country for each target ([us10.json](us10.json), made by `scoring/site.py`).
+
 For the full method, timings and open questions, see [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 
 ## Data credits

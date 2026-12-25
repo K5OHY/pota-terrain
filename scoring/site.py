@@ -1,11 +1,15 @@
 """Put one area's results on the page: site.py AREA RESULTS_FOLDER  (run from the repository's top folder).
-Copies the pictures and data, then rebuilds areas.json and pota-spots.csv from everything on the page."""
-import csv, glob, gzip, json, math, os, shutil, struct, sys
+Copies the pictures and data, then rebuilds areas.json, us10.json and pota-spots.csv from everything on the page."""
+import csv, glob, gzip, json, math, os, re, shutil, struct, sys
 from PIL import Image
 import score
 
 SPOTS = (("e", "Best for US"), ("d", "Best for DX"), ("b", "Best for both"),
          ("we", "Avoid for US"), ("wd", "Avoid for DX"), ("wb", "Avoid for both"))
+
+ROUTE = re.compile(r"\bTrail$|Byway|Scenic Corridor")           # routes, not areas, so what is mapped is only a piece of them
+NOT_US10 = {"US-3781",                                          # Breaks Interstate Park: only a sliver of it is mapped in Kentucky
+            "US-4894"}                                          # Davis-White State Forest: got the White Mountain National Forest's boundary
 
 
 def grid(la, lo):
@@ -31,6 +35,74 @@ def entry(aid):
     more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if "parks" in a else {}
     return dict(**more, id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
+
+
+def us10():
+    """us10.json, for the page's list of the ten best and ten worst parks in the country, for each target.
+    Best is by the best car spot. Worst is by the best score anywhere in the park, so a park with one bad road isn't called bad.
+    Rows: [area, park, name, dB, square km, kind of road, gate]. "all" is every state, "48" leaves out Alaska and Hawaii."""
+    parks, targets = {}, ["e", "d", "b", *score.REG]
+    for a in json.load(open("areas.json")):
+        R = {k: json.load(open(f"r/{a['id']}-{k}.json")) for k in score.REG}
+        for p in json.load(open(f"{a['id']}.json")):
+            (w, s, e, n), (la, lo) = p["bb"], p["p"]
+            # no boundary, a route, or a boundary that is somewhere else than POTA's own pin: not safe to put on a national list
+            # (a huge BLM "site" from PAD-US has the boundary of its whole field office)
+            office = "BLM" in p["n"] and p["src"] == "USGS PAD-US" and p["km2"] > 400
+            if p["src"] == "pin" or office or p["id"] in NOT_US10 or ROUTE.search(p["n"]) or not (s <= la <= n and w <= lo <= e):
+                continue
+            row = {}
+            for t in targets:
+                car, top, typ = None, [], []
+                if t in R:
+                    v = R[t].get(p["id"], {})
+                    for m in p["m"]:
+                        if m in v:
+                            x = v[m]["b"]
+                            top.append(x[5])
+                            typ.append(v[m]["t"])
+                            if m == "drive":
+                                car = dict(a=x[0], o=x[1], k=x[2], gt=x[8], v=x[5])
+                    top += [v["any"][2]] if v.get("any") else []
+                else:
+                    db = lambda x: x["e"] if t == "e" else x["d"] if t == "d" else (x["e"] + x["d"]) / 2
+                    for m, v in p["m"].items():
+                        top.append(db(v[t]))
+                        typ.append(dict(e=v["te"], d=v["td"], b=(v["te"] + v["td"]) / 2)[t])
+                        if m == "drive":
+                            car = dict(v[t], v=db(v[t]))
+                    top += [p["g"][t][2]] if "g" in p else []
+                # "by car" has to mean it here: a road inside the park with a way in, or a small site you park at
+                if car and (car["gt"] == 2 or car["k"] in ("edge near road", "no road or trail mapped") or p["acc"] == "XA"):
+                    car = None
+                row[t] = car, round(max(top), 2) if top else None, max(typ, default=0)
+            parks.setdefault(p["id"], []).append((a["id"], p, row))
+    out = {}
+    for t in targets:
+        good, bad = [], []
+        for copies in parks.values():                      # a park in several states counts once, by its best state
+            cars = [(r[t][0]["v"], r[t][2], a, p, r[t][0]) for a, p, r in copies if r[t][0]]
+            tops = [(r[t][1], r[t][2], a, p, None) for a, p, r in copies if r[t][1] is not None]
+            good += [max(cars, key=lambda x: x[:2])] if cars else []
+            bad += [max(tops, key=lambda x: x[:2])] if tops else []
+        good.sort(key=lambda x: (-round(x[0], 2), -x[1], x[3]["id"]))
+        bad.sort(key=lambda x: (x[0], x[1], x[3]["id"]))
+        out[t] = {}
+        for name, keep in ("all", lambda a: True), ("48", lambda a: a not in ("ak", "hi")):
+            o = out[t][name] = {}
+            for q, full in ("best", good), ("worst", bad):
+                full, rows, at = [x for x in full if keep(x[2])], [], set()
+                for v, _, a, p, c in full:
+                    spot = c and (round(c["a"], 4), round(c["o"], 4))
+                    if spot and spot in at:                # two parks on the same ground, such as Diamond Head's two listings
+                        continue
+                    at.add(spot)
+                    rows.append([a, p["id"], p["n"], round(v, 2), p["km2"], c["k"] if c else "", c["gt"] if c else 0])
+                    if len(rows) == 10:
+                        break
+                o[q] = rows
+                o[q + "Tie"] = sum(abs(x[0] - full[0][0]) <= 1.001 for x in full)
+    json.dump(dict(n=len(parks), t=out), open("us10.json", "w"), separators=(",", ":"), ensure_ascii=False)
 
 
 def anywhere(aid):
@@ -87,6 +159,7 @@ if __name__ == "__main__":
         json.dump(A, open("areas-preview.json", "w"), indent=0, ensure_ascii=False)
         A = [a for a in A if a["id"] not in draft]
     json.dump(A, open("areas.json", "w"), indent=0, ensure_ascii=False)
+    us10()
     with open("pota-spots.csv", "w", newline="", encoding="utf-8-sig") as o:
         w = csv.writer(o)
         w.writerow(["Area", "Reference", "Park", "Boundary known", "Access", "Spot", "Latitude", "Longitude", "US dB", "DX dB",
