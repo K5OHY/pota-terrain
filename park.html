@@ -40,7 +40,7 @@ select,#me{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--card
 <label>Aim<select id="to"></select></label><a id="open" hidden target="_blank" rel="noopener">Open in HF Terrain Lab</a></footer>
 <script src="lib/leaflet.js"></script>
 <script type="module">
-import {ESRI, KEY} from './picture.js?v=2';
+import {ESRI, KEY} from './picture.js?v=3';
 const LAB = 'https://hfta-lab.web.app/', $ = i => document.getElementById(i);
 // HF Terrain Lab's own quick-aim places: [name, lat, lon, its region for arrival angles]
 const TO = {NA: ['North America', 39, -98, 'US'], EU: ['Europe', 50.1, 8.7, 'EU'], JA: ['Japan', 35.7, 139.7, 'JA'], SA: ['South America', -23.5, -46.6, 'SA'], AF: ['Southern Africa', -27, 25, 'AF'], OC: ['Australia/Pacific', -33.9, 151.2, 'OC']};

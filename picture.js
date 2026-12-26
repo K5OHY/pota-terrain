@@ -1,6 +1,7 @@
 // A park's picture, drawn here instead of stored: shaded relief from the public AWS elevation tiles, with the park's
 // outline, roads and trails from l/<area>-<park>.gz (made by scoring/lines.py). The look follows scoring/export.py.
-import {elevations} from './usgs.js';
+import {elevations, inCanada, setCanada} from './usgs.js?v=2';
+export {setCanada};
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const GX = 2880, GY = 1840;                    // the grid the lines are stored on
@@ -20,6 +21,7 @@ const image = src => new Promise((ok, no) => {
 
 /** Heights in meters on an nx x ny grid over [W, S, E, N], edge to edge, north-west corner first. */
 export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
+  const canada = inCanada();
   const [W, S, E, N] = bb, z = Math.max(5, Math.min(14, Math.round(Math.log2(360 / (E - W) * nx * (nx > 400 ? .75 : 1.4) / 256))));
   const n = 2 ** z, px = lo => (lo + 180) / 360 * n * 256;
   const py = la => (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n * 256;
@@ -40,9 +42,10 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
   }
   // Around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights: for a big park's sharp view from the next
   // smaller copy, a quarter of the download. The Aleutians in one picture would need over a thousand files, so they stay as they are.
-  if (S > 50 && (E - W) * (N - S) < 150) {
+  // In Canada those tiles come from the same old data as the USGS files, so take the map the scores were made from.
+  if ((S > 50 || canada) && (E - W) * (N - S) < 150) {
     const P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) P.push([N - (N - S) * j / (ny - 1), W + (E - W) * i / (nx - 1)]);
-    (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1)).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
+    (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1), canada).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
   }
   return H;
 });

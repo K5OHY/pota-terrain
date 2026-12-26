@@ -3,8 +3,8 @@
 import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 import {ground, shade} from './ground.js';
-import {quick} from './quick.js';
-import {heights, picture, photo, photoAbroad} from './picture.js?v=2';
+import {quick} from './quick.js?v=2';
+import {heights, picture, photo, photoAbroad, setCanada} from './picture.js?v=3';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
@@ -40,14 +40,14 @@ async function dots(url) {
 
 /**
  * Draw the park into `box`. o: {park, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
- * lines: their address (for picture.js). If the sharp view fails to load, it is a plainer one.
+ * canada: take the heights from Canada's map. lines: their address (for picture.js). If the sharp view fails to load, it is a plainer one.
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
  */
 export async function open(box, o) {
-  light ||= phone();
+  light ||= phone(); setCanada(o.canada);
   const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const load = ([nx, ny, width], draw) => Promise.all([heights(B, nx, ny), draw(width)]), size0 = o.lines && (phone() ? PHONE : SHARP), D0 = dots(o.dots);
   const sharp = size0 && await load(size0, n => picture(o.lines, B0, n, !!G?.own, true)).catch(e => (console.error(e), null));

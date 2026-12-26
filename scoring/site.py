@@ -33,6 +33,8 @@ def entry(aid):
             heads[round(t[2] / 10) * 10 % 360] = heads.get(round(t[2] / 10) * 10 % 360, 0) + t[4]
     im = Image.open(f"{aid}.jpg").size
     more = dict(abroad=True, places=[[n, y, x, 1e6] for n, y, x in a["towns"]]) if a.get("parks") or a.get("refs") else {}
+    if a.get("refs") == "CA-":
+        more["canada"] = True                                     # the page's own heights then come from Canada's map, as the scores do (dem.py)
     return dict(**more, id=aid, label=label, where=where, state="state" in a, n=len(parks), grid=grid(la, lo),
                 us=max(heads, key=heads.get), aspect=round(im[0] / im[1], 4), edges=[round(v, 4) for v in (w, e, s, n)])
 
