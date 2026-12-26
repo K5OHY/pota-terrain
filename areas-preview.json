@@ -534,6 +534,73 @@
 ]
 },
 {
+"abroad": true,
+"places": [
+[
+"Fredericton",
+45.96,
+-66.64,
+1000000.0
+],
+[
+"Moncton",
+46.09,
+-64.77,
+1000000.0
+],
+[
+"Saint John",
+45.27,
+-66.06,
+1000000.0
+],
+[
+"Bathurst",
+47.62,
+-65.65,
+1000000.0
+],
+[
+"Edmundston",
+47.37,
+-68.33,
+1000000.0
+],
+[
+"Miramichi",
+47.03,
+-65.5,
+1000000.0
+],
+[
+"Campbellton",
+48.0,
+-66.67,
+1000000.0
+],
+[
+"Woodstock",
+46.15,
+-67.6,
+1000000.0
+]
+],
+"id": "nb",
+"label": "New Brunswick",
+"where": "New Brunswick",
+"state": true,
+"n": 543,
+"grid": "FN66",
+"us": 270,
+"aspect": 1.0183,
+"edges": [
+-69.2,
+-63.6,
+44.4,
+48.2
+]
+},
+{
 "id": "nh",
 "label": "New Hampshire",
 "where": "New Hampshire",
@@ -691,6 +758,49 @@
 -74.64,
 39.67,
 42.566
+]
+},
+{
+"abroad": true,
+"places": [
+[
+"Charlottetown",
+46.24,
+-63.13,
+1000000.0
+],
+[
+"Summerside",
+46.39,
+-63.79,
+1000000.0
+],
+[
+"Souris",
+46.35,
+-62.25,
+1000000.0
+],
+[
+"Tignish",
+46.95,
+-64.03,
+1000000.0
+]
+],
+"id": "pe",
+"label": "Prince Edward Island",
+"where": "Prince Edward Island",
+"state": true,
+"n": 53,
+"grid": "FN86",
+"us": 270,
+"aspect": 1.3774,
+"edges": [
+-64.6,
+-61.8,
+45.8,
+47.2
 ]
 },
 {

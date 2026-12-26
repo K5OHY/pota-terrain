@@ -6,7 +6,7 @@ Where to set up in a Parks on the Air park, and where not to, judged by how the 
 
 The search box finds any POTA park in the world. Parks without scores yet open on a map (`park.html`), where you tap a spot and open it in HF Terrain Lab. `python scoring/world.py` refreshes that list of parks.
 
-It covers all 50 states and Washington, DC, plus the part of British Columbia within 100 miles of Vancouver. Click a park's picture for a 3D view with the whole park colored by score.
+It covers all 50 states and Washington, DC, plus Prince Edward Island, New Brunswick, and the part of British Columbia within 100 miles of Vancouver, with more of Canada on the way. Click a park's picture for a 3D view with the whole park colored by score.
 
 Every park has its best spot by car, on a trail and anywhere in the park, and the spot to avoid, for the US population and for long-haul DX, either all six DX regions averaged or just one, such as Europe or Japan. All the spots are also in [pota-spots.csv](pota-spots.csv).
 
@@ -26,6 +26,6 @@ For the full method, timings and open questions, see [HOW-IT-WORKS.md](HOW-IT-WO
 
 ## Data credits
 
-Park list from [POTA](https://pota.app). Boundaries and roads from [Overture Maps](https://overturemaps.org), including data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/). More boundaries from USGS PAD-US 4.1. Elevation from USGS 3DEP. Topo and satellite backgrounds from USGS The National Map. Town names from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). State borders from the US Census Bureau through [us-atlas](https://github.com/topojson/us-atlas). The map uses [Leaflet](https://leafletjs.com). This is an independent project, not affiliated with POTA. World map shapes from [Natural Earth](https://www.naturalearthdata.com) (public domain).
+Park list from [POTA](https://pota.app). Boundaries and roads from [Overture Maps](https://overturemaps.org), including data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/). More boundaries from USGS PAD-US 4.1 and the [Canadian Protected and Conserved Areas Database](https://www.canada.ca/en/environment-climate-change/services/national-wildlife-areas/protected-conserved-areas-database.html), Environment and Climate Change Canada, under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Elevation from USGS 3DEP. Topo and satellite backgrounds from USGS The National Map. Town names from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). State borders from the US Census Bureau through [us-atlas](https://github.com/topojson/us-atlas). The map uses [Leaflet](https://leafletjs.com). This is an independent project, not affiliated with POTA. World map shapes from [Natural Earth](https://www.naturalearthdata.com) (public domain).
 
 The page code is under the [MIT license](LICENSE). Data from the sources above keeps its own license.
