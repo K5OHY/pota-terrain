@@ -104,7 +104,7 @@ def color(ref):
         def steady(p, c, engine):
             A = five(p, 20)
             v = score(c, A[:, 0], A[:, 1], engine, q)
-            return float(np.mean([np.sort(v[t])[1:4].mean() for t in ("ed" if q == "b" else q)]))      # each target trimmed on its own, as in search.py
+            return float(np.mean([np.sort(v[t])[1:4].mean() for t in (("e", "d") if q == "b" else (q,))]))      # each target trimmed on its own, as in search.py
 
         P = []
         for k in use:                                      # climb from each leader, 40 m at a time and then 20
@@ -206,5 +206,5 @@ if __name__ == "__main__":
             except Exception as ex:                        # one odd park must not cost the rest their colors
                 bad.append(jobs[f])
                 print(jobs[f], "FAILED", repr(ex)[:300], flush=True)
-    if len(bad) > max(3, len(jobs) / 20):
+    if len(bad) > max(1, len(jobs) / 20):
         sys.exit(f"{len(bad)} of {len(jobs)} parks failed")
