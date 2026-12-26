@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: lines${{ inputs.from }}
+  group: lines-${{ inputs.areas }}-${{ inputs.from }}
 jobs:
   list:
     if: ${{ !inputs.from }}
@@ -70,6 +70,11 @@ jobs:
       - name: Save to the lines branch
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan new; git rm -rqf .
-          if git fetch -q --depth 1 origin lines; then git archive FETCH_HEAD | tar x; fi
-          mkdir -p l; cp /tmp/l/*.gz l/; git add l; git commit -qm "Lines from ${GITHUB_SHA::7}"; git push -qf origin new:lines
+          for k in 1 2 3 4 5 6; do          # another area may be saving at the same moment: then start over from what it saved
+            git checkout -q --orphan new$k; git rm -rqf --ignore-unmatch .
+            if git fetch -q --depth 1 origin lines; then git archive FETCH_HEAD | tar x; old=$(git rev-parse FETCH_HEAD); else old=; fi
+            mkdir -p l; cp /tmp/l/*.gz l/; git add l; git commit -qm "Lines from ${GITHUB_SHA::7}"
+            if git push -q --force-with-lease="lines:$old" origin new$k:lines; then exit 0; fi
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
