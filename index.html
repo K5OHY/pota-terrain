@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system
 .w{max-width:1320px;margin:auto;padding-inline:max(16px,2.4vw)}
 header{padding-block:22px 14px}
 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 8px;font-weight:700;letter-spacing:-.6px;text-wrap:balance}
-header p{margin:0;color:var(--mute);max-width:76ch}
+header p+p{margin-top:8px}header p{margin:0;color:var(--mute);max-width:76ch}
 h2{font-size:21px;margin:0 0 4px;line-height:1.2}h3{font-size:15px;margin:0 0 6px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
 .f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -83,7 +83,7 @@ header a{color:var(--amber);font-weight:600;white-space:nowrap}
 @media(max-width:600px){.opt{display:none}#list small{display:block;margin:0}.seg button{padding:0 10px}#near,#q,#type,#area{width:100%}.f:first-child{flex-basis:100%}.seg button{padding:0 8px;flex:1}.f{flex:1 1 45%}.f.full{flex-basis:100%}td{padding:4px 6px}}
 html:has(#v3[open]){overflow:hidden}#v3{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--bg);color:var(--ink)}#v3::backdrop{background:var(--bg)}
 #v3 [hidden]{display:none!important}#v3 .stage,#v3 canvas{position:absolute;inset:0;display:block}#v3 .stage{overflow:hidden;touch-action:none}
-#v3 header{position:absolute;left:18px;top:14px;right:76px;z-index:3;border:0;padding:0;margin:0;pointer-events:none}#v3 h2{font-size:clamp(20px,3vw,28px);margin:0 0 2px;text-shadow:0 1px 6px #000}#v3 header p{margin:0;font-size:14px;color:#c6d3dd;text-shadow:0 1px 4px #000}
+#v3 header{position:absolute;left:18px;top:14px;right:76px;z-index:3;border:0;padding:0;margin:0;pointer-events:none}#v3 h2{font-size:clamp(20px,3vw,28px);margin:0 0 2px;text-shadow:0 1px 6px #000}#v3 header p+p{margin-top:8px}header p{margin:0;font-size:14px;color:#c6d3dd;text-shadow:0 1px 4px #000}
 #v3 .x{position:absolute;right:14px;top:14px;z-index:4;width:46px;height:46px;font-size:22px;line-height:1}
 #v3 .ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#0e151cd9;font-size:14px;color:#c6d3dd}
 #v3 .x,#v3 .ctl button{background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;cursor:pointer}#v3 .ctl label{display:flex;gap:10px;align-items:center;min-height:40px}#v3 input[type=range]{width:130px;accent-color:var(--amber)}#v3 input[type=checkbox]{width:20px;height:20px;accent-color:var(--amber)}
@@ -103,7 +103,8 @@ html:has(#v3[open]){overflow:hidden}#v3{width:100%;height:100dvh;max-width:none;
 <div id="k5ohy-bar" data-app="pota" style="height:40px;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
 <script async src="https://k5ohy.github.io/bar.js"></script>
 <div class="w"><header><h1 id="ttl">POTA Terrain</h1>
-<p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a 20 m dipole 30 ft up, broadside to each target. <a href="#us10">See the 10 best and 10 worst parks in the US</a></p></header>
+<p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a 20 m dipole 30 ft up, broadside to each target. <a href="#us10">See the 10 best and 10 worst parks in the US</a></p>
+<p><b>Park not on this map?</b> We're still adding places. <a id="toq" href="#q">Search for any park in the world</a>, or <a href="park.html">open the world map</a>, then tap your spot to check it in HF Terrain Lab.</p></header>
 <div class="bar">
 <label class="f">Area<select id="area"></select></label>
 <div class="f find"><label for="q">Find any park in the world</label><input id="q" type="search" enterkeyhint="search" placeholder="Name or US-3022" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list"><ul id="ql" role="listbox" aria-label="Matching parks" hidden></ul></div>
@@ -295,6 +296,7 @@ $('un').textContent=`Out of ${US.n.toLocaleString('en-US')} scored parks, compar
 $('ul').innerHTML=`<div class="ten"><h3>10 best, by car</h3><p class="sub">Each park's best spot with a road in. ${ties(u.bestTie,'best')}</p><ol>${u.best.map((r,i)=>row(r,i)).join('')}</ol></div><div class="ten bad"><h3>10 worst</h3><p class="sub">Scored by the best spot anywhere in the park, so even that one is this poor. ${small>5?`${small===10?'All 10':small+' of the 10'} are under 60 acres, so there's no better ground to move to. `:''}${ties(u.worstTie,'worst')}</p><ol>${u.worst.map((r,i)=>row(r,i,true)).join('')}</ol></div>`};
 $('ug').innerHTML+=Object.entries(REG).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('ug').onchange=$('u48').onchange=ten;
 $('ul').onclick=e=>{const a=e.target.closest('[data-us]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const[r,id]=a.dataset.us.split('/');load(r,id,$('ug').value).then(()=>document.querySelector('.main').scrollIntoView({behavior:'smooth'}))};
+$('toq').onclick=e=>{e.preventDefault();$('q').scrollIntoView({block:'center'});$('q').focus()};
 document.querySelector('[href="#us10"]').onclick=e=>{e.preventDefault();$('us10').scrollIntoView({behavior:'smooth'})};
 const setup=(d,keep,id)=>{P=d;S.type='';S.all=false;S.sel=null;S.mine=false;$('q').value='';if(!keep){$('near').value='';$('mem').textContent='';seek++}const A=AREA[S.ar];$('map').style.aspectRatio=Math.max(.8,Math.min(1.5,A.aspect));S.here='';M?.area(A,P);$('near').placeholder=A.grid;$('area').value=S.ar;types();if(!keep)show().then(()=>{if(id&&P===d&&d.some(p=>p.id===id))pick(id,innerWidth<900)})};
 const load=(a,id,t)=>{S.ar=a;if(REG[t]||'edb'.includes(t||'-'))S.t=t;return get(a).then(d=>{if(S.ar===a)setup(d,false,id)}).catch(e=>{console.error(e);$('park').innerHTML='<div class="pb"><p>The park data didn\'t load. Reload the page to try again.</p></div>'})};
