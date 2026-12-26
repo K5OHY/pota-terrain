@@ -1110,6 +1110,7 @@
 ]
 },
 {
+"salt": true,
 "id": "tx",
 "label": "Texas",
 "where": "Texas",
