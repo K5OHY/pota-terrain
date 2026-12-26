@@ -56,6 +56,7 @@ input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);
 .spot p{margin:0;font-size:14px;color:#c6d3dd}
 .co{font:500 14px var(--mono);color:var(--ink);overflow-wrap:anywhere}
 .lk{display:flex;flex-wrap:wrap;gap:0 16px}.lk a,.lk button{color:var(--amber);font:600 14px Inter,sans-serif;background:none;border:0;padding:0;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+.lk{align-items:center;row-gap:6px}.lk .hl{order:-1;background:var(--amber);color:#1a1206;border-radius:8px;padding:0 14px;text-decoration:none}
 .reg{display:grid;gap:5px}.reg div{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:9px;align-items:center;font-size:14px}
 .reg i{height:9px;border-radius:5px;background:var(--teal);justify-self:start;min-width:2px}.reg .neg i{background:var(--bad)}.reg span:last-child{font-family:var(--mono);text-align:end}
 .warn{margin:0;font-size:14px;background:#33270f;color:#f6d9a3;border-radius:8px;padding:8px 11px}
@@ -105,7 +106,7 @@ html:has(#v3[open]){overflow:hidden}#v3{width:100%;height:100dvh;max-width:none;
 <p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Modeled for a 20 m dipole 30 ft up, broadside to each target. <a href="#us10">See the 10 best and 10 worst parks in the US</a></p></header>
 <div class="bar">
 <label class="f">Area<select id="area"></select></label>
-<div class="f find"><label for="q">Find a park, any area</label><input id="q" type="search" enterkeyhint="search" placeholder="Name or US-3022" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list"><ul id="ql" role="listbox" aria-label="Matching parks" hidden></ul></div>
+<div class="f find"><label for="q">Find any park in the world</label><input id="q" type="search" enterkeyhint="search" placeholder="Name or US-3022" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ql" aria-autocomplete="list"><ul id="ql" role="listbox" aria-label="Matching parks" hidden></ul></div>
 <div class="f full"><span id="l1">Rank by</span><div class="seg" id="tgt" role="group" aria-labelledby="l1"><button data-v="e">US population</button><button data-v="d">Long-haul DX</button><button data-v="b">Both</button></div></div>
 <label class="f">DX toward<select id="reg"><option value="">All six regions, averaged</option></select></label>
 <div class="f full"><span id="l3">Show</span><div class="seg" id="mode" role="group" aria-labelledby="l3"><button data-v="best">Best</button><button data-v="worst">Avoid</button><button data-v="gap">Biggest gap</button><button data-v="gem">Hidden gems</button></div></div>
@@ -160,7 +161,7 @@ const aim=(la,lo)=>{const t=TO[to()];return t?Math.round(bearing(la,lo,t)/10)*10
 const way=d=>['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(d/45)%8];
 /** The link to HF Terrain Lab, already aimed at the target picked here. US and All DX scores mix many headings, so there it
  * is only an example of one. to= lights the Lab's own button for the region; its Asia button means East Asia, not South Asia. */
-const lab=(a,o,more='')=>`<a ${more}href="${LAB}#lat=${a}&lon=${o}&brg=${aim(a,o)}&ant=dipole&band=20m&h=30&region=${to()}${/US|AS/.test(to())?'':'&to='+to()}">HF Terrain Lab${REG[S.t]?'':`, example toward ${there()}`}</a>`;
+const lab=(a,o,more='')=>`<a class="hl" ${more}href="${LAB}#lat=${a}&lon=${o}&brg=${aim(a,o)}&ant=dipole&band=20m&h=30&region=${to()}${/US|AS/.test(to())?'':'&to='+to()}" title="Aimed toward ${REG[S.t]||there()}">Open in HF Terrain Lab</a>`;
 const why=s=>`<p class="sub">${REG[S.t]?`${turned(s)}</p><p class="sub">Why HF Terrain Lab can show a slightly different number: a score here averages the spot and points 65 ft around it, and the link opens only the exact spot.`:`This score mixes ${S.t==='e'?'headings to 54 US metro areas':S.t==='d'?'headings to six DX regions':'headings to 54 US metro areas and six DX regions'}. The HF Terrain Lab link opens one of them, toward ${there()} (${way(aim(s.a,s.o))}, ${aim(s.a,s.o)}°), as an example, so its number won't match.${S.t==='e'?'':' Pick one region under “DX toward” for a closer match.'}`}</p>`;
 /** Which way to string the wire for a single region. */
 const turned=s=>{const b=Math.round(bearing(s.a,s.o,TO[S.t]))%360,d=n=>String(n).padStart(3,'0')+'°',w=(b+90)%180;return`${REG[S.t]} is at ${d(b)} true from here. To face a dipole that way, run the wire ${d(w)} to ${d(w+180)}.`};
@@ -301,18 +302,22 @@ const load=(a,id,t)=>{S.ar=a;if(REG[t]||'edb'.includes(t||'-'))S.t=t;return get(
 let every=null,hits=[],at3=-1;
 const plain=t=>t.toLowerCase().replace(/[.'’]/g,'').replace(/\s+/g,' ').trim();
 const book=()=>every??=fetch('parks.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.map(([id,n,ar])=>{n=neat(n);return{id,n,ar:ar.split(' ').filter(a=>AREA[a]),k:plain(n),cc:id.slice(0,2),no:id.replace(/\D/g,'').replace(/^0+/,'')}}).filter(p=>p.ar.length)).catch(e=>{every=null;throw e});
+/** Every other POTA park in the world, from all-parks.json. They have no scores yet, so they open on park.html, a map to pick a spot on. */
+let rest=null;const land=new Intl.DisplayNames(['en'],{type:'region'}),nation=c=>{try{return land.of(c.slice(0,2))}catch{return c}};
+const world=()=>rest??=fetch('all-parks.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.map(([id,n,at])=>({id,n,w:nation(at||id),ar:[],k:plain(n),cc:id.split('-')[0],no:id.replace(/^.*-0*/,'')}))).catch(e=>{rest=null;throw e});
 /** How well a park fits, 0 best, or -1. Numbers can be typed as US-3022, ca3022, K-3022 (the old style for US), or 3022 for any country. */
 const fit=(p,q,words,no,cc)=>{if(no!=null)return cc&&p.cc!==cc?-1:p.no===no?0:p.no.startsWith(no)&&no.length>2?1:-1;if(!words.every(w=>p.k.includes(w)))return-1;
 return p.k===q?0:p.k.startsWith(q)?1:words.every(w=>(' '+p.k.replace(/[^a-z0-9]+/g,' ')).includes(' '+w.replace(/[^a-z0-9]+/g,' ')))?p.k.includes(q)?2:3:4};
 const shut=()=>{hits=[];at3=-1;$('ql').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')};
 const hint=async()=>{const q=plain($('q').value);if(q.length<2)return shut();const L=await book().catch(()=>null);if(plain($('q').value)!==q)return;
 if(!L){shut();$('mem').textContent='The list of all parks didn\'t load, so only this area is searched. Try again in a moment.';return}
-const m=q.match(/^(us|k|ca|ve)?[ -]?0*(\d+)$/),cc=m&&{us:'US',k:'US',ca:'CA',ve:'CA'}[m[1]],words=q.split(' '),all=L.map(p=>[fit(p,q,words,m?m[2]:null,cc),p.ar.includes(S.ar)?0:1,p]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].n.localeCompare(b[2].n));
-hits=all.slice(0,8).map(x=>x[2]);at3=hits.length?0:-1;$('ql').innerHTML=hits.map((p,i)=>`<li role="option" id="ql${i}" data-i="${i}" aria-selected="${i===at3}">${esc(p.n)}<small>${p.id} · ${p.ar.map(a=>esc(AREA[a]?.label||a)).join(', ')}</small></li>`).join('')+(all.length>8?`<li class="none" role="presentation">${(all.length-8).toLocaleString('en-US')} more. Keep typing to narrow it down.</li>`:hits.length?'':'<li class="none" role="presentation">No park here matches that name or number.</li>');
+const m=q.match(/^([a-z]{1,2})?[ -]?0*(\d+)$/),cc=m&&m[1]&&({k:'US',ve:'CA'}[m[1]]||m[1].toUpperCase()),words=q.split(' '),all=L.map(p=>[fit(p,q,words,m?m[2]:null,cc),p.ar.includes(S.ar)?0:1,p]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].n.localeCompare(b[2].n));
+if(m?!all.length||cc&&all[0][0]>0:all.length<8){const W=await world().catch(()=>[]);if(plain($('q').value)!==q)return;const have=new Set(L.map(p=>p.id));all.push(...W.filter(p=>!have.has(p.id)).map(p=>[fit(p,q,words,m?m[2]:null,cc),2,p]).filter(x=>x[0]>=0&&(!m||x[0]===0||cc)).sort((a,b)=>a[0]-b[0]||a[2].n.localeCompare(b[2].n)))}
+hits=all.slice(0,8).map(x=>x[2]);at3=hits.length?0:-1;$('ql').innerHTML=hits.map((p,i)=>`<li role="option" id="ql${i}" data-i="${i}" aria-selected="${i===at3}">${esc(p.n)}<small>${p.id} · ${p.w?`${esc(p.w)} · map only`:p.ar.map(a=>esc(AREA[a]?.label||a)).join(', ')}</small></li>`).join('')+(all.length>8?`<li class="none" role="presentation">${(all.length-8).toLocaleString('en-US')} more. Keep typing to narrow it down.</li>`:hits.length?'':'<li class="none" role="presentation">No park here matches that name or number.</li>');
 $('ql').hidden=false;$('q').setAttribute('aria-expanded','true');point(at3)};
 const point=i=>{at3=i;for(const e of $('ql').querySelectorAll('[data-i]')){const on=+e.dataset.i===i;e.setAttribute('aria-selected',on);if(on)e.scrollIntoView({block:'nearest'})}if(i<0)$('q').removeAttribute('aria-activedescendant');else $('q').setAttribute('aria-activedescendant','ql'+i)};
 /** Open a park from the list, switching to its state if it isn't in the one that's open. The chosen target stays. */
-const go=p=>{shut();$('q').value='';$('q').blur();if(P.some(x=>x.id===p.id)){S.type='';types();draw(true);pick(p.id,true,'zoom')}else load(p.ar.includes(S.ar)?S.ar:p.ar[0],p.id).then(()=>$('park').scrollIntoView({block:'nearest'}))};
+const go=p=>{if(p.w){location.href='park.html#'+p.id;return}shut();$('q').value='';$('q').blur();if(P.some(x=>x.id===p.id)){S.type='';types();draw(true);pick(p.id,true,'zoom')}else load(p.ar.includes(S.ar)?S.ar:p.ar[0],p.id).then(()=>$('park').scrollIntoView({block:'nearest'}))};
 $('q').oninput=()=>{const t=!!$('q').value.trim();if(t)S.mine=false;draw(!t);hint()};$('q').onfocus=()=>{book().catch(()=>{});if($('q').value.trim())hint()};$('q').onblur=()=>setTimeout(shut,150);
 $('q').onkeydown=e=>{const n=hits.length;if(e.key==='Enter'){if(n)go(hits[Math.max(0,at3)]);else if(shown.length){$('q').blur();$('park').scrollIntoView({block:'nearest'})}}else if(e.key==='Escape'&&!$('ql').hidden){e.preventDefault();shut()}else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();point((at3+(e.key==='ArrowDown'?1:n-1))%n)}};
 $('ql').onmousedown=e=>e.preventDefault();$('ql').onclick=e=>{const l=e.target.closest('[data-i]');if(l)go(hits[+l.dataset.i])};
