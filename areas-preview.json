@@ -1008,6 +1008,85 @@
 ]
 },
 {
+"abroad": true,
+"places": [
+[
+"Regina",
+50.45,
+-104.62,
+1000000.0
+],
+[
+"Saskatoon",
+52.13,
+-106.67,
+1000000.0
+],
+[
+"Prince Albert",
+53.2,
+-105.75,
+1000000.0
+],
+[
+"Moose Jaw",
+50.39,
+-105.53,
+1000000.0
+],
+[
+"Swift Current",
+50.29,
+-107.8,
+1000000.0
+],
+[
+"Yorkton",
+51.21,
+-102.46,
+1000000.0
+],
+[
+"North Battleford",
+52.78,
+-108.29,
+1000000.0
+],
+[
+"Estevan",
+49.14,
+-102.99,
+1000000.0
+],
+[
+"La Ronge",
+55.1,
+-105.28,
+1000000.0
+],
+[
+"Lloydminster",
+53.28,
+-110.0,
+1000000.0
+]
+],
+"id": "sk",
+"label": "Saskatchewan",
+"where": "Saskatchewan",
+"state": true,
+"n": 406,
+"grid": "DO74",
+"us": 110,
+"aspect": 0.4607,
+"edges": [
+-110.3,
+-101.1,
+48.7,
+60.3
+]
+},
+{
 "id": "sc",
 "label": "South Carolina",
 "where": "South Carolina",
