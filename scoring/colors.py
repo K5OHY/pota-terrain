@@ -103,7 +103,8 @@ def color(ref):
                 break
         def steady(p, c, engine):
             A = five(p, 20)
-            return float(np.sort(score(c, A[:, 0], A[:, 1], engine, q)[q])[1:4].mean())
+            v = score(c, A[:, 0], A[:, 1], engine, q)
+            return float(np.mean([np.sort(v[t])[1:4].mean() for t in ("ed" if q == "b" else q)]))      # each target trimmed on its own, as in search.py
 
         P = []
         for k in use:                                      # climb from each leader, 40 m at a time and then 20

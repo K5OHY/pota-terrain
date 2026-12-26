@@ -118,8 +118,8 @@ export async function open(box, o) {
   }
 
   const pins = o.pins.map(p => ({...p}));
-  if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is the same place, say so on its label
-    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40);
+  if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is there too, or close by and as good (as in index.html), say so on its label
+    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && (Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 3 || Math.abs(p.v - v) <= 1));
     if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
     else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
   });
@@ -295,5 +295,5 @@ export async function open(box, o) {
     } else { if (scene.background !== night) scene.background.dispose(); scene.background = night; scene.fog.color.set('#0e151c'); [scene.fog.near, scene.fog.far] = fogs; }
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
-  return {auto, face, satellite: sharp && satellite, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }

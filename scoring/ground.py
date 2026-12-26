@@ -139,6 +139,8 @@ def ground(ref):
 
     def steady(p, q):
         """Trimmed mean over the spot and four points 20 m away, as for the road spots."""
+        if q == "b":                                       # each target trimmed on its own, so this agrees with the two scores
+            return (steady(p, "e") + steady(p, "d")) / 2
         dy = 20 / 111320
         dx = dy / math.cos(math.radians(p[0]))
         v = [engine(p[0] + a * dy, p[1] + b * dx, p[2], q) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
