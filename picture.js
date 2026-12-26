@@ -137,5 +137,9 @@ export async function picture(url, bb, width, wide, strict) {
     g.strokeStyle = `rgba(225,230,232,${.35 + .65 * thin})`; g.lineWidth = one * (far ? 1 : 1.6) * thin; g.stroke(roads);
     g.strokeStyle = 'rgb(94,200,216)'; g.lineWidth = 2 * one; g.stroke(edge);
   };
-  c.lines(g); return c;
+  c.lines(g);
+  if (V.L.some(l => l.kind === 0)) c.outline = (w, h) => {      // the boundary alone, for a picture w x h
+    const P = new Path2D(); for (const l of V.L) if (l.kind === 0) { for (let i = 0; i < l.xy.length; i += 2) P[i ? 'lineTo' : 'moveTo'](l.xy[i] / GX * w, l.xy[i + 1] / GY * h); P.closePath(); } return P;
+  };
+  return c;
 }

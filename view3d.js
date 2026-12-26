@@ -4,7 +4,7 @@ import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js?v=2';
-import {heights, picture, photo, photoAbroad, setCanada} from './picture.js?v=3';
+import {heights, picture, photo, photoAbroad, setCanada} from './picture.js?v=4';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
@@ -44,7 +44,7 @@ async function dots(url) {
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
- * Returns {height(k), clear(), free()}.
+ * Returns {height(k), clear(), free(), land(): the land itself, for stl.js}.
  */
 export async function open(box, o) {
   light ||= phone(); setCanada(o.canada);
@@ -295,5 +295,6 @@ export async function open(box, o) {
     } else { if (scene.background !== night) scene.background.dispose(); scene.background = night; scene.fog.color.set('#0e151c'); [scene.fog.near, scene.fog.far] = fogs; }
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
-  return {auto, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  const land3 = () => ({at: (x, y) => at(x, y) / unit + lo, wide, deep: dep / unit, outline: sheet.outline, stretch: ex});
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
