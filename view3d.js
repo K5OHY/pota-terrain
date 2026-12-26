@@ -119,7 +119,7 @@ export async function open(box, o) {
 
   const pins = o.pins.map(p => ({...p}));
   if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is there too, or close by and as good (as in index.html), say so on its label
-    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && (Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 3 || Math.abs(p.v - v) <= 1));
+    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && Math.abs(p.v - v) <= 1);
     if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
     else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
   });
