@@ -135,7 +135,9 @@ for p in P:
     if src!='pin' and h is None and not SPREAD.search(p['name']):
         w=here(g,pt)
         if w is not g: print('SPLIT',r,p['name'],round(km2(g),2),'->',round(km2(w),2)); g=w
-    g=g.intersection(box); B[r]=(p,g,src,acc,{'use':[x[1] for x in use],'a':a,'b':b})
+    g=g.intersection(box)
+    if g.geom_type=='GeometryCollection': g=unary_union([x for x in g.geoms if 'Polygon' in x.geom_type])      # make_valid can leave stray lines, which stop the search
+    B[r]=(p,g,src,acc,{'use':[x[1] for x in use],'a':a,'b':b})
 pickle.dump(B,open('work/bounds.pkl','wb'))
 print(len(P),collections.Counter(b[2] for b in B.values()),collections.Counter(b[3] for b in B.values()))
 print('SKIP',[b[0]['name'] for b in B.values() if b[1] is None])
