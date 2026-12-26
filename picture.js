@@ -51,7 +51,7 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
 export const photo = (bb, width) => once(`p${bb}|${width}`, () => image(`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=${bb}&bboxSR=4326&imageSR=4326&size=${width},${Math.round(width * 460 / 720)}&format=jpg&f=image`), 8);
 
 // Outside the US the photo comes from Esri, whose key may be public: it only opens their base maps.
-const ESRI = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile', KEY = 'AAPTaGxvVENSTzlKxxS10Taqk6g..M81atCgGb_fmEESAeCoOd-Znzia8QrFwFRJgf_zJhy9GM0Ghj0iFZQPH-vizZj7bdIpaJ7WLTmBepblUSy59MjYhvR4vS8l10IImbmTZmPMiGXHFkvVvO48hmB-SR-5--JtIikJsM73ZRWFWzZene75c61j5EmywVoMr4D2LKtw919IkLY_zdO2MBQetOesbbmWLVib_fl_cB0pNP05QiS6_5FbGgOIHvSFk0cKJNENVh3IGMrNcTCrI0w..AT1_O74aEdEc';
+export const ESRI = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile', KEY = 'AAPTaGxvVENSTzlKxxS10Taqk6g..M81atCgGb_fmEESAeCoOd-Znzia8QrFwFRJgf_zJhy9GM0Ghj0iFZQPH-vizZj7bdIpaJ7WLTmBepblUSy59MjYhvR4vS8l10IImbmTZmPMiGXHFkvVvO48hmB-SR-5--JtIikJsM73ZRWFWzZene75c61j5EmywVoMr4D2LKtw919IkLY_zdO2MBQetOesbbmWLVib_fl_cB0pNP05QiS6_5FbGgOIHvSFk0cKJNENVh3IGMrNcTCrI0w..AT1_O74aEdEc';
 /** One tile, or where there is no photo that close, its part of the tile above. */
 const tile = (z, x, y, up = 0) => {
   const k = 2 ** up, n = 2 ** (z - up);

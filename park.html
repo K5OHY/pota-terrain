@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Park map | POTA Terrain</title>
+<meta name="description" content="A map of any Parks on the Air park in the world. Tap where you'd set up and open that spot in HF Terrain Lab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315202a'/%3E%3Cpath d='M3 25l9-15 6 9 4-5 7 11z' fill='%23f0a63a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0e151c;--card:#15202a;--line:#24323f;--line2:#33475a;--ink:#e6edf2;--mute:#9fb0bf;--amber:#f0a63a;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+a{color:var(--amber)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}[hidden]{display:none!important}
+header,footer{padding:12px max(16px,2.4vw);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header>div:first-child{flex:1 1 260px}h1{font-size:clamp(20px,2.6vw,28px);line-height:1.15;margin:0;letter-spacing:-.3px}
+p{margin:0;color:var(--mute);font-size:14px}
+#map{flex:1;min-height:220px;background:#101c26;font:inherit;z-index:0;border-block:1px solid var(--line)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;color:var(--mute);background:none;border:0;border-radius:6px;padding:0 12px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1a1206}
+#say{flex:1 1 220px;color:var(--ink);font-size:15px}#say b{font:500 14px var(--mono)}
+label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+select,#me{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;height:46px;padding:0 12px;cursor:pointer}
+#open{background:var(--amber);color:#1a1206;font-weight:700;text-decoration:none;border-radius:8px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center}
+.leaflet-container .leaflet-control-attribution{background:#0e151cd9;color:var(--mute);font-size:11px}.leaflet-container .leaflet-control-attribution a{color:#c6d3dd}
+.pt b{position:absolute;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap;font:600 12.5px Inter,sans-serif;border-radius:6px;padding:3px 8px;background:#e6edf2;color:#15202a;box-shadow:0 1px 4px #000}
+.pt::after{content:"";position:absolute;left:-6px;top:-8px;border:6px solid transparent;border-top:8px solid #e6edf2;border-bottom:0}
+.pt.me b{background:var(--amber);color:#1a1206}.pt.me::after{border-top-color:var(--amber)}
+@media(max-width:640px){header{padding-block:10px}#open{flex:1 0 100%;justify-content:center}#say{flex-basis:100%}#me{padding:0 10px}label{flex:1;gap:6px;font-size:13px}label select{flex:1}}
+</style></head><body>
+<div id="k5ohy-bar" data-app="pota" style="height:40px;flex:none;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
+<script async src="https://k5ohy.github.io/bar.js"></script>
+<header><div><h1 id="n">Park map</h1><p id="s">Loading the park…</p></div>
+<div class="seg" id="lay" role="group" aria-label="Map background"><button data-v="map">Map</button><button data-v="sat">Satellite</button><button data-v="hills">Hills</button></div></header>
+<div id="map" role="application" aria-label="Map of the park. Tap to pick a spot, or move the map and press Enter to pick its middle."></div>
+<footer><p id="say" role="status">Tap the map where you'd set up.</p><button id="me">Use my location</button>
+<label>Aim<select id="to"></select></label><a id="open" hidden target="_blank" rel="noopener">Open in HF Terrain Lab</a></footer>
+<script src="lib/leaflet.js"></script>
+<script type="module">
+import {ESRI, KEY} from './picture.js?v=2';
+const LAB = 'https://hfta-lab.web.app/', $ = i => document.getElementById(i);
+// HF Terrain Lab's own quick-aim places: [name, lat, lon, its region for arrival angles]
+const TO = {NA: ['North America', 39, -98, 'US'], EU: ['Europe', 50.1, 8.7, 'EU'], JA: ['Japan', 35.7, 139.7, 'JA'], SA: ['South America', -23.5, -46.6, 'SA'], AF: ['Southern Africa', -27, 25, 'AF'], OC: ['Australia/Pacific', -33.9, 151.2, 'OC']};
+const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const LAYERS = {
+  map: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: osm}),
+  sat: () => L.tileLayer(`${ESRI}/{z}/{y}/{x}?token=${KEY}`, {maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com/">Esri</a>. Photo: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community'}),
+  hills: () => L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 19, maxNativeZoom: 17, attribution: `© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), ${osm}`}),
+};
+const map = L.map('map', {worldCopyJump: true}).setView([25, 0], 2);
+map.attributionControl.setPrefix(false);
+let base, spot = null, pin = null, place = null;
+const layer = v => {
+  if (base) map.removeLayer(base);
+  base = LAYERS[v]().addTo(map);
+  for (const b of $('lay').children) b.setAttribute('aria-pressed', b.dataset.v === v);
+};
+$('lay').onclick = e => { if (e.target.dataset.v) layer(e.target.dataset.v); };
+const flag = (at, text, cls) => {
+  const b = document.createElement('b');
+  b.textContent = text;
+  return L.marker(at, {icon: L.divIcon({className: `pt ${cls}`, html: b, iconSize: [0, 0]}), keyboard: false, interactive: false}).addTo(map);
+};
+const bearing = (la, lo, a, o) => {
+  const k = Math.PI / 180, p = la * k, q = a * k, l = (o - lo) * k;
+  return Math.round(Math.atan2(Math.sin(l) * Math.cos(q), Math.cos(p) * Math.sin(q) - Math.sin(p) * Math.cos(q) * Math.cos(l)) / k + 360) % 360;
+};
+const link = () => {
+  if (!spot) return;
+  const [, a, o, region] = TO[$('to').value], [la, lo] = spot, deg = bearing(la, lo, a, o);
+  $('open').href = `${LAB}#lat=${la}&lon=${lo}&brg=${deg}&ant=dipole&band=20m&h=30&region=${region}&to=${$('to').value}`;
+  $('open').hidden = false;
+  $('say').innerHTML = `Your spot: <b>${la}, ${lo}</b>. Tap again to move it.`;
+};
+const choose = (la, lo) => {
+  const p = L.latLng(la, lo).wrap();
+  if (Math.abs(p.lat) > 85) return;
+  spot = [+p.lat.toFixed(5), +p.lng.toFixed(5)];
+  pin?.remove();
+  pin = flag([la, lo], 'Your spot', 'me');
+  link();
+};
+map.on('click', e => choose(e.latlng.lat, e.latlng.lng));
+$('map').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === $('map')) { const c = map.getCenter(); choose(c.lat, c.lng); } });
+$('to').innerHTML = Object.entries(TO).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+$('to').onchange = link;
+$('me').onclick = () => {
+  if (!navigator.geolocation) { $('say').textContent = 'This browser can\'t share a location. Tap the map instead.'; return; }
+  $('say').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(g => { const {latitude: a, longitude: o} = g.coords; map.setView([a, o], 16); choose(a, o); },
+    () => { $('say').textContent = 'Your location didn\'t come through. Tap the map instead.'; }, {enableHighAccuracy: true, timeout: 15000});
+};
+layer('sat');
+
+/** The address is park.html#FR-0001. The name and map pin come straight from POTA. */
+async function open() {
+  const ref = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  spot = null; pin?.remove(); place?.remove(); $('open').hidden = true; $('say').textContent = 'Tap the map where you\'d set up.';
+  if (!/^[A-Z0-9]{1,4}-\d{1,6}$/.test(ref)) { $('n').textContent = 'Park map'; $('s').innerHTML = '<a href="./">Find a park by name or number</a>, or tap any place on the map.'; return; }
+  let p = null;
+  try { const r = await fetch(`https://api.pota.app/park/${ref}`); if (!r.ok) throw 0; p = await r.json(); } catch { p = 0; }
+  if (ref !== decodeURIComponent(location.hash.slice(1)).toUpperCase()) return;
+  $('s').innerHTML = '<a href="./">Find another park</a>';
+  if (!p) { $('n').textContent = ref; $('s').prepend(p === 0 ? 'POTA\'s park list didn\'t answer. Reload to try again. ' : 'POTA has no park with this number. '); return; }
+  $('n').textContent = [p.name, p.parktypeDesc].filter(Boolean).join(' ');
+  document.title = `${ref} ${p.name} | POTA Terrain`;
+  $('s').prepend(`${ref} · ${[p.locationName, p.entityName].filter((x, i, a) => x && a.indexOf(x) === i).join(', ')} · No ranked spots here yet. `);
+  if (!p.latitude && !p.longitude) { $('say').textContent = 'POTA has no location for this park. Find it on the map, then tap where you\'d set up.'; return; }
+  $('to').value = p.longitude < -30 ? 'EU' : 'NA';
+  place = flag([p.latitude, p.longitude], ref, '');
+  map.setView([p.latitude, p.longitude], 14);
+}
+addEventListener('hashchange', open);
+open();
+</script></body></html>
