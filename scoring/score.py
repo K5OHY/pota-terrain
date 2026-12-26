@@ -28,16 +28,19 @@ def km(a,b,c,d):
 _us={int(k):v for k,v in json.load(open(HERE+'/data/us20.json')).items()}; KM=sorted(_us)
 _open=np.array([_us[k]['open'] for k in KM]); _ang=np.array([_us[k]['pct'] for k in KM])
 _dx=dict(np.load(HERE+'/data/dx20.npz')); CELL={(int(a),int(b)):i for i,(a,b) in enumerate(_dx['cells'])}; REG=[str(r) for r in _dx['regions']]
+_no=dict(np.load(HERE+'/data/dx20north.npz')); NORTH={(int(a),int(b)):i for i,(a,b) in enumerate(_no['cells'])}      # Canada's three territories, north of 60
 def us_angles(d): return np.array([np.interp(d,KM,_ang[:,i]) for i in range(40)])
 def dx_angles(lat,lon,reg):
     """Blend of the four surrounding 10 deg cells, or the nearest cell where those are ocean. reg 'US' is for stations far south of it."""
-    P=_dx['us'] if reg=='US' else _dx['pct'][:,REG.index(reg)]; a0,o0=math.floor(lat/10)*10,math.floor(lon/10)*10; t=np.zeros(40); w=0
+    P,C,at=(_dx['us'] if reg=='US' else _dx['pct'][:,REG.index(reg)]),CELL,_dx['cells']
+    if lat>=60 and lon>-141: P,C,at=_no['pct'][:,REG.index(reg)],NORTH,_no['cells']      # Alaska was scored with the nearest cells at 50 N
+    a0,o0=math.floor(lat/10)*10,math.floor(lon/10)*10; t=np.zeros(40); w=0
     for a in(a0,a0+10):
         for o in(o0,o0+10):
-            i=CELL.get((a,o)); q=(1-abs(lat-a)/10)*(1-abs(lon-o)/10)
+            i=C.get((a,o)); q=(1-abs(lat-a)/10)*(1-abs(lon-o)/10)
             if i is not None and q>0 and P[i].sum()>0: t+=q*P[i]; w+=q
     if w==0:
-        i=min((i for i in CELL.values() if P[i].sum()>0),key=lambda i:km(lat,lon,*_dx['cells'][i])); t=P[i].astype(float)
+        i=min((i for i in C.values() if P[i].sum()>0),key=lambda i:km(lat,lon,*at[i])); t=P[i].astype(float)
     return t/t.sum()*100
 def targets(lat,lon):
     """[(key, group, bearing, angle shares, weight)]. US = population x how often 20 m is open that far, which drops the skip zone."""

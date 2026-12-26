@@ -27,14 +27,15 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 
 /** Arrival angles for one overseas region: the four 10 degree squares around the spot, or the nearest one with data. */
 function overseas(lat, lon, r) {                // r: a column of table.dx, or -1 for the US seen from far south of it
-  const of = i => r < 0 ? table.far[i] : table.dx[i][r];
+  const {cells, dx} = lat >= 60 && lon > -141 ? table.north : table;      // Canada's three territories, as in scoring/score.py
+  const of = i => r < 0 ? table.far[i] : dx[i][r];
   const a0 = Math.floor(lat / 10) * 10, o0 = Math.floor(lon / 10) * 10, t = new Array(40).fill(0); let w = 0;
-  table.cells.forEach(([a, o], i) => {
+  cells.forEach(([a, o], i) => {
     const q = (1 - Math.abs(lat - a) / 10) * (1 - Math.abs(lon - o) / 10), v = of(i);
     if ((a === a0 || a === a0 + 10) && (o === o0 || o === o0 + 10) && q > 0 && sum(v) > 0) { v.forEach((x, k) => t[k] += q * x); w += q; }
   });
   if (!w) {
-    const near = table.cells.map(([a, o], i) => [km(lat, lon, a, o), i]).filter(([, i]) => sum(of(i)) > 0).sort((x, y) => x[0] - y[0])[0][1];
+    const near = cells.map(([a, o], i) => [km(lat, lon, a, o), i]).filter(([, i]) => sum(of(i)) > 0).sort((x, y) => x[0] - y[0])[0][1];
     of(near).forEach((x, k) => t[k] = x);
   }
   const all = sum(t); return t.map(x => x / all * 100);
