@@ -21,7 +21,25 @@ else:          # nothing beyond the search circle
     la0,lo0=AR['center']; P=[r for r in P if mi(la0,lo0,float(r['latitude']),float(r['longitude']))<=AR['miles']]
     box=shapely.box(W,So,E,N).intersection(affinity.scale(Point(lo0,la0).buffer((AR['miles']+4)/69.05,64),1/math.cos(math.radians(la0)),1))
 # --- boundaries
-if REFS!='US-': pickle.dump([],open('work/pad_all.pkl','wb'))      # PAD-US ends at the border
+if REFS!='US-' and not os.path.exists('work/pad_all.pkl'):      # PAD-US ends at the border. Canada has its own: the Canadian Protected and Conserved Areas Database
+    F=[]
+    if REFS=='CA-':
+        U='https://maps-cartes.ec.gc.ca/arcgis/rest/services/CWS_SCF/CPCAD/MapServer/0/query'
+        def ask(**q):
+            for k in range(6):
+                try:
+                    r=requests.post(U,data=dict(q,f=q.get('f','json')),timeout=100).json()
+                    if 'error' in r: raise IOError(r['error'])
+                    return r
+                except Exception as ex: err=ex; time.sleep(5*(k+1))
+            raise err
+        ids=ask(where='1=1',geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects',returnIdsOnly='true')['objectIds'] or []; print('CPCAD ids',len(ids))
+        with ThreadPoolExecutor(6) as p: L=sum(p.map(lambda c:ask(objectIds=','.join(map(str,c)),outFields='NAME_E,NAME_F',outSR=4326,maxAllowableOffset=.0001,f='geojson')['features'],[ids[i:i+40] for i in range(0,len(ids),40)]),[])
+        plain=lambda n:re.sub(r'\s*\([^)]*\)\s*$','',n or '').strip()      # "(Wilderness Class)"
+        for f in L:                                # under both names, since POTA lists some parks in French
+            for n in {plain(f['properties']['NAME_E']),plain(f['properties']['NAME_F'])}-{''}: F.append(dict(geometry=f['geometry'],properties=dict(Unit_Nm=n,Pub_Access='')))
+    pickle.dump(F,open('work/pad_all.pkl','wb'))
+GOV='CPCAD' if REFS=='CA-' else 'USGS PAD-US'
 if not os.path.exists('work/pad_all.pkl'):
     U='https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0/query'
     q=dict(where="Own_Type IN ('FED','STAT','LOC','JNT','TRIB','DIST','NGO') AND Des_Tp NOT IN ('LP','PREC','PCON','PPRK')",geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects')
@@ -100,9 +118,11 @@ for p in P:
     if not use and h is None and core:   # the pin is inside a place with the same proper name under another title (Wildlife vs Conservation Area)
         q=[x for x in IDX if x[1]-GEN==core and x[2].distance(pt)<.001]
         if q: use=[(0,x[0],x[2],x[3],0) for x in q]; go,gp=[x for x in use if x[3]=='ov'],[x for x in use if x[3]=='pad']
+    if REFS=='CA-' and h is None:               # an exact name beats a near one: Bonnechere isn't Bonnechere River
+        go,gp=[[x for x in q if x[0]==1 or 'addition' in tok(x[1])] if any(x[0]==1 for x in go+gp) else q for q in (go,gp)]
     fo=kind(t)=='forest'
     a=km2(unary_union([x[2] for x in go])) if go else 0; b=km2(unary_union([x[2] for x in gp])) if gp else 0
-    if gp and (fo or a<.1*b): g,src=unary_union([x[2] for x in gp]),'USGS PAD-US'
+    if gp and (fo or a<(.7 if REFS=='CA-' else .1)*b): g,src=unary_union([x[2] for x in gp]),GOV
     elif go: g,src=unary_union([x[2] for x in go]),'Overture/OSM'
     else: g=affinity.scale(pt.buffer(250/111320),1/math.cos(math.radians(pt.y)),1); src='pin'; miss.append(r)
     if h and h[0]=='nearest' and hasattr(g,'geoms'): g=min(g.geoms,key=lambda x:x.distance(pt))      # one unit of a scattered park

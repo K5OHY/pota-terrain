@@ -6,6 +6,10 @@ on:
     inputs:
       areas: { description: "Areas, with spaces between them", required: true }
       from: { description: "Only save what this earlier run (its number) has made so far", required: false, default: "" }
+  workflow_call:          # from new.yml
+    inputs:
+      areas: { type: string, required: true }
+      from: { type: string, required: false, default: "" }
 permissions:
   contents: read
 concurrency:
@@ -35,6 +39,14 @@ jobs:
         with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
       - run: pip install -q -r scoring/requirements.txt
       - run: STEPS="parks roads" scoring/prep.sh ${{ matrix.area }}
+      - name: Get an area that isn't on the site yet from its results
+        env: { A: "${{ matrix.area }}" }
+        run: |
+          if [ ! -f "$A.json" ]; then
+            git fetch -q --depth 1 origin "results/$A"; git show "FETCH_HEAD:$A.json" > "$A.json"
+            git fetch -q --depth 1 origin "shade/$A"; mkdir -p g /tmp/g; git archive FETCH_HEAD g | tar x -C /tmp
+            for f in /tmp/g/*.gz; do cp "$f" "g/$A-$(basename "$f")"; done
+          fi
       - run: cd run/${{ matrix.area }} && PYTHONPATH=../../scoring python ../../scoring/lines.py ${{ matrix.area }} /tmp/l
       - uses: actions/upload-artifact@v4
         with: { name: "lines-${{ matrix.area }}", retention-days: 7, path: /tmp/l }
