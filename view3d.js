@@ -44,16 +44,17 @@ async function dots(url) {
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
- * Returns {height(k), clear(), free(), land(): the land itself, for stl.js}.
+ * Returns {height(k), clear(), free(), target({target, region, dots, any, aims, pins}): the same view scored toward somewhere else, land(): the land itself, for stl.js}.
  */
 export async function open(box, o) {
   light ||= phone(); setCanada(o.canada);
-  const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
+  let G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const load = ([nx, ny, width], draw) => Promise.all([heights(B, nx, ny), draw(width)]), size0 = o.lines && (phone() ? PHONE : SHARP), D0 = dots(o.dots);
   const sharp = size0 && await load(size0, n => picture(o.lines, B0, n, !!G?.own, true)).catch(e => (console.error(e), null));
-  const [H, sheet] = sharp || await load(PLAIN, n => picture(o.lines, B, n, !!G?.own)), D = await D0, [NX, NY, PW] = sharp ? size0 : PLAIN;
+  const [H, sheet] = sharp || await load(PLAIN, n => picture(o.lines, B, n, !!G?.own)), [NX, NY, PW] = sharp ? size0 : PLAIN;
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  let D = await D0;
   const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
   const at = (x, y) => {                        // height in scene units at a fraction of the picture
     const u = Math.min(1, Math.max(0, x)) * (NX - 1), v = Math.min(1, Math.max(0, y)) * (NY - 1), i = Math.min(NX - 2, Math.floor(u)), j = Math.min(NY - 2, Math.floor(v)), a = u - i, b = v - j, q = j * NX + i;
@@ -78,7 +79,7 @@ export async function open(box, o) {
   const dome = new T.HemisphereLight('#dfeaf2', '#39424a', 2.1); scene.add(dome); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
   ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
 
-  const c = document.createElement('canvas'), tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
+  const c = document.createElement('canvas'); let tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   let sky = null, colored = true;                // sky: the satellite photo, while that is the look
   const paint = (on = colored) => {             // the park's picture, with the ground scores over it
     colored = on;
@@ -105,8 +106,10 @@ export async function open(box, o) {
   land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
 
   const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
-  let pts = null; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
-  if (D && D.n) {
+  let pts = null, dotsOn = !G, ex = 1; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
+  const dotted = () => {                          // the colored dots; there are none for a single DX region
+    if (pts) { land.remove(pts); pts.geometry.dispose(); pts.material.map.dispose(); pts.material.dispose(); pts = null; }
+    if (!D?.n || !o.dots) return;
     const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
     for (let i = 0; i < D.n; i++) {
       const [x, y] = put(B0[0] + D.x[i] / 65535 * (B0[2] - B0[0]), B0[3] - D.y[i] / 65535 * (B0[3] - B0[1])), v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
@@ -114,15 +117,19 @@ export async function open(box, o) {
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
     const dot = document.createElement('canvas'); dot.width = dot.height = 32; const h = dot.getContext('2d'); h.fillStyle = '#fff'; h.beginPath(); h.arc(16, 16, 14, 0, 7); h.fill();
-    pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); land.add(pts);
-  }
+    pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); pts.position.y = .25 / ex; pts.visible = dotsOn; land.add(pts);
+  };
 
-  const pins = o.pins.map(p => ({...p}));
-  if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is there too, or close by and as good (as in index.html), say so on its label
-    const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && Math.abs(p.v - v) <= 1);
-    if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
-    else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
-  });
+  const pinned = () => {
+    const pins = o.pins.map(p => ({...p}));
+    if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is there too, or close by and as good (as in index.html), say so on its label
+      const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && Math.abs(p.v - v) <= 1);
+      if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
+      else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
+    });
+    return pins;
+  };
+  let pins = pinned();
   const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', here: '#7dff9b'}, mark = p => {
     const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
     const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
@@ -132,7 +139,8 @@ export async function open(box, o) {
     return {g, el, y0, p};
   }, marks = pins.map(mark);
   let due = 3; const redraw = () => { due = 3; };      // frames still to draw though the view stands still
-  let ex = 1, high = []; const height = v => { redraw(); ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; for (const a of high) a.rise(v); };
+  dotted();
+  let high = []; const height = v => { redraw(); ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; for (const a of high) a.rise(v); };
   height(auto);
   const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
   const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
@@ -149,7 +157,7 @@ export async function open(box, o) {
   });
   // Which way the targets lie. A single target gets a solid, level arrow on the best spot's pole, clear of the land under it;
   // several get a short one each at the edge of the block.
-  const from = pins.find(p => p.kind === 'car' || p.kind === 'foot') || pins[0], aims = (o.aims || []).map(({deg, text, line}) => {
+  const arrows = () => { const from = pins.find(p => p.kind === 'car' || p.kind === 'foot') || pins[0]; return (o.aims || []).map(({deg, text, line}) => {
     const s = Math.sin(deg * Math.PI / 180), c = -Math.cos(deg * Math.PI / 180), one = line && from, start = one ? put(from.o, from.a) : [.5, .5], long = one ? 24 : 8;
     let x0 = (start[0] - .5) * w, z0 = (start[1] - .5) * dep;
     if (!one) { const t = 1.5 + Math.min(w / 2 / Math.abs(s || 1e-9), dep / 2 / Math.abs(c || 1e-9)); x0 = s * t; z0 = c * t; }
@@ -163,14 +171,14 @@ export async function open(box, o) {
     g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(s, 0, c)); scene.add(g);
     const stem = one && new T.Mesh(new T.CylinderGeometry(.13, .13, 1, 8), new T.MeshBasicMaterial({color: '#f0a63a'})); if (stem) scene.add(stem);
     const el = document.createElement('b'); el.className = 'tag aim'; el.textContent = text; if (one || box.clientWidth > 600) box.append(el);     // on a phone the world map names them
-    const a = {g, el, at: new T.Vector3(), tail: new T.Vector3(), rise(v) {
+    const a = {g, el, stem, at: new T.Vector3(), tail: new T.Vector3(), rise(v) {
       let y = 1.2;
       if (one) { const base = at(...start) * v; y = base + 5; for (let d = 0; d <= long + 2; d++) { const X = (x0 + s * d) / w + .5, Z = (z0 + c * d) / dep + .5; if (X >= 0 && X <= 1 && Z >= 0 && Z <= 1) y = Math.max(y, at(X, Z) * v + 2); }
         stem.scale.y = y - base; stem.position.set(x0, (y + base) / 2, z0); }
       g.position.set(x0, y, z0); a.at.set(x0 + s * (long + .8), y, z0 + c * (long + .8)); a.tail.set(x0, y, z0);
     }};
     a.rise(ex); return a;
-  }); high = aims;
+  }); }; let aims = high = arrows();
   // The mouse wheel moves in notches, so the view glides to where they add up to. Pinching and the rest are left to the controls.
   let zoom = 0, held = 0; const off = new T.Vector3();
   R.domElement.addEventListener('wheel', e => {
@@ -239,9 +247,11 @@ export async function open(box, o) {
   requestAnimationFrame(frame);
 
   // A click, not a drag: on a label it picks that spot, on the ground the place under the pointer.
-  let down = null, here = null, turnNo = 0; const ray = new T.Raycaster(), ground3 = land.children[0];
+  let down = null, here = null, turnNo = 0, spot = null; const ray = new T.Raycaster(), ground3 = land.children[0];      // spot: the place clicked last, with its scores
+  const gone = m => { for (const g of [m.g, m.stem]) if (g) { scene.remove(g); g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); } m.el.remove(); };
+  const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : o.target === 'b' ? (q.e + q.d) / 2 : q.r[o.target])} dB`;
   const drop = p => {
-    if (here) { marks.splice(marks.indexOf(here), 1); scene.remove(here.g); here.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); here.el.remove(); here = null; }
+    if (here) { marks.splice(marks.indexOf(here), 1); gone(here); here = null; }
     if (p) { marks.push(here = mark(p)); height(ex); } redraw();
   };
   R.domElement.addEventListener('pointerdown', e => { down = !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
@@ -257,20 +267,26 @@ export async function open(box, o) {
     const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
     const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
     const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text}, n = ++turnNo;
-    if (pin) { drop(null); return void o.click?.(s); }
+    spot = pin ? null : s; if (pin) { drop(null); return void o.click?.(s); }
     const near = [];                            // the colors around here: their squares can be very wide, so they only say whether this is in the park
     if (G) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) near.push(G.E[(Math.floor(y * G.ny) + a) * G.nx + Math.floor(x * G.nx) + b]);
     s.out = near.every(e => e === undefined || e === -128) && !!G; s.wait = true;
-    const say = q => q == null ? 'Not scored' : `About ${o.db(o.target === 'e' ? q.e : o.target === 'd' ? q.d : o.target === 'b' ? (q.e + q.d) / 2 : q.r[o.target])} dB`;
     drop({a: s.a, o: s.o, kind: 'here', text: 'Working it out…'}); o.click?.(s);
     quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => {
       if (!live || n !== turnNo) return;
-      here.el.textContent = say(q); here.wide = 0; redraw(); o.click?.({...s, ...q, wait: false});
+      spot = {...s, ...q, wait: false}; here.el.textContent = say(q); here.wide = 0; redraw(); o.click?.(spot);
     });
   });
-  if (G && pts) pts.visible = false;
   const face = (deg = 0) => {                  // look that way from the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
+  };
+  let aimed = 0; const target = async more => {     // score toward somewhere else, with the camera and the clicked spot left as they are
+    const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
+    if (G && !g) throw new Error(next.ground);
+    o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; dotted();
+    for (const m of marks.splice(0)) if (m !== here) gone(m);
+    pins = pinned(); marks.push(...pins.map(mark)); if (here) { marks.push(here); if (!spot?.wait) here.el.textContent = say(spot?.r ? spot : null); here.wide = 0; }
+    for (const a of aims) gone(a); aims = high = arrows(); height(ex); if (spot) o.click?.(spot); return true;
   };
   let picks = 0; const night = scene.background, fogs = [scene.fog.near, scene.fog.far];
   // USGS has no photo of the open sea, only white or black there: fill that with the color of the water around it.
@@ -296,5 +312,5 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; drop(null); }, dots: !!pts, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get dots() { return !!pts; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); dotsOn = on; if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
