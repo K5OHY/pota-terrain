@@ -13,10 +13,6 @@ let light = false;                               // draw fewer triangles while m
 let less = 1;                                   // goes down, once and for all, on a computer that can't keep up: the share of the screen's pixels to draw, each way
 const phone = () => Math.min(screen.width, screen.height) < 600 || navigator.deviceMemory < 4;
 
-const image = src => new Promise((ok, no) => {
-  const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src;
-});
-
 /** Edges [W, S, E, N] of the park's picture. Older data has no `bb`, so work them out from the spots drawn on it. */
 export function edges(p) {
   if (p.bb) return p.bb;
@@ -43,9 +39,9 @@ async function dots(url) {
 }
 
 /**
- * Draw the park into `box`. o: {park, sheet, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
- * lines: their address (for picture.js) where the park has them, which makes the view sharp; without them, or if that fails, it is the plain view of the stored picture.
- * ground, wide: where the whole-park scores and their own picture are, names: the words for the best and worst ground}
+ * Draw the park into `box`. o: {park, dots, target ('e' US, 'd' DX, 'b' both, or a DX region such as 'EU'), color(dB) -> css, pins: [{a, o (latitude, longitude), text, kind}],
+ * lines: their address (for picture.js). If the sharp view fails to load, it is a plainer one.
+ * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
  * Returns {height(k), clear(), free()}.
@@ -55,7 +51,7 @@ export async function open(box, o) {
   const G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const load = ([nx, ny, width], draw) => Promise.all([heights(B, nx, ny), draw(width)]), size0 = o.lines && (phone() ? PHONE : SHARP), D0 = dots(o.dots);
   const sharp = size0 && await load(size0, n => picture(o.lines, B0, n, !!G?.own, true)).catch(e => (console.error(e), null));
-  const [H, sheet] = sharp || await load(PLAIN, () => image(G?.own ? o.wide : o.sheet)), D = await D0, [NX, NY, PW] = sharp ? size0 : PLAIN;
+  const [H, sheet] = sharp || await load(PLAIN, n => picture(o.lines, B, n, !!G?.own)), D = await D0, [NX, NY, PW] = sharp ? size0 : PLAIN;
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
   const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
@@ -88,7 +84,7 @@ export async function open(box, o) {
     colored = on;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
     if (sky) { g.drawImage(sky, 0, 0, c.width, c.height); if (on && tint) { g.globalAlpha = .5; g.drawImage(tint, 0, 0, c.width, c.height); } g.globalAlpha = .8; sheet.lines?.(g); g.globalAlpha = 1; return; }
-    if (sharp || G?.own) g.drawImage(sheet, 0, 0, c.width, c.height); else g.drawImage(sheet, o.park.s[1] * 720, o.park.s[2] * 460, 720, 460, 0, 0, c.width, c.height);
+    g.drawImage(sheet, 0, 0, c.width, c.height);
     if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g); g.globalAlpha = 1; }
   };
   paint(true);

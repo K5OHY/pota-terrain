@@ -41,7 +41,7 @@ That averages 43 core-seconds a park, down from 66. These were the first three a
 5. **Fast screening.** An approximate formula scores every candidate on every heading, using local slope, reflection height and the horizon. (`proxy` in `score.py`)
 6. **Full engine.** OpenHFTA runs on the best 20 and worst 14 candidates for each target, 14 random spots, then neighbours of the leaders. Each run is one terrain profile (148 points, 30 m apart, 4.4 km) on one heading. (`search.py`)
 7. **Final score.** The finalists are re-run at four points 20 m away. The score is the mean after dropping the highest and lowest. (`search.py`)
-8. **Page.** One JSON file and a set of relief pictures per area. (`export.py`, `sheets.py`, `relief.py`)
+8. **Page.** One JSON file per area. Browsers draw the park pictures from the outlines, roads and trails in `l/`. (`export.py`, `relief.py`, `lines.py`)
 
 ### Scoring
 

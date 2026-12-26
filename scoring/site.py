@@ -153,15 +153,13 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["regions"]:                       # site.py regions AREA FOLDER
         sys.exit(regions(*sys.argv[2:4]))
     for aid, src in zip(sys.argv[1::2], sys.argv[2::2]):
-        for f in glob.glob(f"s/{aid}-*.jpg"):
-            os.remove(f)
         os.makedirs("h", exist_ok=True)
-        for f in [f"{aid}.json", f"{aid}.jpg", *(os.path.relpath(p, src) for p in glob.glob(f"{src}/s/*.jpg"))]:
+        for f in [f"{aid}.json", f"{aid}.jpg"]:            # park pictures are drawn in the browser, from l/ (lines.py)
             shutil.copy(f"{src}/{f}", f)
         for p in glob.glob(f"{src}/h/*.bin"):              # a park in two states has a picture, and so dots, for each
             shutil.copy(p, f"h/{aid}-{os.path.basename(p)}")
         os.makedirs("g", exist_ok=True)
-        for p in glob.glob(f"{src}/g/*"):                  # colors for the whole park, from ground.py
+        for p in glob.glob(f"{src}/g/*.gz"):                # colors for the whole park, from ground.py
             shutil.copy(p, f"g/{aid}-{os.path.basename(p)}")
     # areas marked "preview" go only to areas-preview.json, which preview.html reads
     have = [os.path.basename(f)[:-5] for f in glob.glob("areas/*.json") if not f.endswith(".names.json")]
