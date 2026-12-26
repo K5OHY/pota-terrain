@@ -1,6 +1,6 @@
 // The score at one exact spot, worked out in the browser with the terrain engine itself (scoring/fast) and elevations
 // from USGS, as in the park scores (usgs.js). The public AWS terrain tiles stand in outside the US or when USGS doesn't answer.
-import {elevations} from './usgs.js';
+import {elevations} from './usgs.js?v=2';
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const STEP = 30, N = 148, FT = 3.28084, BLOCK = 12, R = 6371008.8, RAD = Math.PI / 180;

@@ -39,6 +39,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "bc",
 "label": "British Columbia, 100 mi of Vancouver",
 "where": "the Vancouver area",
@@ -554,6 +555,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "nb",
 "label": "New Brunswick",
 "where": "New Brunswick",
@@ -723,6 +725,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "ns",
 "label": "Nova Scotia",
 "where": "Nova Scotia",
@@ -870,6 +873,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "on",
 "label": "Ontario",
 "where": "Ontario",
@@ -945,6 +949,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "pe",
 "label": "Prince Edward Island",
 "where": "Prince Edward Island",
@@ -1040,6 +1045,7 @@
 1000000.0
 ]
 ],
+"canada": true,
 "id": "sk",
 "label": "Saskatchewan",
 "where": "Saskatchewan",

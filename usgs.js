@@ -2,14 +2,18 @@
 // one degree as a tiled GeoTIFF, so a spot needs only a block or two of it.
 const URL1 = t => `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/${t}/USGS_1_${t}.tif`;
 const files = new Map(), blocks = new Map();
+let canadian = false;
+/** Canadian parks are scored on Canada's own elevation map (canada.js), because the USGS files are off by a lot there. The page says which it shows. */
+export const setCanada = on => { canadian = !!on; };
+export const inCanada = () => canadian;
 
-async function part(url, from, size) {
+export async function part(url, from, size) {
   const r = await fetch(url, {headers: {Range: `bytes=${from}-${from + size - 1}`}});
   if (r.status === 403 || r.status === 404) return null;      // no such file: open sea, or another country
   if (r.status !== 206) throw new Error(`${r.status} ${url}`);
   return r.arrayBuffer();
 }
-const keep = (map, key, most, make) => {
+export const keep = (map, key, most, make) => {
   if (!map.has(key)) { if (map.size >= most) map.delete(map.keys().next().value); const p = make(); map.set(key, p); p.catch(() => map.delete(key)); }
   return map.get(key);
 };
@@ -35,7 +39,7 @@ const open = t => keep(files, t, 60, async () => {
 });
 
 /** Undo TIFF's LZW packing. */
-function unpack(src, size) {
+export function unpack(src, size) {
   const out = new Uint8Array(size), from = new Int32Array(4097), len = new Int32Array(4097); let n = 0, bits = 0, have = 0, wide = 9, next = 258, last = -1;
   for (let i = 0; n < size;) {
     while (have < wide && i < src.length) { bits = (bits << 8 | src[i++]) & 0xffffff; have += 8; }
@@ -62,8 +66,15 @@ const block = (t, k, l, i) => keep(blocks, `${t}/${k}/${i}`, 24, async () => {
   return z;
 });
 
-/** Heights in meters at [latitude, longitude] points about `apart` meters from each other. NaN where USGS has none. */
-export async function elevations(points, apart = 30) {
+/** Heights in meters at [latitude, longitude] points about `apart` meters from each other. NaN where there are none. */
+export async function elevations(points, apart = 30, canada = canadian) {
+  if (!canada) return usgs(points, apart);
+  const Z = await (await import('./canada.js')).elevations(points, apart), gaps = Z.map((z, i) => i).filter(i => Number.isNaN(Z[i]) && points[i][0] < 50);
+  if (gaps.length) (await usgs(gaps.map(i => points[i]), apart)).forEach((z, k) => { Z[gaps[k]] = z; });      // over the border
+  return Z;
+}
+
+async function usgs(points, apart) {
   const name = (la, lo) => `n${String(Math.floor(la) + 1).padStart(2, '0')}w${String(-Math.floor(lo)).padStart(3, '0')}`;
   const T = new Map(await Promise.all([...new Set(points.map(([a, o]) => name(a, o)))].map(async t => [t, await open(t)]))), need = new Map(), at = [];
   for (const [la, lo] of points) {
