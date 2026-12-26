@@ -96,6 +96,12 @@ const load = () => engine ??= fetch('lib/hfta.wasm').then(r => { if (!r.ok) thro
 /** Mean of five values without the highest and lowest, as in scoring/search.py. */
 const steady = v => (sum(v) - Math.min(...v) - Math.max(...v)) / (v.length - 2);
 
+/** [[target 'e' or a region, heading, arrival angles, weight]] for a spot, as targets() has them (for salt.js). */
+export async function aimed(lat, lon) {
+  table ??= await fetch('lib/quick.json').then(r => r.json());
+  return Object.entries(targets(lat, lon)).flatMap(([h, l]) => l.map(([q, a, w, name]) => [name ?? q, +h, a, w]));
+}
+
 /** {e, d, r: {EU, JA, ...}}: US and DX scores in dB over flat ground at this spot, and each DX region alone. Like the
  * labeled spots, it averages the point and four others 20 m away. */
 export async function quick(lat, lon) {

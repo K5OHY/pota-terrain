@@ -56,6 +56,7 @@
 ]
 },
 {
+"salt": true,
 "id": "al",
 "label": "Alabama",
 "where": "Alabama",
@@ -152,6 +153,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ct",
 "label": "Connecticut",
 "where": "Connecticut",
@@ -168,6 +170,7 @@
 ]
 },
 {
+"salt": true,
 "id": "de",
 "label": "Delaware",
 "where": "Delaware",
@@ -184,6 +187,7 @@
 ]
 },
 {
+"salt": true,
 "id": "fl",
 "label": "Florida",
 "where": "Florida",
@@ -200,6 +204,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ga",
 "label": "Georgia",
 "where": "Georgia",
@@ -328,6 +333,7 @@
 ]
 },
 {
+"salt": true,
 "id": "la",
 "label": "Louisiana",
 "where": "Louisiana",
@@ -344,6 +350,7 @@
 ]
 },
 {
+"salt": true,
 "id": "me",
 "label": "Maine",
 "where": "Maine",
@@ -360,6 +367,7 @@
 ]
 },
 {
+"salt": true,
 "id": "md",
 "label": "Maryland",
 "where": "Maryland",
@@ -376,6 +384,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ma",
 "label": "Massachusetts",
 "where": "Massachusetts",
@@ -424,6 +433,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ms",
 "label": "Mississippi",
 "where": "Mississippi",
@@ -572,6 +582,7 @@
 ]
 },
 {
+"salt": true,
 "id": "nh",
 "label": "New Hampshire",
 "where": "New Hampshire",
@@ -588,6 +599,7 @@
 ]
 },
 {
+"salt": true,
 "id": "nj",
 "label": "New Jersey",
 "where": "New Jersey",
@@ -620,6 +632,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ny",
 "label": "New York",
 "where": "New York",
@@ -636,6 +649,7 @@
 ]
 },
 {
+"salt": true,
 "id": "nc",
 "label": "North Carolina",
 "where": "North Carolina",
@@ -966,6 +980,7 @@
 ]
 },
 {
+"salt": true,
 "id": "ri",
 "label": "Rhode Island",
 "where": "Rhode Island",
@@ -1062,6 +1077,7 @@
 ]
 },
 {
+"salt": true,
 "id": "sc",
 "label": "South Carolina",
 "where": "South Carolina",
@@ -1159,6 +1175,7 @@
 ]
 },
 {
+"salt": true,
 "id": "va",
 "label": "Virginia",
 "where": "Virginia",

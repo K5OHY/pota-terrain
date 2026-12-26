@@ -1,7 +1,9 @@
 """Where salt water beside a park makes a vertical the better antenna, and in which directions -> salt/<area>.json
 
-    python salt.py AREA OUT.json [PARK ...]      (run in the area's work folder, after prep.sh and
+    python salt.py AREA salt/AREA.json [PARK ...]      (run in the area's work folder, after prep.sh and
     python overture_big.py theme=base/type=water subtype,class,is_salt,names,geometry work/water)
+
+It also writes salt/AREA-PARK.gz, a map of the salt water around each park, for clicks on the 3D map (salt.js).
 
 Per park, by car ("drive") and on foot or trail ("walk"): s = spots, t = which spot is best for each target. A spot has ft = feet to
 the water, g = dB the water adds to a vertical at 5 degrees on headings 0, 10 ... 350, and v = for each target, at the angles
@@ -15,14 +17,14 @@ Ground, and the patterns of both antennas: Antenna Bench (https://github.com/K5O
 Mixed ground: the field at an antenna near the surface is solved step by step along each heading, land and water each with their
 own surface impedance, so the gain fades smoothly as the shore gets farther away. It is compared with the same heading over soil.
 Flat ground only, so spots more than HIGH feet above the water are skipped. Not checked against on-air tests."""
-import glob, json, math, multiprocessing as mp, os, sys
+import glob, gzip, json, math, multiprocessing as mp, os, sys
 import numpy as np
 
 MHZ, LAM = 14.2, 299.792458 / 14.2
 SOIL, SALT = (13, .005), (81, 5.0)                     # relative permittivity, S/m: "average ground" and "salt water" in Antenna Bench
 # dBi at 0, 2, 4 ... 36 degrees over average ground: quarter-wave vertical, base at 4 ft, 2 radials; flat dipole at 30 ft, broadside
-VERT = [-30, -13.1, -8.1, -5.5, -3.9, -2.8, -2.0, -1.4, -1.0, -.7, -.5, -.4, -.3, -.3, -.4, -.5, -.6, -.7, -.9]
-DIPOLE = [-30, -12.5, -6.6, -3.3, -1.0, .8, 2.1, 3.2, 4.0, 4.7, 5.3, 5.7, 6.0, 6.3, 6.5, 6.6, 6.7, 6.8, 6.8]
+VERT = [-30, -13.1, -8.1, -5.5, -3.9, -2.8, -2.0, -1.4, -1.0, -0.7, -0.5, -0.4, -0.3, -0.3, -0.4, -0.5, -0.6, -0.8, -1.0]
+DIPOLE = [-30, -12.5, -6.6, -3.3, -1.0, 0.8, 2.1, 3.2, 4.0, 4.7, 5.3, 5.7, 6.0, 6.3, 6.5, 6.6, 6.6, 6.6, 6.5]
 CELL, FAR, STEP = 10, 3000, LAM / 4                    # meters: map cell, how far out the water is read, step along a heading
 HIGH, NEAR = 30, 400                                   # feet above the water, meters from the water
 HELP = 3.                                              # dB at 5 degrees that salt water has to add on some heading for a park to be listed
@@ -62,10 +64,55 @@ def gain(share):
     return 20 * np.log10(np.abs(u) / np.abs(2 / (1 + c * zl * full)))
 
 
+KNOWN = {"Lake Pontchartrain", "Calcasieu Lake"}       # salty, but mapped as lakes that don't quite touch the sea
+
+# Upper ends of tidal waters that the map counts as sea but are fresh or nearly so (west, south, east, north). Down to about
+# 5 parts per thousand, a seventh of sea water, brackish water does nearly as much for a vertical as the sea, so the rest stays.
+FRESH = [(-91.65, 29.35, -91.15, 29.75),               # Atchafalaya Bay
+         (-89.45, 28.95, -89.05, 29.3),                # Mississippi delta
+         (-88.1, 30.64, -87.85, 30.9),                 # head of Mobile Bay
+         (-77.2, 35.65, -75.95, 36.45),               # Albemarle Sound and the Alligator River
+         (-76.2, 36.3, -75.9, 36.7),                   # northern Currituck Sound and Back Bay
+         (-77.6, 37.15, -76.85, 37.5),                 # James above Jamestown
+         (-77.5, 37.95, -76.9, 38.15),                 # Rappahannock above Tappahannock
+         (-77.45, 38.45, -76.98, 39.0),                # Potomac above Maryland Point
+         (-77.45, 38.37, -77.25, 38.45),               # Potomac at Aquia Creek
+         (-76.75, 38.6, -76.65, 38.9),                 # upper Patuxent
+         (-76.0, 38.78, -75.7, 39.1),                  # upper Choptank
+         (-76.25, 39.35, -75.75, 39.7),                # head of Chesapeake Bay
+         (-75.35, 38.76, -75.3, 38.785),               # Wagamons Pond, Delaware
+         (-75.7, 39.6, -74.6, 40.4),                   # Delaware above Delaware City
+         (-74.1, 41.32, -73.8, 42.9),                  # Hudson above the Highlands
+         (-72.8, 41.4, -72.35, 41.9),                  # Connecticut above Essex
+         (-71.4, 42.75, -70.9, 42.9),                  # Merrimack above Newburyport
+         (-70.0, 43.93, -69.7, 44.5),                  # Kennebec above Bath
+         (-68.95, 44.6, -68.6, 45.2)]                  # Penobscot above Bucksport
+
+# Wide river mouths that are at least 5 parts per thousand salt most of the year. At 5 the water does nearly as much for a
+# vertical as the sea does. Mapped as rivers, so they are added here.
+MOUTHS = [(-76.75, 37.15, -76.2, 37.85),               # York, lower Rappahannock, Piankatank
+          (-76.55, 36.8, -76.0, 37.15),                # Hampton Roads
+          (-76.0, 37.1, -75.5, 38.0),                  # Virginia's Eastern Shore
+          (-75.4, 38.0, -75.0, 38.7),                  # Maryland's coastal bays
+          (-76.65, 38.25, -76.35, 38.55),              # lower Patuxent
+          (-76.9, 34.7, -76.3, 35.55),                 # lower Neuse, Pamlico and Pungo
+          (-78.05, 33.85, -77.9, 34.1),                # Cape Fear below Wilmington
+          (-79.97, 32.6, -79.8, 32.86),                # Charleston
+          (-80.9, 32.1, -80.3, 32.55),                 # Hilton Head to St. Helena Sound
+          (-81.35, 31.4, -81.0, 32.0),                 # Georgia north of the Altamaha
+          (-81.55, 30.7, -81.3, 31.28),                # Georgia south of it
+          (-81.7, 30.28, -81.38, 30.42),               # St. Johns below Jacksonville
+          (-81.1, 29.0, -80.9, 29.35),                 # Halifax
+          (-73.95, 40.98, -73.83, 41.2),               # Hudson at the Tappan Zee
+          (-72.4, 41.25, -72.3, 41.33),                # mouth of the Connecticut
+          (-72.13, 41.3, -72.06, 41.45),               # Thames at New London
+          (-70.9, 43.03, -70.68, 43.15)]               # Piscataqua at Portsmouth
+
+
 def salty(files):
     """Salt water as one shape. Overture rarely says is_salt, but its ocean already runs into most bays. Added to it: what is
     marked salt and joins it, and bays, lagoons and tidal channels that open into it. Rivers, canals, reservoirs and lakes
-    are left out unless marked salt, so the upper ends of estuaries are not claimed."""
+    are left out unless marked salt or in MOUTHS, so the upper ends of estuaries are not claimed."""
     import duckdb, shapely
     from shapely import wkb
     rows = duckdb.connect().execute("select subtype,class,is_salt,coalesce(names.primary,''),geometry from read_parquet(?)", [files]).fetchall()
@@ -76,6 +123,12 @@ def salty(files):
             continue
         if sub == "ocean":
             S.append(g)
+        elif name in KNOWN:
+            S.append(g)
+        elif salt is None and cl in ("river", "basin"):
+            for box in MOUTHS:
+                if g.intersects(shapely.box(*box)):
+                    S.append(g.intersection(shapely.box(*box)))
         elif salt or salt is None and cl in ("bay", "lagoon", "tidal_channel", "strait", "water") and "lake" not in name.lower():
             more.append(g)
     more, left = np.array(more, object), np.ones(len(more), bool)
@@ -88,7 +141,10 @@ def salty(files):
         S += list(last)
         if not len(hit):
             break
-    return S
+    for box in FRESH:
+        box = shapely.box(*box)
+        S = [g.difference(box) if g.intersects(box) else g for g in S]
+    return [g for g in S if not g.is_empty]
 
 
 def raster(shapes, w, s, e, n):
@@ -134,6 +190,27 @@ def lead(G, T):
     return out
 
 
+def varints(v):
+    out = bytearray()
+    for n in v:
+        while n > 127:
+            out.append(n & 127 | 128)
+            n >>= 7
+        out.append(n)
+    return bytes(out)
+
+
+def pack(m, edges):
+    """The map for the page (salt.js), for clicks on the 3D map. gzip of: uint16 length of a JSON head {bb, nx, ny}, the head, then for
+    every row from the north the number of changes between land and salt water and the cells between them, starting on land."""
+    head = json.dumps(dict(bb=[round(v, 6) for v in edges], nx=m.shape[1], ny=m.shape[0]), separators=(",", ":")).encode()
+    out = bytearray()
+    for row in m:
+        c = np.flatnonzero(np.diff(row, prepend=0))
+        out += varints([len(c), *np.diff(c, prepend=0).tolist()])
+    return gzip.compress(len(head).to_bytes(2, "little") + head + bytes(out), 9, mtime=0)
+
+
 def park(ref):
     import score as S, search
     import shapely
@@ -142,9 +219,14 @@ def park(ref):
     pad = (FAR + 300) / 111320
     w, s, e, n = g.bounds
     px = pad / math.cos(math.radians(n))
-    m, at = raster(SHAPES, w - px, s - pad, e + px, n + pad)
+    edges = w - px, s - pad, e + px, n + pad
+    if (edges[2] - edges[0]) * math.cos(math.radians(n)) * (edges[3] - edges[1]) * (111320 / CELL) ** 2 > 2e8:
+        return ref, None               # Maine's coastal islands refuge: scattered over 200 miles, too big for one map
+    m, at = raster(SHAPES, *edges)
     if not m.any():
         return ref, None
+    with open(f"{sys.argv[2][:-5]}-{ref}.gz", "wb") as o:
+        o.write(pack(m, edges))
     dist = distance_transform_edt(m == 0) * CELL
     drive, walk, _ = search.cands(ref)
     T = S.targets(g.centroid.y, g.centroid.x)
