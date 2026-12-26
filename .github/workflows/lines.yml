@@ -38,6 +38,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
       - run: pip install -q -r scoring/requirements.txt
+      - uses: actions/cache@v4      # Canada's boundaries, so the government's server is asked once per area
+        if: matrix.area
+        with:
+          path: run/${{ matrix.area }}/work/cpcad.pkl
+          key: cpcad-${{ matrix.area }}-${{ hashFiles(format('areas/{0}.json', matrix.area)) }}
       - run: STEPS="parks roads" scoring/prep.sh ${{ matrix.area }}
       - name: Get an area that isn't on the site yet from its results
         env: { A: "${{ matrix.area }}" }

@@ -23,21 +23,23 @@ else:          # nothing beyond the search circle
 # --- boundaries
 if REFS!='US-' and not os.path.exists('work/pad_all.pkl'):      # PAD-US ends at the border. Canada has its own: the Canadian Protected and Conserved Areas Database
     F=[]
-    if REFS=='CA-':
+    if os.path.exists('work/cpcad.pkl'): F=pickle.load(open('work/cpcad.pkl','rb')); print('CPCAD saved copy',len(F))      # kept by the workflows' cache: the server sometimes doesn't answer
+    elif REFS=='CA-':
         U='https://maps-cartes.ec.gc.ca/arcgis/rest/services/CWS_SCF/CPCAD/MapServer/0/query'
         def ask(**q):
-            for k in range(6):
+            for k in range(20):
                 try:
-                    r=requests.post(U,data=dict(q,f=q.get('f','json')),timeout=100).json()
+                    r=requests.post(U,data=dict(q,f=q.get('f','json')),timeout=(20,100)).json()
                     if 'error' in r: raise IOError(r['error'])
                     return r
-                except Exception as ex: err=ex; time.sleep(5*(k+1))
+                except Exception as ex: err=ex; time.sleep(min(60,5*(k+1)))
             raise err
         ids=ask(where='1=1',geometry=f"{W},{So},{E},{N}",geometryType='esriGeometryEnvelope',inSR=4326,spatialRel='esriSpatialRelIntersects',returnIdsOnly='true')['objectIds'] or []; print('CPCAD ids',len(ids))
         with ThreadPoolExecutor(6) as p: L=sum(p.map(lambda c:ask(objectIds=','.join(map(str,c)),outFields='NAME_E,NAME_F',outSR=4326,maxAllowableOffset=.0001,f='geojson')['features'],[ids[i:i+40] for i in range(0,len(ids),40)]),[])
         plain=lambda n:re.sub(r'\s*\([^)]*\)\s*$','',n or '').strip()      # "(Wilderness Class)"
         for f in L:                                # under both names, since POTA lists some parks in French
             for n in {plain(f['properties']['NAME_E']),plain(f['properties']['NAME_F'])}-{''}: F.append(dict(geometry=f['geometry'],properties=dict(Unit_Nm=n,Pub_Access='')))
+        pickle.dump(F,open('work/cpcad.pkl','wb'))
     pickle.dump(F,open('work/pad_all.pkl','wb'))
 GOV='CPCAD' if REFS=='CA-' else 'USGS PAD-US'
 if not os.path.exists('work/pad_all.pkl'):
