@@ -76,6 +76,15 @@ One engine run takes about 50 to 60 ms. **The engine is 67% to 97% of the time.*
 - The engine itself matched the original HFTA within 0.1 dB (0.2 dB in deep nulls) over 1,508 cases.
 - **Not checked yet:** any comparison with on-air reports, and any park by someone who knows it.
 
+## Salt water and verticals
+
+Along the Gulf and East Coasts, from Texas to Maine, parks close to salt water also say where a vertical would gain from it and in which directions. This is separate from the scores, which are for a dipole. `scoring/salt.py` works it out ahead of time for the best spots, and `salt.js` does the same sums in the browser when you click a spot in the 3D view.
+
+- The ground is flat, average soil up to the shore and sea water beyond it, followed step by step out to about 2 miles in 36 directions. Spots more than 30 ft above sea level get no numbers, because flat ground doesn't describe a bluff.
+- The vertical is a quarter wave with its base at 4 ft and two radials. The dipole is flat at 30 ft and broadside to the target. Both use the arrival angles behind the scores.
+- Water comes from Overture Maps. Rivers, lakes and the fresher ends of estuaries are left out by hand (`FRESH`), and wide, brackish river mouths are added (`MOUTHS`). Water at 5 parts per thousand of salt does nearly as much as the sea. Salinity moves with rain and season, so treat estuaries as less certain.
+- Against a full two-way solution in eight cases, it was within 0.1 dB, except 0.8 dB too high at the edge of a narrow strip of water. It hasn't been checked on the air.
+
 ## Questions for a reviewer
 
 1. Is −12 dB a sensible floor for a blocked direction?
