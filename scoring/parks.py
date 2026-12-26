@@ -71,7 +71,7 @@ for n,cl,g in zip(t['n'].to_pylist(),t['class'].to_pylist(),t['geometry'].to_pyl
     if g.geom_type in('Polygon','MultiPolygon'): A.setdefault(n,[]).append((cl,valid(g)))
 AB={'st':'saint','sp':'state park','wma':'wildlife management area','wa':'wildlife area','wra':'wildlife recreation area','nwr':'national wildlife refuge','mt':'mount','ft':'fort','rec':'recreation','gpa':'game production area','sna':'state natural area','sra':'state recreation area','whma':'wildlife habitat management area'}
 GEN=set('state park area natural wildlife management national refuge historic site historical recreation the of and unit forest grassland grasslands a preserve trail monument conservation at memorial landmark game production habitat scenic viewpoint waypoint heritage access public fishing marine wayside corridor reserve nature department land lands complex refuges wilderness multiple use mua natl'.split())
-if REFS=='CA-': GEN|=set('provincial regional municipal migratory bird sanctuary ecological urban community neighbourhood district city marine protected conservancy greenway beach'.split())-{'beach'}
+if REFS=='CA-': GEN|=set('provincial regional municipal migratory bird sanctuary ecological urban community neighbourhood district city marine protected conservancy greenway old growth parc naturelle naturel ecologique faunique du de des la le les aux au et'.split())
 def tok(s):
     s=''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c)); s=re.sub(r"['’‘ʻ`.]",'',s.lower()); s=re.sub(r'[^a-z0-9]+',' ',s); return ' '.join(AB.get(w,w) for w in s.split()).split()
 kind=lambda x:'refuge' if 'refuge' in x else 'forest' if 'forest' in x or 'grassland' in x or 'grasslands' in x else 'wild' if {'wildlife','game','habitat'}&x else 'nat' if 'national' in x or 'monument' in x and 'state' not in x else 'other'
@@ -99,6 +99,10 @@ B={}; miss=[]
 for p in P:
     r=p['reference']; pt=Point(float(p['longitude']),float(p['latitude'])); t=set(tok(p['name'])); core=t-GEN; h=HAND.get(r)
     if h=='skip' or (h is None and LINE.search(p['name'])): B[r]=(p,None,'none','',{}); continue
+    if not pt.x and not pt.y and h is None:      # POTA has no place for it (many in Quebec), so only the same name will do, in one place
+        q=[x for x in IDX if core and x[1]-GEN==core and kind(x[1])==kind(t)]; g=unary_union([x[2] for x in q]) if q else None
+        if g is None or max(g.bounds[2]-g.bounds[0],g.bounds[3]-g.bounds[1])>.5 or g.intersection(box).is_empty: B[r]=(p,None,'none','',{}); print('LOST',r,p['name']); continue
+        pt=g.representative_point(); p['longitude'],p['latitude']=str(round(pt.x,4)),str(round(pt.y,4)); print('PLACED',r,p['name'],'at',sorted({x[0] for x in q}))
     c=[]
     for n,s,g,src in IDX:
         if h is not None:
