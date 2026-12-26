@@ -27,4 +27,4 @@ jobs:
   lines:
     needs: ground
     uses: ./.github/workflows/lines.yml
-    with: { areas: "${{ inputs.area }}" }
+    with: { areas: "${{ inputs.area }}", fresh: true }
