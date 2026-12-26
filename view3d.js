@@ -239,8 +239,9 @@ export async function open(box, o) {
       let x = (v.x + 1) / 2 * BW, y = (1 - v.y) / 2 * BH, a = x - tx, b = y - ty; const l = Math.hypot(a, b), X = x, Y = y;
       if (tz > 1 || l < 8) { a = 0; b = 1; } else { a /= l; b /= l; }      // just past the point, on the arrow's own line
       const past = Math.min(half / Math.max(Math.abs(a), .01), 20 / Math.max(Math.abs(b), .01)); x += a * past; y = Math.max(96, Math.min(foot - 20, y + b * past));
+      const fit = () => { x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : BW) - half, x)); }; fit();
       for (const q of [...put].sort((a, b) => a.y - b.y)) if (Math.abs(q.x - x) < half + (q.m.wide ||= q.m.el.offsetWidth) / 2 && Math.abs(q.y - 13 - y) < 28) y = q.y + 16;
-      x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : BW) - half, x));
+      fit();
       [x, y] = ease(s, x, y, X, Y); x = Math.max(half, Math.min(BW - half, x)); s.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     }
   };
