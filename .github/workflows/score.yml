@@ -95,6 +95,7 @@ jobs:
           export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/out
           mkdir -p out/s out/h; cd "run/${AREA#*/}"
           for s in export sheets relief; do python ../../scoring/$s.py; done
+          if [ ! -f work/redo.txt ] && git ls-remote --exit-code origin "refs/heads/results/${AREA#*/}"; then ls work/res | sed 's/\.pkl$//' > work/redo.txt; fi      # an area scored all over again: its old colors and regions are out of date
           tar czf ../../out/scores.tgz work/res; if [ -f work/redo.txt ]; then cp work/redo.txt ../../out/; fi
       - name: Save to the results branch
         run: |
