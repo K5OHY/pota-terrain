@@ -89,7 +89,6 @@ $('me').onclick = () => {
   navigator.geolocation.getCurrentPosition(g => { const {latitude: a, longitude: o} = g.coords; map.setView([a, o], 16); choose(a, o); },
     () => { $('say').textContent = 'Your location didn\'t come through. Tap the map instead.'; }, {enableHighAccuracy: true, timeout: 15000});
 };
-layer('sat');
 
 /** The address is park.html#FR-0001. The name and map pin come straight from POTA. */
 async function open() {
@@ -110,5 +109,6 @@ async function open() {
   map.setView([p.latitude, p.longitude], 14);
 }
 addEventListener('hashchange', open);
-open();
+await open();
+layer('sat');      // after the first view is set, so no world map loads for nothing
 </script></body></html>
