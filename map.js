@@ -163,7 +163,11 @@ export function create(el, o) {
   function pins() {                             // the chosen park's own spots, once they are far enough apart to tell
     spots.clearLayers(); const p = all.find(q => q.id === sel); const b = shapes.get(sel)?.getBounds?.();     // the colored shape can reach well past the road spots
     if (!p || Math.max(wide(p), b ? (b.getEast() - b.getWest()) / 360 * 256 * 2 ** map.getZoom() : 0) < 170) return;
-    for (const s of o.spots(p)) L.marker([s.a, s.o], {pane: 'spots', interactive: false, keyboard: false, icon: L.divIcon({className: 'mpin ' + s.kind, iconSize: [0, 0], html: `<b>${esc(s.text)}</b>`})}).addTo(spots);
+    const put = [];                               // spots a few yards apart: stack their labels
+    for (const s of o.spots(p)) {
+      const c = map.latLngToContainerPoint([s.a, s.o]); let up = 0; while (put.some(q => Math.abs(q.x - c.x) < 130 && Math.abs(q.y - (c.y - up)) < 22)) up += 23;
+      put.push({x: c.x, y: c.y - up}); L.marker([s.a, s.o], {pane: 'spots', interactive: false, keyboard: false, icon: L.divIcon({className: 'mpin ' + s.kind, iconSize: [0, 0], html: `<b style="margin-top:-${up}px">${esc(s.text)}</b>`})}).addTo(spots);
+    }
   }
   const settle = () => { back.getContainer().hidden = !home || map.getZoom() < map.getBoundsZoom(home) + .3; words(); draw(); pins(); };
   map.on('moveend', settle); map.on('zoomstart', () => wordBox.replaceChildren());
