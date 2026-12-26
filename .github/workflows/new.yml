@@ -1,0 +1,30 @@
+# Everything for one new area, start to finish: scores, then ground and DX regions side by side, then the engine's
+# colors, then the lines for the 3D view. The results land on results/, shade/, regions/ and lines, as when run one by one.
+name: Do a whole area
+on:
+  workflow_dispatch:
+    inputs:
+      area: { description: "Area, such as on", required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    uses: ./.github/workflows/score.yml
+    with: { area: "${{ inputs.area }}" }
+  ground:
+    needs: score
+    uses: ./.github/workflows/ground.yml
+    with: { area: "${{ inputs.area }}" }
+  region:
+    needs: score
+    uses: ./.github/workflows/region.yml
+    with: { area: "${{ inputs.area }}" }
+  colors:
+    needs: [ground, region]
+    uses: ./.github/workflows/colors.yml
+    with: { area: "${{ inputs.area }}" }
+  lines:
+    needs: ground
+    uses: ./.github/workflows/lines.yml
+    with: { areas: "${{ inputs.area }}" }

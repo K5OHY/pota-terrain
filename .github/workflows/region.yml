@@ -7,6 +7,9 @@ on:
   workflow_dispatch:      # or run it by hand for one area
     inputs:
       area: { description: "Area, such as bc", required: true }
+  workflow_call:          # from new.yml
+    inputs:
+      area: { type: string, required: true }
 permissions:
   contents: read
 concurrency:
@@ -14,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 env:
   AREA: ${{ inputs.area && format('region/{0}', inputs.area) || github.ref_name }}
-  SHARDS: 4
+  SHARDS: 10
 jobs:
   prep:
     runs-on: ubuntu-24.04
@@ -36,7 +39,7 @@ jobs:
           ls "run/$a/work/res" | wc -l
       - uses: actions/upload-artifact@v4
         with:
-          name: map-data
+          name: map-region
           retention-days: 1
           path: |
             run/*/work/bounds.pkl
@@ -49,7 +52,7 @@ jobs:
     timeout-minutes: 240
     strategy:
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,7 +61,7 @@ jobs:
       - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
       - run: scoring/engine.sh
       - uses: actions/download-artifact@v4
-        with: { name: map-data, path: run }
+        with: { name: map-region, path: run }
       - name: Score this share of the parks
         run: |
           export PYTHONPATH=$PWD/scoring POTA_DEM=$PWD/dem POTA_SITE=$PWD/run/${AREA#region/}/work
