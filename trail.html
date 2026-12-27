@@ -120,7 +120,7 @@ const spots = () => {
   L.sort((a, b) => S.me ? far(a.q, S.me) - far(b.q, S.me) : b.v - a.v);
   return L.slice(0, S.st ? 10 : 15);
 };
-const road = q => q[2] === 'car' ? q[4] || {track: 'Dirt track', service: 'Service road'}[q[3]] || 'Unnamed road' : 'On the route, on foot';
+const road = q => q[2] === 'car' ? q[4] && q[4] + (q[3] === 'track' ? ' (dirt track)' : '') || {track: 'Dirt track', service: 'Service road'}[q[3]] || 'Unnamed road' : 'On the route, on foot';
 function list() {
   const all = spots(), km = (S.st ? [T.states[S.st]] : Object.values(T.states)).reduce((s, o) => o.km.map((x, i) => x + s[i]), [0, 0, 0]);
   $('lt').textContent = `${S.me ? 'Nearest good spots' : 'Best spots'} ${S.how === 'car' ? 'by car' : 'on foot'}${S.st ? ` in ${name(S.st)}` : ''}`;
