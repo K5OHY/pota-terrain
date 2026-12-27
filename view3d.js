@@ -81,13 +81,18 @@ export async function open(box, o) {
 
   const c = document.createElement('canvas'); let tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   let sky = null, colored = true;                // sky: the satellite photo, while that is the look
+  let trails = null, board = null;               // trails, camps and peaks (trails.js), while they are shown
   const paint = (on = colored) => {             // the park's picture, with the ground scores over it
+    paint0(on); if (trails) trails.m.draw(c.getContext('2d'), trails.data, (a, l) => { const [x, y] = put(l, a); return [x * c.width, y * c.height]; }, c.width / 560);
+  };
+  const paint0 = on => {
     colored = on;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
     if (sky) { g.drawImage(sky, 0, 0, c.width, c.height); if (on && tint) { g.globalAlpha = .5; g.drawImage(tint, 0, 0, c.width, c.height); } g.globalAlpha = .8; sheet.lines?.(g); g.globalAlpha = 1; return; }
     g.drawImage(sheet, 0, 0, c.width, c.height);
     if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g); g.globalAlpha = 1; }
   };
+  const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
   paint(true);
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(sharp ? 4 : 16, R.capabilities.getMaxAnisotropy());
   const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
@@ -105,7 +110,6 @@ export async function open(box, o) {
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
   land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
 
-  const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
   let pts = null, dotsOn = !G, ex = 1; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
   const dotted = () => {                          // the colored dots; there are none for a single DX region
     if (pts) { land.remove(pts); pts.geometry.dispose(); pts.material.map.dispose(); pts.material.dispose(); pts = null; }
@@ -225,14 +229,19 @@ export async function open(box, o) {
     drawn();
     o.turn?.((Math.atan2(ctl.target.x - cam.position.x, cam.position.z - ctl.target.z) * 180 / Math.PI + 360) % 360);
     for (const s of sides) { v.copy(s.at).project(cam); s.el.hidden = v.z > 1; s.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * BW}px,${(1 - v.y) / 2 * BH}px)`; }
-    const put = [], ease = (s, x, y, X, Y) => {     // a label that has to make room slides there instead of jumping; X, Y is the point it belongs to
+    const put_ = [], ease = (s, x, y, X, Y) => {     // a label that has to make room slides there instead of jumping; X, Y is the point it belongs to
       const f = s.off && !s.el.hidden ? part(.82) : 1, [a, b] = s.off || [0, 0]; s.off = [a + (x - X - a) * f, b + (y - Y - b) * f];
       if (Math.abs(x - X - s.off[0]) + Math.abs(y - Y - s.off[1]) > .5) due = Math.max(due, 1); else s.off = [x - X, y - Y]; return [X + s.off[0], Y + s.off[1]];
     };
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * BW, y: (1 - v.y) / 2 * BH, z: v.z}; })) {
-      const Y = m.y; for (const q of put) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
-      m.y = Math.max(m.y, 104); m.x = Math.min(BW - 74, Math.max(74, m.x)); put.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
+      const Y = m.y; for (const q of put_) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
+      m.y = Math.max(m.y, 104); m.x = Math.min(BW - 74, Math.max(74, m.x)); put_.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
     }
+    const put2 = board ? put_.map(m => [m.x, m.y, (m.m.wide || 120) / 2, 28]) : null;
+    board?.place(({p}) => {                      // signs of trails and camps give way to the scores' labels
+      const [x, y] = put(p.lon, p.lat); if (x < 0 || x > 1 || y < 0 || y > 1) return null; v.set((x - .5) * w, at(x, y) * ex, (y - .5) * dep).project(cam);
+      const X = (v.x + 1) / 2 * BW, Y = (1 - v.y) / 2 * BH; return v.z > 1 || X < 0 || X > BW || Y < 70 || Y > foot || map && X > map.left - 40 && Y > map.top - 10 && Y < map.bottom + 30 ? null : {x: X, y: Y - 3};
+    }, put2);
     for (const s of aims) {                      // these labels stay on the screen, above the controls, and off the world map and the other labels
       v.copy(s.tail).project(cam); const tx = (v.x + 1) / 2 * BW, ty = (1 - v.y) / 2 * BH, tz = v.z;
       v.copy(s.at).project(cam); s.el.hidden = v.z > 1 || Math.abs(v.x) > 1.4 || Math.abs(v.y) > 1.15; const half = s.half > 8 ? s.half : s.half = s.el.offsetWidth / 2 + 8;
@@ -240,7 +249,7 @@ export async function open(box, o) {
       if (tz > 1 || l < 8) { a = 0; b = 1; } else { a /= l; b /= l; }      // just past the point, on the arrow's own line
       const past = Math.min(half / Math.max(Math.abs(a), .01), 20 / Math.max(Math.abs(b), .01)); x += a * past; y = Math.max(96, Math.min(foot - 20, y + b * past));
       const fit = () => { x = Math.max(half, Math.min((map && y > map.top - 20 && y < map.bottom + 20 ? map.left - 8 : BW) - half, x)); }; fit();
-      for (const q of [...put].sort((a, b) => a.y - b.y)) if (Math.abs(q.x - x) < half + (q.m.wide ||= q.m.el.offsetWidth) / 2 && Math.abs(q.y - 13 - y) < 28) y = q.y + 16;
+      for (const q of [...put_].sort((a, b) => a.y - b.y)) if (Math.abs(q.x - x) < half + (q.m.wide ||= q.m.el.offsetWidth) / 2 && Math.abs(q.y - 13 - y) < 28) y = q.y + 16;
       fit();
       [x, y] = ease(s, x, y, X, Y); x = Math.max(half, Math.min(BW - half, x)); s.el.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`;
     }
@@ -314,5 +323,7 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get dots() { return !!pts; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, show: on => { redraw(); dotsOn = on; if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get dots() { return !!pts; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, box: B,
+    trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); paint(); tex.needsUpdate = true; redraw(); },
+    show: on => { redraw(); dotsOn = on; if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
