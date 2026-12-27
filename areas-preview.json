@@ -276,6 +276,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "bc",
 "label": "British Columbia",
 "where": "British Columbia",
@@ -812,6 +813,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "nb",
 "label": "New Brunswick",
 "where": "New Brunswick",
@@ -959,6 +961,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "nl",
 "label": "Newfoundland and Labrador",
 "where": "Newfoundland and Labrador",
@@ -1134,6 +1137,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "ns",
 "label": "Nova Scotia",
 "where": "Nova Scotia",
@@ -1549,6 +1553,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "qc",
 "label": "Quebec",
 "where": "Quebec",
