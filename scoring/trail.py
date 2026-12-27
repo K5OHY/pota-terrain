@@ -2,7 +2,7 @@
 
 POTA counts a trail as activated from public property within 100 feet of it, so this looks along the route itself:
   car   a public road within 25 m of the route. The spot is on the road.
-  foot  the route on public land (PAD-US, owned outright). State trust land, tribal land, bases and closed land are left out.
+  foot  the route on public land (PAD-US, owned outright). State trust land, tribal land, bases, closed land and water are left out.
 Every STEP m with such a place, the C port of the engine scores the route toward each target. The leaders of each state, by car and on foot, are then
 scored like a park's labeled spots: the original engine, at the spot and four points 20 m away.
 Writes OUT/<ref>.json (the best spots of each state) and OUT/<ref>.gz (the colored line)."""
@@ -119,7 +119,7 @@ def public(cells):
         F = sum(p.map(get, [every[i:i + 20] for i in range(0, len(every), 20)]), [])
     G, N = {}, {}
     for f in F:
-        if f.get("geometry"):
+        if f.get("geometry") and not re.search("Trust Land|Submerged|Resource Water", f["properties"]["Unit_Nm"] or ""):
             i = f["properties"]["OBJECTID"]
             G[i], N[i] = valid(shape(f["geometry"])), f["properties"]["Unit_Nm"] or ""
     print(len(every), "pieces of public land", len(G), "with a shape", flush=True)
@@ -209,9 +209,10 @@ def access(P, lines):
     """Per point: 2 by car, 1 on foot, 0 neither, where the car stands, the road's name and the land's name."""
     cells = sorted({(math.floor(a / CELL), math.floor(b / CELL)) for a, b, _ in P})
     print(len(P), "points in", len(cells), "cells", flush=True)
-    with ThreadPoolExecutor(2) as p:
+    with ThreadPoolExecutor(3) as p:
+        wet = p.submit(overture, "theme=base/type=water", ["is_intermittent", "geometry"], cells)
         land, seg = p.submit(public, cells), p.submit(overture, "theme=transportation/type=segment", ROWS, cells)
-        land, seg = land.result(), seg.result()
+        land, seg, wet = land.result(), seg.result(), wet.result()
     own, name = np.zeros(len(P), bool), [""] * len(P)
     at = collections.defaultdict(list)
     for i, (a, b, _) in enumerate(P):
@@ -222,6 +223,8 @@ def access(P, lines):
                 shapely.prepare(g)
                 for i in np.array(I)[shapely.contains_xy(g, P[I, 1], P[I, 0])]:
                     own[i], name[i] = True, name[i] or n
+    lakes = [g for g in (wkb.loads(g) for w, g in zip(wet["is_intermittent"].to_pylist(), wet["geometry"].to_pylist()) if not w) if shapely.get_dimensions(g) == 2]
+    own[np.unique(shapely.STRtree(lakes).query(shapely.points(P[:, 1], P[:, 0]), predicate="within")[0])] = False      # nobody stands in a lake or river
     R = []
     for s, c, n, ar, fl, g in zip(*[seg[k].to_pylist() for k in ROWS]):
         if s == "road" and c in ROAD | LANE and not private(str(ar) if ar else "") and not no_cars(ar):
