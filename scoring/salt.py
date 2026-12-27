@@ -2,6 +2,7 @@
 
     python salt.py AREA salt/AREA.json [PARK ...]      (run in the area's work folder, after prep.sh and
     python overture_big.py theme=base/type=water subtype,class,is_salt,names,geometry work/water)
+or run the workflow salt.yml, which leaves both on the branch shore/AREA.
 
 It also writes salt/AREA-PARK.gz, a map of the salt water around each park, for clicks on the 3D map (salt.js).
 
@@ -86,7 +87,13 @@ FRESH = [(-91.65, 29.35, -91.15, 29.75),               # Atchafalaya Bay
          (-72.8, 41.4, -72.35, 41.9),                  # Connecticut above Essex
          (-71.4, 42.75, -70.9, 42.9),                  # Merrimack above Newburyport
          (-70.0, 43.93, -69.7, 44.5),                  # Kennebec above Bath
-         (-68.95, 44.6, -68.6, 45.2)]                  # Penobscot above Bucksport
+         (-68.95, 44.6, -68.6, 45.2),                  # Penobscot above Bucksport
+         (-57.89, 48.9, -57.0, 49.35),                 # Humber River and Deer Lake, Newfoundland
+         (-60.8, 53.2, -60.0, 53.55),                  # Goose Bay, Labrador
+         (-74.6, 45.3, -70.65, 47.35),                 # St. Lawrence down to the end of the Orleans islands
+         (-71.6, 48.2, -70.3, 48.6),                   # upper Saguenay
+         (-123.12, 49.1, -121.5, 49.26),               # Fraser
+         (-130.0, 54.0, -128.5, 54.6)]                 # Skeena
 
 # Wide river mouths that are at least 5 parts per thousand salt most of the year. At 5 the water does nearly as much for a
 # vertical as the sea does. Mapped as rivers, so they are added here.
@@ -106,7 +113,24 @@ MOUTHS = [(-76.75, 37.15, -76.2, 37.85),               # York, lower Rappahannoc
           (-73.95, 40.98, -73.83, 41.2),               # Hudson at the Tappan Zee
           (-72.4, 41.25, -72.3, 41.33),                # mouth of the Connecticut
           (-72.13, 41.3, -72.06, 41.45),               # Thames at New London
-          (-70.9, 43.03, -70.68, 43.15)]               # Piscataqua at Portsmouth
+          (-70.9, 43.03, -70.68, 43.15),               # Piscataqua at Portsmouth
+          (-64.45, 45.95, -61.95, 47.1),               # Prince Edward Island
+          (-65.05, 46.2, -64.4, 46.9),                 # Richibucto, Bouctouche, Cocagne and Shediac
+          (-64.55, 44.2, -64.25, 44.37)]               # LaHave below Bridgewater
+
+
+def pieces(g, side=.25):
+    """A shape cut along a grid if it has very many corners, such as a whole gulf: the lookups below are then much faster."""
+    import shapely
+    if shapely.get_num_coordinates(g) < 5000:
+        return [g]
+    out, (w, s, e, n) = [g], g.bounds
+    for axis, a, b in (0, w, e), (1, s, n):            # columns first, then each column by rows
+        cuts = [side * i for i in range(math.floor(a / side), math.ceil(b / side))]
+        out = [shapely.clip_by_rect(p, *((c, -90, c + side, 90) if axis == 0 else (-180, c, 180, c + side))) for p in out for c in cuts
+               if p.bounds[axis] <= c + side and p.bounds[axis + 2] >= c]
+        out = [p for p in out if not p.is_empty and p.area]
+    return [q for p in out for q in shapely.get_parts(shapely.make_valid(p, method="structure", keep_collapsed=False)) if q.geom_type == "Polygon"]
 
 
 def salty(files):
@@ -115,36 +139,40 @@ def salty(files):
     are left out unless marked salt or in MOUTHS, so the upper ends of estuaries are not claimed."""
     import duckdb, shapely
     from shapely import wkb
-    rows = duckdb.connect().execute("select subtype,class,is_salt,coalesce(names.primary,''),geometry from read_parquet(?)", [files]).fetchall()
-    S, more = [], []
+    rows = duckdb.connect().execute("select subtype,class,is_salt,coalesce(names.primary,''),geometry from read_parquet(?) "
+                                    "where subtype='ocean' or is_salt or names.primary in (select unnest(?)) or is_salt is null and "
+                                    "class in ('river','basin','bay','lagoon','tidal_channel','strait','water')", [files, sorted(KNOWN)]).fetchall()
+    mouths, fresh = shapely.union_all([shapely.box(*b) for b in MOUTHS]), shapely.union_all([shapely.box(*b) for b in FRESH])
+    shapely.prepare(mouths)
+    near = mouths.bounds
+    S, more, own = [], [], []                          # own: which shape each piece of more came from
     for sub, cl, salt, name, g in rows:
         g = wkb.loads(bytes(g))
         if g.geom_type not in ("Polygon", "MultiPolygon"):
             continue
-        if sub == "ocean":
-            S.append(g)
-        elif name in KNOWN:
-            S.append(g)
+        if sub == "ocean" or name in KNOWN:
+            S += pieces(g)
         elif salt is None and cl in ("river", "basin"):
-            for box in MOUTHS:
-                if g.intersects(shapely.box(*box)):
-                    S.append(g.intersection(shapely.box(*box)))
+            if near[0] < g.bounds[2] and near[1] < g.bounds[3] and near[2] > g.bounds[0] and near[3] > g.bounds[1] and g.intersects(mouths):
+                S.append(g.intersection(mouths))
         elif salt or salt is None and cl in ("bay", "lagoon", "tidal_channel", "strait", "water") and "lake" not in name.lower():
-            more.append(g)
-    more, left = np.array(more, object), np.ones(len(more), bool)
+            cut = pieces(g)
+            own += [len(own)] * len(cut)
+            more += cut
+    more, own, left = np.array(more, object), np.array(own), np.ones(len(more), bool)
     last = np.array(S, object)
     for _ in range(3):                                 # ocean, a bay off it, and a smaller bay off that
         hit = np.unique(shapely.STRtree(more).query(last, "dwithin", .0002)[1])
-        hit = hit[left[hit]]
+        hit = np.flatnonzero(np.isin(own, own[hit]) & left)          # all of a shape, when any piece of it touches
         left[hit] = False
         last = more[hit]
         S += list(last)
         if not len(hit):
             break
-    for box in FRESH:
-        box = shapely.box(*box)
-        S = [g.difference(box) if g.intersects(box) else g for g in S]
-    return [g for g in S if not g.is_empty]
+    S = np.array(S, object)
+    cut = shapely.STRtree(S).query(fresh, "intersects")
+    S[cut] = shapely.difference(S[cut], fresh)
+    return S[~shapely.is_empty(S)].tolist()
 
 
 def raster(shapes, w, s, e, n):
@@ -293,6 +321,8 @@ if __name__ == "__main__":
     refs = [r for r, b in search.B.items() if b[1] is not None and not b[1].is_empty and len(near.query(b[1], "dwithin", NEAR / 90000))]
     if len(sys.argv) > 3:
         refs = [r for r in refs if r in sys.argv[3:]]
+    i, n = map(int, os.environ.get("SHARD", "0/1").split("/"))      # so several machines can share an area
+    refs = sorted(refs)[i::n]
     print(len(refs), "parks near salt water", flush=True)
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     with mp.get_context("fork").Pool(int(os.environ.get("POTA_CORES", os.cpu_count() or 4))) as p:
