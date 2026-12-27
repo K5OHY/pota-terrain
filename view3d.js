@@ -136,16 +136,26 @@ export async function open(box, o) {
     const P = {true: [], false: []}; for (const t of trails.data.trails) lay(P[t.track], t.line);
     [[true, 2.4, '#0a1218'], [false, 3.2, '#0a1218'], [true, 1.1, '#e3c08f'], [false, 1.6, '#ffe45c']].forEach(([track, width, color], i) => wire(laid, P[track], width, color, i + 1));
   };
-  /** The score at a place in tenths of a dB, or null: of a scored place on the road close by, else of the ground there. */
+  /** The score at a place in tenths of a dB, or null: of the ground there, blended between its points like the colors on the land, so that a road
+   * matches the ground it crosses. Where the ground has no score, of a scored place on the road close by. Those come from the quick formula, which is further off. */
   const scorer = () => {
     const far = Math.max(60, G ? (B[2] - B[0]) * 111320 * k / G.nx / 2 : 250), X = (B0[2] - B0[0]) * 111320 * k, Y = (B0[3] - B0[1]) * 111320, near = new Map();
     if (D?.n && o.dots) for (let i = 0; i < D.n; i++) { const x = D.x[i] / 65535 * X, y = D.y[i] / 65535 * Y, key = Math.floor(x / far) + ',' + Math.floor(y / far); (near.get(key) || near.set(key, []).get(key)).push([x, y, o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2]); }
+    const point = (i, j) => {
+      const q = i < 0 || j < 0 || i >= G.nx || j >= G.ny ? -1 : j * G.nx + i;
+      return q < 0 || (G.X || G.E)[q] === -128 ? null : G.X ? 5 * G.X[q] : o.target === 'e' ? G.E[q] : o.target === 'd' ? G.D[q] : (G.E[q] + G.D[q]) / 2;
+    };
+    const ground = (la, lo) => {
+      const [u, t] = put(lo, la); if (u < 0 || u > 1 || t < 0 || t > 1) return null;
+      const x = u * G.nx - .5, y = t * G.ny - .5, i = Math.floor(x), j = Math.floor(y); let all = 0, v = 0;
+      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const s = point(i + a, j + b), q = Math.abs(1 - a - x + i) * Math.abs(1 - b - y + j); if (s !== null) { v += q * s; all += q; } }
+      return all ? v / all : null;
+    };
     return (la, lo) => {
+      const g = G ? ground(la, lo) : null; if (g !== null) return g;
       const x = (lo - B0[0]) / (B0[2] - B0[0]) * X, y = (B0[3] - la) / (B0[3] - B0[1]) * Y, a = Math.floor(x / far), b = Math.floor(y / far); let best = far, v = null;
       if (near.size) for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of near.get(i + ',' + j) || []) { const m = Math.hypot(q[0] - x, q[1] - y); if (m < best) { best = m; v = q[2]; } }
-      if (v !== null || !G) return v;
-      const [u, t] = put(lo, la), i = Math.floor(u * G.nx), j = Math.floor(t * G.ny), q = i < 0 || j < 0 || i >= G.nx || j >= G.ny ? -1 : j * G.nx + i;
-      return q < 0 || (G.X || G.E)[q] === -128 ? null : G.X ? 5 * G.X[q] : o.target === 'e' ? G.E[q] : o.target === 'd' ? G.D[q] : (G.E[q] + G.D[q]) / 2;
+      return v;
     };
   };
   const colorRoads = () => {

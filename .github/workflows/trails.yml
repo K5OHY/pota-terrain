@@ -1,0 +1,38 @@
+# Score long trails that have no boundary (scoring/trail.py, trails in scoring/trails.json). Run it by hand; each trail lands on
+# trail/<id>, in t/. Copy the files to main and add each trail to t/trails.json.
+name: Score long trails
+on:
+  workflow_dispatch:
+    inputs:
+      trails: { description: "Trails as a list, such as [\"US-4562\",\"US-4556\"]", required: true }
+permissions:
+  contents: read
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 18          # GitHub runs 20 at once: leave room to put the site live
+      matrix:
+        trail: ${{ fromJSON(inputs.trails) }}
+    env:
+      R: ${{ matrix.trail }}
+    steps:
+      - run: '[[ "$R" =~ ^US-[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: scoring/requirements.txt }
+      - run: pip install -q -r scoring/requirements.txt
+      - run: which gfortran || (sudo apt-get update -q && sudo apt-get install -qy gfortran)
+      - run: scoring/engine.sh && scoring/fast/build.sh so
+      - run: mkdir -p /tmp/t && POTA_DEM=/tmp/dem POTA_SITE=/tmp/work python -u scoring/trail.py "$R" /tmp/t
+      - name: Save to the branch
+        run: |
+          rm /tmp/t/trails.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan new; git rm -rqf --ignore-unmatch .
+          mkdir -p t; cp /tmp/t/* t/; git add t; git commit -qm "Scores for $R from ${GITHUB_SHA::7}"
+          git push -qf origin "new:refs/heads/trail/$R"

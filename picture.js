@@ -99,8 +99,13 @@ const lines = url => once(url, async () => {
 
 /** The roads and trails of a view as {road: true, or false for a trail, line: [[latitude, longitude], ...]}. wide: as in picture. */
 export async function ways(url, wide) {
-  const all = await lines(url), {bb: [W, S, E, N], L} = all[wide ? all.length - 1 : 0];
-  return L.filter(l => l.kind).map(l => ({road: l.kind === 1, line: Array.from({length: l.xy.length / 2}, (_, i) => [N - l.xy[2 * i + 1] / GY * (N - S), W + l.xy[2 * i] / GX * (E - W)])}));
+  const all = await lines(url), read = ({bb: [W, S, E, N], L}) => L.filter(l => l.kind).map(l => ({road: l.kind === 1, line: Array.from({length: l.xy.length / 2}, (_, i) => [N - l.xy[2 * i + 1] / GY * (N - S), W + l.xy[2 * i] / GX * (E - W)])}));
+  const near = read(all[0]); if (!wide || all.length < 2) return near;
+  const far = read(all[all.length - 1]), long = l => l.reduce((s, {line}) => { for (let i = 1; i < line.length; i++) s += Math.hypot(line[i][0] - line[i - 1][0], (line[i][1] - line[i - 1][1]) * Math.cos(line[i][0] * Math.PI / 180)); return s; }, 0);
+  if (long(far) > .7 * long(near)) return far;
+  const [W, S, E, N] = all[0].bb, out = [];      // some very wide parks came without their small roads: the close-up has them, so it fills in its part
+  for (const {road, line} of far) { let run = []; for (const p of line) if (p[0] > S && p[0] < N && p[1] > W && p[1] < E) { if (run.length > 1) out.push({road, line: run}); run = []; } else run.push(p); if (run.length > 1) out.push({road, line: run}); }
+  return [...near, ...out];
 }
 
 const middle = (s, q) => s[Math.min(s.length - 1, Math.floor(q * s.length))];

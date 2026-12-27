@@ -103,6 +103,8 @@ Add `areas/<id>.json` and push a branch named `score/<id>`. The results land on 
 
 `scoring/ground.py` puts a grid of points over the whole park, roads or not, and scores each with the quick formula. Open water is left out. The 40 leading places, well apart, then race on the engine, followed by the ground around the winners, which gives "Best anywhere in the park". "Worst anywhere" is found the same way from 9 places. If a road or trail spot scores better, that one takes the label. The best spot anywhere is chosen for its terrain alone, so there may be no safe or legal way to reach it, and the page says so. In very large parks the grid points are far apart, so a better spot can sit between them.
 
+Roads and trails take the colors of the ground they cross. At 225 random road spots in 75 US parks, those were within 0.2 to 1 dB of the engine on average, and 1.5 dB in the very largest parks, where the grid points are over 250 m apart. The quick formula was off by 0.8 to 1.6 dB.
+
 Clicking the ground, or a labeled spot, in the 3D view opens a card with the score toward every region. It runs the engine itself at that exact point, in the browser, with the same five-point average as the labeled spots (`quick.js`, with tables from `scoring/tables.py`). The engine there is `scoring/fast/hfta.c`, a port of the OpenHFTA core to C that `scoring/fast/build.sh` compiles for browsers. On 1,920 spots from 80 map tiles around the country the port was within 0.3 dB of the original nine times out of ten. Browser clicks use a different copy of the elevation data, so on 136 labeled spots in nine states they were within 0.5 dB of the full score half the time and within 1.6 dB nine times out of ten. A labeled spot is the best of many, so clicks beside it usually read a little lower.
 
 The quick formula reads close to average nearly everywhere: good ground looks too poor and poor ground too good. So it only picks which places to try. `scoring/colors.py` then colors every park again with the C port of the engine, run at each grid point toward every target, and follows up the best points. It also tries every mapped road and trail spot (up to 9,000 in the largest parks) toward each DX region. Labels only move when the original engine confirms a better spot. In 22 areas checked this way, the best single-region spots gained 0.1 to 0.3 dB on average and up to 5.7 dB.
@@ -116,6 +118,12 @@ The long-haul score averages six regions, but the side of a hill that helps towa
 To make them: push `main` to `region/<area>` once `results/<area>` exists. They land on `regions/<area>`, and `python scoring/site.py regions <area> <folder>` puts them on the page as `r/<area>-<region>.json` (spots) and `q/<area>-<park>.gz` (colors).
 
 For the engine colors, push `main` to `colors/<area>` after both of those exist. The new colors and spots go back onto `shade/<area>` and `regions/<area>`.
+
+## Long trails
+
+The big national trails have no boundary, so `scoring/trail.py` follows the route itself, with a point every 100 m, and `trail.html` shows it. A point counts "by car" when a public road runs within 25 m of the route, bridges and tunnels left out, and "on foot" when the route there is on land the public owns outright (PAD-US). State trust land, tribal land, bases and closed land don't count. Everywhere else the line is gray. The C port of the engine scores every point, and each state's leaders go through the original engine, as in the parks.
+
+The weak spot is the line itself. Historic trails were mostly drawn from 1:100,000 scale maps, and POTA wants you within 100 feet of the trail. On the Old Spanish Trail, only 9 of the Park Service's 54 marked sites are within 100 feet of its own line. So the page says to look for trail signs. `scoring/trails.json` lists the trails and where each route comes from.
 
 ## Parks with the same name
 
