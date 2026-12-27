@@ -59,7 +59,7 @@ i.c{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
 <p style="margin-top:8px"><a href="./">Back to the park map</a></p></aside></main>
 <script src="lib/leaflet.js"></script>
 <script type="module">
-import {ESRI, KEY} from './picture.js?v=8';
+import {ESRI, KEY} from './picture.js?v=9';
 const LAB = 'https://hfta-lab.web.app/', $ = i => document.getElementById(i), esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const AIM = {EU: [50.1, 8.7], JA: [35.7, 139.7], SA: [-23.5, -46.6], AF: [-27, 25], OC: [-33.9, 151.2], AS: [20, 80], US: [39, -84]};
 const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'Washington, DC', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
