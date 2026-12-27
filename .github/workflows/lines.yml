@@ -10,6 +10,7 @@ on:
     inputs:
       areas: { type: string, required: true }
       from: { type: string, required: false, default: "" }
+      fresh: { type: boolean, required: false, default: false }   # new scores just landed on results/, so use those, not the site's
 permissions:
   contents: read
 concurrency:
@@ -44,10 +45,11 @@ jobs:
           path: run/${{ matrix.area }}/work/cpcad.pkl
           key: cpcad-${{ matrix.area }}-${{ hashFiles(format('areas/{0}.json', matrix.area)) }}
       - run: STEPS="parks roads" scoring/prep.sh ${{ matrix.area }}
-      - name: Get an area that isn't on the site yet from its results
-        env: { A: "${{ matrix.area }}" }
+      - name: Get an area that isn't on the site yet, or was just scored again, from its results
+        env: { A: "${{ matrix.area }}", FRESH: "${{ inputs.fresh }}" }
         run: |
-          if [ ! -f "$A.json" ]; then
+          if [ "$FRESH" = true ] || [ ! -f "$A.json" ]; then
+            rm -f "$A.json" g/"$A"-*.gz
             git fetch -q --depth 1 origin "results/$A"; git show "FETCH_HEAD:$A.json" > "$A.json"
             git fetch -q --depth 1 origin "shade/$A"; mkdir -p g /tmp/g; git archive FETCH_HEAD g | tar x -C /tmp
             for f in /tmp/g/*.gz; do cp "$f" "g/$A-$(basename "$f")"; done
