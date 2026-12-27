@@ -95,6 +95,12 @@ const lines = url => once(url, async () => {
   return out;
 });
 
+/** The roads and trails of a view as {road: true, or false for a trail, line: [[latitude, longitude], ...]}. wide: as in picture. */
+export async function ways(url, wide) {
+  const all = await lines(url), {bb: [W, S, E, N], L} = all[wide ? all.length - 1 : 0];
+  return L.filter(l => l.kind).map(l => ({road: l.kind === 1, line: Array.from({length: l.xy.length / 2}, (_, i) => [N - l.xy[2 * i + 1] / GY * (N - S), W + l.xy[2 * i] / GX * (E - W)])}));
+}
+
 const middle = (s, q) => s[Math.min(s.length - 1, Math.floor(q * s.length))];
 
 /** The land, shaded and colored by height. */
@@ -120,21 +126,25 @@ export async function picture(url, bb, width, wide, strict) {
   const nx = width / 2, ny = Math.round(nx * 460 / 720);
   const [all, H0] = await Promise.all([lines(url).catch(e => { if (strict) throw e; console.error(e); return []; }), wide ? null : heights(bb, nx, ny)]);
   const V = all[wide ? all.length - 1 : 0], box = V?.bb ?? bb, H = H0 ?? await heights(box, nx, ny);
-  const c = document.createElement('canvas'), k = width / GX; c.width = width; c.height = Math.round(width * 460 / 720);
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.lineJoin = g.lineCap = 'round';
-  g.drawImage(relief(H, nx, ny, box), 0, 0, c.width, c.height); if (!V) return c;
+  const k = width / GX, sheet = () => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = width; c.height = Math.round(width * 460 / 720);
+    g.imageSmoothingQuality = 'high'; g.lineJoin = g.lineCap = 'round'; g.drawImage(relief(H, nx, ny, box), 0, 0, c.width, c.height); return [c, g];
+  }, [c, g] = sheet(); if (!V) return c;
   const path = kind => {
     const P = new Path2D(); for (const l of V.L) if (l.kind === kind) for (let i = 0; i < l.xy.length; i += 2) P[i ? 'lineTo' : 'moveTo'](l.xy[i] * k, l.xy[i + 1] * k); return P;
   };
   const one = width / 720, far = box[2] - box[0] > .8, edge = path(0), out = path(0); out.rect(0, 0, c.width, c.height);
-  g.fillStyle = 'rgba(14,21,28,.5)'; g.fill(out, 'evenodd');                                         // the land outside is dimmer
+  const dim = g => { g.fillStyle = 'rgba(14,21,28,.5)'; g.fill(out, 'evenodd'); }; dim(g);              // the land outside is dimmer
   const roads = path(1), trails = path(2);
   let ink = 0; for (const l of V.L) if (l.kind === 1) for (let i = 2; i < l.xy.length; i += 2) ink += Math.hypot(l.xy[i] - l.xy[i - 2], l.xy[i + 1] - l.xy[i - 1]);
   const thin = Math.min(1, Math.max(far ? .2 : .28, (far ? .06 : .1) / (ink * GX / 720 * 1.6 / GX / GY || .01)));                // a city's streets would run together into a white sheet: finer and fainter there
-  c.lines = g => {                               // on their own as well, to go over the score colors
+  c.plain = () => { const [c, g] = sheet(); dim(g); return c; };      // the land without its lines
+  c.lines = (g, only) => {                       // on their own as well, to go over the score colors. only: just the boundary
     g.lineJoin = g.lineCap = 'round';
-    g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(trails);
-    g.strokeStyle = `rgba(225,230,232,${.35 + .65 * thin})`; g.lineWidth = one * (far ? 1 : 1.6) * thin; g.stroke(roads);
+    if (!only) {
+      g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(trails);
+      g.strokeStyle = `rgba(225,230,232,${.35 + .65 * thin})`; g.lineWidth = one * (far ? 1 : 1.6) * thin; g.stroke(roads);
+    }
     g.strokeStyle = 'rgb(94,200,216)'; g.lineWidth = 2 * one; g.stroke(edge);
   };
   c.lines(g);
