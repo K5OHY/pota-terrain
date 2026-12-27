@@ -1,10 +1,13 @@
 // 3D view of one park: elevation from the public AWS terrain tiles, draped with the park's own picture,
-// with its best spots, the spots to avoid, and dots colored by score along the roads and trails.
+// with its best spots, the spots to avoid, and its roads and trails colored by score.
 import * as T from './lib/three.module.min.js';
 import {OrbitControls} from './lib/OrbitControls.js';
+import {LineSegments2} from './lib/LineSegments2.js';
+import {LineSegmentsGeometry} from './lib/LineSegmentsGeometry.js';
+import {LineMaterial} from './lib/LineMaterial.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js?v=3';
-import {heights, picture, photo, photoAbroad, setCanada} from './picture.js?v=5';
+import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=6';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
@@ -82,15 +85,13 @@ export async function open(box, o) {
   const c = document.createElement('canvas'); let tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   let sky = null, colored = true;                // sky: the satellite photo, while that is the look
   let trails = null, board = null;               // trails, camps and peaks (trails.js), while they are shown
-  const paint = (on = colored) => {             // the park's picture, with the ground scores over it
-    paint0(on); if (trails) trails.m.draw(c.getContext('2d'), trails.data, (a, l) => { const [x, y] = put(l, a); return [x * c.width, y * c.height]; }, c.width / 560);
-  };
-  const paint0 = on => {
-    colored = on;
+  let scored = !G, roads = null, bare = null;    // scored: roads and trails are colored by score; roads: their lines; bare: the land without them
+  const paint = (on = colored) => {             // the park's picture, with the ground scores over it. Roads and trails are lines on the land instead (colorRoads), unless they didn't load
+    colored = on; const only = !!roads, page = only && sheet.plain ? bare ??= sheet.plain() : sheet;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
-    if (sky) { g.drawImage(sky, 0, 0, c.width, c.height); if (on && tint) { g.globalAlpha = .5; g.drawImage(tint, 0, 0, c.width, c.height); } g.globalAlpha = .8; sheet.lines?.(g); g.globalAlpha = 1; return; }
-    g.drawImage(sheet, 0, 0, c.width, c.height);
-    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g); g.globalAlpha = 1; }
+    if (sky) { g.drawImage(sky, 0, 0, c.width, c.height); if (on && tint) { g.globalAlpha = .5; g.drawImage(tint, 0, 0, c.width, c.height); } g.globalAlpha = .8; sheet.lines?.(g, only); g.globalAlpha = 1; return; }
+    g.drawImage(page, 0, 0, c.width, c.height); if (only) sheet.lines?.(g, true);
+    if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g, only); g.globalAlpha = 1; }
   };
   const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
   paint(true);
@@ -98,7 +99,7 @@ export async function open(box, o) {
   const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
   const geo = new T.PlaneGeometry(w, dep, NX - 1, NY - 1); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
   for (let i = 0; i < P.count; i++) P.setY(i, (H[i] - lo) * unit); geo.computeVertexNormals();
-  land.add(new T.Mesh(geo, new T.MeshLambertMaterial({map: tex})));
+  land.add(new T.Mesh(geo, new T.MeshLambertMaterial({map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2})));
   const fine = geo.index, step = COARSE[NX], few = []; let coarse = fine;
   if (step) {                                   // the same points and shading, fewer triangles
     for (let j = 0; j < NY - 1; j += step) for (let i = 0; i < NX - 1; i += step) { const a = j * NX + i, b = a + step * NX; few.push(a, b, a + step, b, b + step, a + step); }
@@ -110,18 +111,65 @@ export async function open(box, o) {
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(side, 3)); sg.setIndex(ix);
   land.add(new T.Mesh(sg, new T.MeshBasicMaterial({color: '#1d2a35', side: T.DoubleSide})));
 
-  let pts = null, dotsOn = !G, ex = 1; const dotScale = box.clientHeight / box.clientWidth;      // a narrow screen starts farther back
-  const dotted = () => {                          // the colored dots; there are none for a single DX region
-    if (pts) { land.remove(pts); pts.geometry.dispose(); pts.material.map.dispose(); pts.material.dispose(); pts = null; }
-    if (!D?.n || !o.dots) return;
-    const pos = new Float32Array(D.n * 3), col = new Float32Array(D.n * 3), q = new T.Color();
-    for (let i = 0; i < D.n; i++) {
-      const [x, y] = put(B0[0] + D.x[i] / 65535 * (B0[2] - B0[0]), B0[3] - D.y[i] / 65535 * (B0[3] - B0[1])), v = (o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2) / 10;
-      pos.set([(x - .5) * w, at(x, y), (y - .5) * dep], 3 * i); q.setStyle(o.color(v)); col.set([q.r, q.g, q.b], 3 * i);
+  let ex = 1;
+  let laid = [], tints = [];                     // the trails, and the colored roads and trails, on the land
+  const cell = Math.max(w / (NX - 1), dep / (NY - 1));
+  const lay = (to, line) => {                    // a line on the land, added to `to` as pairs of points
+    let last = null, x0, y0;
+    const step = (x, y) => { const p = x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [(x - .5) * w, at(x, y), (y - .5) * dep] : null; if (p && last) to.push(...last, ...p); last = p; };
+    line.forEach(([la, lo], i) => {
+      const [x, y] = put(lo, la), n = i ? Math.min(400, Math.max(1, Math.ceil(Math.hypot((x - x0) * w, (y - y0) * dep) / cell))) : 1;
+      for (let j = i ? 1 : n; j <= n; j++) step(i ? x0 + (x - x0) * j / n : x, i ? y0 + (y - y0) * j / n : y);
+      x0 = x; y0 = y;
+    });
+    return to;
+  };
+  let fineness = 1;                              // under 1 where the roads are so dense that they would run together
+  const wire = (into, pts, width, color, order, opacity = 1) => {      // as thin close up as far away
+    if (!pts.length) return; if (into === tints) { width *= .5 + .5 * fineness; if (opacity < 1) opacity *= fineness; } if (box.clientWidth < 600) width *= .65;
+    const l = new LineSegments2(new LineSegmentsGeometry().setPositions(pts), new LineMaterial({color, linewidth: width, opacity, transparent: true, depthWrite: false, fog: true}));
+    l.renderOrder = order; l.frustumCulled = false; l.position.y = .06 / ex; land.add(l); into.push(l);
+  };
+  const unwire = list => { for (const l of list.splice(0)) { land.remove(l); l.geometry.dispose(); l.material.dispose(); } };
+  const trailed = () => {                        // trails in their own colors; while roads and trails are scored, those colors stand in for them
+    unwire(laid); if (!trails || scored) return;
+    const P = {true: [], false: []}; for (const t of trails.data.trails) lay(P[t.track], t.line);
+    [[true, 2.4, '#0a1218'], [false, 3.2, '#0a1218'], [true, 1.1, '#e3c08f'], [false, 1.6, '#ffe45c']].forEach(([track, width, color], i) => wire(laid, P[track], width, color, i + 1));
+  };
+  /** The score at a place in tenths of a dB, or null: of a scored place on the road close by, else of the ground there. */
+  const scorer = () => {
+    const far = Math.max(60, G ? (B[2] - B[0]) * 111320 * k / G.nx / 2 : 250), X = (B0[2] - B0[0]) * 111320 * k, Y = (B0[3] - B0[1]) * 111320, near = new Map();
+    if (D?.n && o.dots) for (let i = 0; i < D.n; i++) { const x = D.x[i] / 65535 * X, y = D.y[i] / 65535 * Y, key = Math.floor(x / far) + ',' + Math.floor(y / far); (near.get(key) || near.set(key, []).get(key)).push([x, y, o.target === 'e' ? D.e[i] : o.target === 'd' ? D.d[i] : (D.e[i] + D.d[i]) / 2]); }
+    return (la, lo) => {
+      const x = (lo - B0[0]) / (B0[2] - B0[0]) * X, y = (B0[3] - la) / (B0[3] - B0[1]) * Y, a = Math.floor(x / far), b = Math.floor(y / far); let best = far, v = null;
+      if (near.size) for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of near.get(i + ',' + j) || []) { const m = Math.hypot(q[0] - x, q[1] - y); if (m < best) { best = m; v = q[2]; } }
+      if (v !== null || !G) return v;
+      const [u, t] = put(lo, la), i = Math.floor(u * G.nx), j = Math.floor(t * G.ny), q = i < 0 || j < 0 || i >= G.nx || j >= G.ny ? -1 : j * G.nx + i;
+      return q < 0 || (G.X || G.E)[q] === -128 ? null : G.X ? 5 * G.X[q] : o.target === 'e' ? G.E[q] : o.target === 'd' ? G.D[q] : (G.E[q] + G.D[q]) / 2;
+    };
+  };
+  const colorRoads = () => {
+    unwire(tints); if (!roads) return;
+    if (!scored) {                               // plain: roads white, trails gray unless the trail map is shown
+      const P = {true: [], false: []}; for (const q of roads) if (q.road || !trails) lay(P[q.road], q.line);
+      wire(tints, P.false, 1.2, '#96a596', 0, .9); wire(tints, P.true, 1.5, '#e1e6e8', 0, .8); return;
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
-    const dot = document.createElement('canvas'); dot.width = dot.height = 32; const h = dot.getContext('2d'); h.fillStyle = '#fff'; h.beginPath(); h.arc(16, 16, 14, 0, 7); h.fill();
-    pts = new T.Points(g, new T.PointsMaterial({size: 1.15 * Math.max(1, dotScale), map: new T.CanvasTexture(dot), alphaTest: .5, vertexColors: true})); pts.position.y = .25 / ex; pts.visible = dotsOn; land.add(pts);
+    const v = scorer(), step = Math.max(30, wide / 1500), bands = new Map(), ky = 111320, kx = ky * k;
+    for (const {line} of roads) {
+      let now, run = null;
+      const add = (la, lo) => {
+        const s = v(la, lo), b = s === null ? null : Math.round(s / 10); run?.push([la, lo]);      // the last piece reaches to here
+        if (b !== now) { now = b; run = [[la, lo]]; (bands.get(b) || bands.set(b, []).get(b)).push(run); }
+      };
+      line.forEach(([la, lo], i) => {
+        if (!i) return add(la, lo);
+        const [a, c] = line[i - 1], n = Math.min(400, Math.max(1, Math.ceil(Math.hypot((la - a) * ky, (lo - c) * kx) / step)));
+        for (let j = 1; j <= n; j++) add(a + (la - a) * j / n, c + (lo - c) * j / n);
+      });
+    }
+    const P = [...bands].map(([b, list]) => [b, list.reduce(lay, [])]);
+    for (const [b, pts] of P) if (b === null) wire(tints, pts, 1.2, '#cfd8dd', 10, .55); else wire(tints, pts, 5, '#0a1218', 11);
+    for (const [b, pts] of P) if (b !== null) wire(tints, pts, 3, o.color(b), 12);
   };
 
   const pinned = () => {
@@ -143,8 +191,7 @@ export async function open(box, o) {
     return {g, el, y0, p};
   }, marks = pins.map(mark);
   let due = 3; const redraw = () => { due = 3; };      // frames still to draw though the view stands still
-  dotted();
-  let high = []; const height = v => { redraw(); ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; if (pts) pts.position.y = .25 / v; for (const a of high) a.rise(v); };
+  let high = []; const height = v => { redraw(); ex = v; land.scale.y = v; for (const m of marks) m.g.position.y = m.y0 * v + .15; for (const l of [...laid, ...tints]) l.position.y = .06 / v; for (const a of high) a.rise(v); };
   height(auto);
   const tall = (hi - lo) * unit * auto, fov = box.clientWidth < box.clientHeight ? 60 : 42;      // start with the whole block in view
   const far = (w / 2) / (Math.tan(fov * Math.PI / 360) * Math.max(.4, box.clientWidth / box.clientHeight)) * 1.02 + dep * .2 + tall * .5;
@@ -294,11 +341,14 @@ export async function open(box, o) {
   let aimed = 0; const target = async more => {     // score toward somewhere else, with the camera and the clicked spot left as they are
     if (!spot) turnNo++; const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
     if (G && !g) throw new Error(next.ground);
-    o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; dotted();
+    o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; colorRoads();
     for (const m of marks.splice(0)) if (m !== here) gone(m);
     pins = pinned(); marks.push(...pins.map(mark)); if (here) { marks.push(here); if (!spot?.wait) here.el.textContent = say(spot?.r ? spot : null); here.wide = 0; }
     for (const a of aims) gone(a); aims = high = arrows(); height(ex); if (spot) o.click?.(spot); return true;
   };
+  roads = o.lines && await ways(o.lines, !!G?.own).catch(e => (console.error(e), null)); if (roads) {
+    let far = 0; for (const {line} of roads) line.forEach(([a, l], i) => { if (i) far += Math.hypot((l - line[i - 1][1]) / (B[2] - B[0]) * w, (a - line[i - 1][0]) / (B[3] - B[1]) * dep); });
+    fineness = Math.min(1, Math.max(.3, .35 * w * dep / far)); paint(); tex.needsUpdate = true; colorRoads(); redraw(); }
   let picks = 0; const night = scene.background, fogs = [scene.fog.near, scene.fog.far];
   // USGS has no photo of the open sea, only white or black there: fill that with the color of the water around it.
   // Some small islands have none either, and those keep the drawn land. (Not in Alaska, where white is snow.)
@@ -323,7 +373,7 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get dots() { return !!pts; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, box: B,
-    trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); paint(); tex.needsUpdate = true; redraw(); },
-    show: on => { redraw(); dotsOn = on; if (pts) pts.visible = on; }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, box: B,
+    trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); trailed(); colorRoads(); redraw(); },
+    show: on => { scored = on; paint(); tex.needsUpdate = true; trailed(); colorRoads(); redraw(); }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
