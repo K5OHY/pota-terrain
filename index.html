@@ -373,8 +373,8 @@ $('v3t').innerHTML=`${esc(p.n)} <span>${p.id}</span>`;stats(p);said3();msg.textC
 try{const[m,z]=await Promise.all([import('./view3d.js'+fresh),import('./azimap.js'+fresh)]);if(n!==ask)return;const v=await m.open(box,{park:p,abroad:!!AREA[p.ar].abroad,canada:!!AREA[p.ar].canada,lines:lines(p),...toward3(p,z),keep:$('v3').querySelector(small.matches?'.globe':'.comp'),foot:$('v3').querySelector('.ctl'),color:mix,db:f,turn,click:here3,ground:p.src==="pin"?null:`g/${p.ar}-${p.id}.gz`});if(n!==ask)return v.free();
 V=v;msg.textContent='';$('v3o').disabled=$('v3to').disabled=false;if(v.bare)$('v3s').textContent+=' The boundary and roads didn\'t load this time.';$('v3l').hidden=!v.roads;$('v3d').checked=!v.ground;$('v3m').hidden=!v.ground;$('v3g').checked=true;$('v3k').hidden=!v.satellite;trails3(!!mine.trails);$('v3y').checked=false;const h=$('v3h');h.value=v.auto;$('v3x').textContent=(+h.value).toFixed(1)+'×';
 if(v.ground&&mine.tint===false){$('v3g').checked=false;v.tint(false)}if(v.ground&&v.roads&&mine.roads)roads3(true);if(v.satellite&&mine.photo){$('v3y').checked=true;photo(true)}}catch(e){console.error(e);if(n===ask)msg.textContent='The 3D view didn\'t load. It needs WebGL and a connection to the elevation server.'}};
-/** Roads and trails colored by score. The land's own colors step aside for them, and can be switched back on. */
-const roads3=on=>{$('v3d').checked=on;V?.show(on);if(V?.ground){const land=!on&&mine.tint!==false;$('v3g').checked=land;V.tint(land)}};
+/** Roads and trails colored by score. The land's own colors have their own box, and stay as they are. */
+const roads3=on=>{$('v3d').checked=on;V?.show(on)};
 $('v3to').innerHTML=Object.entries({e:'US population',d:'Long-haul DX',b:'US and DX',...REG}).map(([k,v])=>`<option value="${k}">Score: ${v}</option>`).join('');
 /** Another target without leaving the 3D view: the page behind follows, and the camera and the clicked spot stay. */
 let to3=0;$('v3to').onchange=async e=>{const v=V,n=++to3,msg=$('v3').querySelector('.msg');if(!v)return;S.t=e.target.value;remember({t:S.t});msg.textContent='Loading the scores…';
