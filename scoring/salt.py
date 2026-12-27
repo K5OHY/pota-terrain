@@ -90,7 +90,7 @@ FRESH = [(-91.65, 29.35, -91.15, 29.75),               # Atchafalaya Bay
          (-68.95, 44.6, -68.6, 45.2),                  # Penobscot above Bucksport
          (-57.89, 48.9, -57.0, 49.35),                 # Humber River and Deer Lake, Newfoundland
          (-60.8, 53.2, -60.0, 53.55),                  # Goose Bay, Labrador
-         (-74.6, 45.3, -70.65, 47.35),                 # St. Lawrence down to the end of the Orleans islands
+         (-74.6, 45.3, -70.42, 47.35),                 # St. Lawrence above L'Islet
          (-71.6, 48.2, -70.3, 48.6),                   # upper Saguenay
          (-123.12, 49.1, -121.5, 49.26),               # Fraser
          (-130.0, 54.0, -128.5, 54.6)]                 # Skeena
