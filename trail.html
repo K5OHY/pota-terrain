@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long trails | POTA Terrain</title>
+<meta name="description" content="The best spots for HF along the long POTA trails, such as the Old Spanish National Historic Trail, state by state.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315202a'/%3E%3Cpath d='M3 25l9-15 6 9 4-5 7 11z' fill='%23f0a63a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#0e151c;--card:#15202a;--line:#24323f;--line2:#33475a;--ink:#e6edf2;--mute:#9fb0bf;--amber:#f0a63a;--teal:#5ec8d8;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+a{color:var(--amber)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}[hidden]{display:none!important}
+header{padding:12px max(16px,2vw);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+h1{font-size:clamp(19px,2.2vw,26px);line-height:1.15;margin:0;letter-spacing:-.3px}h1 small{font:600 14px var(--mono);color:var(--amber);letter-spacing:0;white-space:nowrap}
+header>div:first-child{flex:1 1 300px;align-self:center}p{margin:0;color:var(--mute);font-size:14px}
+label{display:grid;gap:3px;color:var(--mute);font-size:13px}
+select,button.b{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;height:44px;padding:0 10px;cursor:pointer;max-width:100%}
+.seg{display:flex;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;color:var(--mute);background:none;border:0;border-radius:6px;padding:0 11px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1a1206}
+main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
+#map{flex:1;background:#101c26;font:inherit;z-index:0}
+aside{flex:0 0 370px;overflow:auto;border-left:1px solid var(--line);padding:12px 14px 20px}
+aside h2{font-size:16px;margin:0 0 2px}
+#list{list-style:none;margin:8px 0 0;padding:0}
+#list button{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;padding:9px 4px;cursor:pointer}
+#list button:hover,#list button[aria-current=true]{background:var(--card)}
+#list span{flex:1;line-height:1.3;overflow-wrap:anywhere}#list small{display:block;color:var(--mute);font-size:13px}#list b{font:600 14px var(--mono);white-space:nowrap}
+i.c{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+#card{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:12px;margin-bottom:14px}
+#card h2{display:flex;justify-content:space-between;gap:8px}#card h2 b{font:600 19px var(--mono);white-space:nowrap}
+#card dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;margin:8px 0;font-size:14px}#card dt{color:var(--mute)}#card dd{margin:0;font:500 13.5px var(--mono);text-align:end}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.go a{background:var(--amber);color:#1a1206;font-weight:700;text-decoration:none;border-radius:8px;min-height:42px;padding:0 14px;display:inline-flex;align-items:center;font-size:14.5px}
+.warn{border-left:3px solid var(--amber);padding-left:10px;margin:12px 0 0;font-size:13.5px}
+.key{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--mute);margin-top:8px}.key i{flex:1;height:8px;border-radius:4px}
+.leaflet-container .leaflet-control-attribution{background:#0e151cd9;color:var(--mute);font-size:11px}.leaflet-container .leaflet-control-attribution a{color:#c6d3dd}
+.dim .leaflet-tile-pane{filter:brightness(.62) saturate(.7)}
+.pt b{position:absolute;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap;font:600 12.5px Inter,sans-serif;border-radius:6px;padding:3px 8px;background:var(--amber);color:#1a1206;box-shadow:0 1px 4px #000}
+.pt::after{content:"";position:absolute;left:-6px;top:-8px;border:6px solid transparent;border-top:8px solid var(--amber);border-bottom:0}
+@media(max-width:800px){body{height:auto;min-height:100dvh}main{flex-direction:column}#map{flex:none;height:52dvh}aside{flex:none;border-left:0;border-top:1px solid var(--line);overflow:visible}header label{flex:1 1 130px}select{width:100%}}
+</style></head><body>
+<div id="k5ohy-bar" data-app="pota" style="height:40px;flex:none;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
+<script async src="https://k5ohy.github.io/bar.js"></script>
+<header><div><h1 id="n">Long trails</h1><p id="s" role="status">Loading the trail…</p></div>
+<label id="pickl">Trail<select id="pick"></select></label>
+<label>Score<select id="to"><option value="b">US and DX</option><option value="e">US population</option><option value="d">All DX</option><option value="EU">Europe</option><option value="JA">Japan</option><option value="SA">South America</option><option value="AF">Southern Africa</option><option value="OC">Australia/Pacific</option><option value="AS">South Asia</option></select></label>
+<label>State<select id="st"></select></label>
+<div class="seg" id="how" role="group" aria-label="How you get there"><button data-v="car">By car</button><button data-v="foot">On foot</button></div>
+<div class="seg" id="lay" role="group" aria-label="Map background"><button data-v="map">Map</button><button data-v="sat">Satellite</button><button data-v="hills">Hills</button></div></header>
+<main><div id="map" role="application" aria-label="Map of the trail, colored by score. Tap the line to see the score there."></div>
+<aside><section id="card" hidden aria-live="polite"></section>
+<h2 id="lt">Best spots</h2><p id="lp"></p>
+<ol id="list"></ol>
+<p style="margin-top:12px"><button class="b" id="me">Nearest to me</button></p>
+<div class="key"><span>−12</span><i id="ramp"></i><span>+7 dB</span></div>
+<p style="margin-top:4px">Compared with flat ground, 20 m, dipole at 30 ft. Gray line: no public road or public land there.</p>
+<p class="warn"><strong>Check before you go.</strong> POTA wants you on public property within 100 feet of the trail. This is the official route, but <span id="exact"></span>. Look for trail signs, and make sure you can park there. Dirt tracks can need a high-clearance car.</p>
+<p style="margin-top:12px;font-size:13px" id="src"></p>
+<p style="margin-top:8px"><a href="./">Back to the park map</a></p></aside></main>
+<script src="lib/leaflet.js"></script>
+<script type="module">
+import {ESRI, KEY} from './picture.js?v=7';
+const LAB = 'https://hfta-lab.web.app/', $ = i => document.getElementById(i), esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const AIM = {EU: [50.1, 8.7], JA: [35.7, 139.7], SA: [-23.5, -46.6], AF: [-27, 25], OC: [-33.9, 151.2], AS: [20, 80], US: [39, -84]};
+const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'Washington, DC', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
+const RAMP = [[-12, 194, 47, 78], [-6, 138, 90, 120], [0, 92, 116, 136], [2, 94, 200, 216], [4.5, 240, 208, 96], [7, 255, 138, 58]];      // as on the main page
+const color = v => { v = Math.max(-12, Math.min(7, v)); let i = 0; while (i < 4 && v > RAMP[i + 1][0]) i++; const a = RAMP[i], b = RAMP[i + 1], k = (v - a[0]) / (b[0] - a[0]); return `rgb(${[1, 2, 3].map(j => Math.round(a[j] + (b[j] - a[j]) * k))})`; };
+const dB = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+$('ramp').style.background = `linear-gradient(90deg,${RAMP.map(r => `rgb(${r.slice(1)}) ${(r[0] + 12) / 19 * 100}%`)})`;
+const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const LAYERS = {
+  map: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: osm}),
+  sat: () => L.tileLayer(`${ESRI}/{z}/{y}/{x}?token=${KEY}`, {maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com/">Esri</a>. Photo: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community'}),
+  hills: () => L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 19, maxNativeZoom: 17, attribution: `© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), ${osm}`}),
+};
+const map = L.map('map', {preferCanvas: true}).setView([38, -100], 4), ink = L.canvas({padding: .3, tolerance: 8});
+map.attributionControl.setPrefix(false);
+const S = {id: '', to: 'b', st: '', how: 'car', me: null}, saved = (() => { try { return JSON.parse(localStorage.getItem('trail') || '{}'); } catch { return {}; } })();
+for (const k of ['to', 'how']) if (saved[k]) S[k] = saved[k];
+if (![...$('to').options].some(o => o.value === S.to)) S.to = 'b';
+if (!['car', 'foot'].includes(S.how)) S.how = 'car';
+const keep = () => { try { localStorage.setItem('trail', JSON.stringify({to: S.to, how: S.how})); } catch {} };
+let base, T = null, way = null, dots = null, pin = null, chosen = null, trails = [];
+const press = (box, v) => { for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === v); };
+const layer = v => { base?.remove(); base = LAYERS[v]().addTo(map); $('map').classList.toggle('dim', v !== 'sat'); press('lay', v); };
+$('lay').onclick = e => { if (e.target.dataset.v) layer(e.target.dataset.v); };
+
+/** The line, as scoring/trail.py wrote it: runs of points with a kind (2 by car, 1 on foot, 0 neither) and half dB per target. */
+async function line(id) {
+  const r = await fetch(`t/${id}.gz`); if (!r.ok) throw new Error('trail');
+  const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [n, m] = new Uint32Array(b, 0, 2), u = new Uint8Array(b, 8, m);
+  let p = 0; const next = () => { let s = 0, k = 1, c; do { c = u[p++]; s += (c & 127) * k; k *= 128; } while (c > 127); return s; }, step = () => { const z = next(); return z & 1 ? -(z + 1) / 2 : z / 2; };
+  const runs = Array.from({length: next()}, next), at = []; let a = 0, o = 0;
+  for (let i = 0; i < n; i++) { a += step(); o += step(); at.push([a / 1e5, o / 1e5]); }
+  return {n, runs, at, kind: new Int8Array(b, 8 + m, n), v: j => new Int8Array(b, 8 + m + n * (j + 1), n)};
+}
+const col = () => T.t.indexOf(S.to), name = s => STATE[s] || s;
+
+function draw() {
+  way?.remove(); way = L.layerGroup().addTo(map);
+  const v = T.line.v(col()), {at, kind, runs} = T.line, sets = new Map(); let i = 0;
+  for (const n of runs) {
+    let now, run = null;
+    for (const end = i + n; i < end; i++) {
+      const open = S.how === 'car' ? kind[i] === 2 : kind[i] > 0, k = open && v[i] !== -128 ? Math.round(v[i] / 2) : 'no';
+      run?.push(at[i]);
+      if (k !== now) { now = k; run = [at[i]]; (sets.get(k) || sets.set(k, []).get(k)).push(run); }
+    }
+  }
+  const add = (k, o) => L.polyline(sets.get(k), {renderer: ink, interactive: false, smoothFactor: .6, ...o}).addTo(way);
+  if (sets.has('no')) add('no', {color: '#0a1218', weight: 4, opacity: .7}), add('no', {color: '#93a3b1', weight: 1.6, opacity: .9});
+  const K = [...sets.keys()].filter(k => k !== 'no').sort((a, b) => a - b);
+  for (const k of K) add(k, {color: '#0a1218', weight: 7});
+  for (const k of K) add(k, {color: color(k), weight: 4.5});
+}
+const far = (a, b) => L.latLng(a[0], a[1]).distanceTo(b) / 1609.34;
+const spots = () => {
+  const j = col() + 7, L = [];
+  for (const [s, o] of Object.entries(T.states)) if (!S.st || S.st === s) for (const q of o.spots) if (q[2] === S.how) L.push({s, q, v: q[j]});
+  L.sort((a, b) => S.me ? far(a.q, S.me) - far(b.q, S.me) : b.v - a.v);
+  return L.slice(0, S.st ? 10 : 15);
+};
+const road = q => q[2] === 'car' ? q[4] || {track: 'Dirt track', service: 'Service road'}[q[3]] || 'Unnamed road' : 'On the route, on foot';
+function list() {
+  const all = spots(), km = (S.st ? [T.states[S.st]] : Object.values(T.states)).reduce((s, o) => o.km.map((x, i) => x + s[i]), [0, 0, 0]);
+  $('lt').textContent = `${S.me ? 'Nearest good spots' : 'Best spots'} ${S.how === 'car' ? 'by car' : 'on foot'}${S.st ? ` in ${name(S.st)}` : ''}`;
+  const mi = x => Math.round(x * .621371).toLocaleString('en-US');
+  $('lp').textContent = S.how === 'car' ? `About ${mi(km[0])} miles of the route here run at a public road, out of ${mi(km[0] + km[1] + km[2])}.` : `About ${mi(km[0] + km[1])} miles of the route here are on public land or at a public road, out of ${mi(km[0] + km[1] + km[2])}.`;
+  $('list').innerHTML = all.map(({s, q, v}, i) => `<li><button data-i="${i}"><i class="c" style="--c:${color(v)}"></i><span>${esc(road(q))}<small>${esc([name(s), q[5]].filter(Boolean).join(', '))}${S.me ? `, ${Math.round(far(q, S.me)).toLocaleString('en-US')} miles away` : ''}</small></span><b>${dB(v)}</b></button></li>`).join('') || '<li><p>No spots like that in this state.</p></li>';
+  dots?.remove(); dots = L.layerGroup().addTo(map);
+  all.slice().reverse().forEach(x => L.circleMarker([x.q[0], x.q[1]], {radius: 7, color: '#0a1218', weight: 2, fillColor: color(x.v), fillOpacity: 1, bubblingMouseEvents: false}).addTo(dots).bindTooltip(`${dB(x.v)} dB`).on('click', () => choose(x, false)));
+  $('list').onclick = e => { const b = e.target.closest('button'); if (b) choose(all[+b.dataset.i], true); };
+}
+const bearing = (la, lo, a, o) => { const k = Math.PI / 180, p = la * k, q = a * k, l = (o - lo) * k; return Math.round(Math.atan2(Math.sin(l) * Math.cos(q), Math.cos(p) * Math.sin(q) - Math.sin(p) * Math.cos(q) * Math.cos(l)) / k + 360) % 360; };
+const SHORT = {e: 'US', d: 'All DX', EU: 'Europe', JA: 'Japan', SA: 'S America', AF: 'S Africa', OC: 'Australia', AS: 'S Asia'};
+/** Show one spot: a listed one, or a place on the line, whose scores are the colors' (about). */
+function choose({s, q, about}, zoom) {
+  chosen = {s, q, about};
+  const v = q.slice(7), [a, o] = q, r = AIM[S.to] ? S.to : S.to === 'd' ? 'EU' : 'US', deg = bearing(a, o, ...AIM[r]), lab = `${LAB}#lat=${a}&lon=${o}&brg=${deg}&ant=dipole&band=20m&h=30&region=${r}${/US|AS/.test(r) ? '' : '&to=' + r}`;
+  pin?.remove(); const b = document.createElement('b'); b.textContent = `${dB(v[col()])} dB`;
+  pin = L.marker([a, o], {icon: L.divIcon({className: 'pt', html: b, iconSize: [0, 0]}), interactive: false, keyboard: false}).addTo(map);
+  $('card').hidden = false;
+  $('card').innerHTML = `<h2><span>${esc(road(q))}</span><b style="color:${color(v[col()])}">${about ? '≈' : ''}${dB(v[col()])} dB</b></h2><p>${esc([q[5], name(s)].filter(Boolean).join(', '))}${q[6] ? `, ${Math.round(q[6] * 3.28084).toLocaleString('en-US')} ft` : ''}</p>
+<dl>${Object.keys(SHORT).map(k => `<dt>${SHORT[k]}</dt><dd>${dB(v[T.t.indexOf(k)])}</dd>`).join('')}</dl><p><span style="font:500 13.5px var(--mono)">${a}, ${o}</span></p>
+<div class="go"><a href="${lab}" target="_blank" rel="noopener">Open in HF Terrain Lab</a><button class="b" data-copy="${a}, ${o}">Copy</button></div>`;
+  if (zoom) { map.setView([a, o], Math.max(map.getZoom(), 14)); $('card').scrollIntoView({block: 'nearest'}); }
+}
+$('card').onclick = e => { const c = e.target.dataset.copy; if (c) navigator.clipboard.writeText(c).then(() => e.target.textContent = 'Copied', () => e.target.textContent = 'Copy failed'); };
+map.on('click', e => {
+  if (!T) return; let best = 18, hit = -1; const box = map.getBounds().pad(.05);
+  T.line.at.forEach((p, i) => { if (!box.contains(p)) return; const d = map.latLngToContainerPoint(p).distanceTo(e.containerPoint); if (d < best) { best = d; hit = i; } });
+  if (hit < 0) return;
+  const k = T.line.kind[hit], p = T.line.at[hit];
+  chosen = null; pin?.remove();
+  if (!k) { $('card').hidden = false; $('card').innerHTML = '<h2><span>Not a place to stop</span></h2><p>No public road or public land was found here.</p>'; return; }
+  choose({s: '', about: true, q: [p[0], p[1], k === 2 ? 'car' : 'foot', '', k === 2 ? 'At a public road' : 'On the route, on foot', '', 0, ...T.t.map((_, j) => T.line.v(j)[hit] / 2)]}, false);
+});
+$('to').onchange = () => { S.to = $('to').value; keep(); draw(); list(); if (chosen) choose(chosen, false); };
+const fit = () => { const at = T.line.at, L0 = S.st ? T.states[S.st].box : null; map.fitBounds(L0 || L.latLngBounds(at), {padding: [20, 20]}); };
+$('st').onchange = () => { S.st = $('st').value; S.me = null; list(); fit(); };
+$('how').onclick = e => { const v = e.target.dataset.v; if (v) { S.how = v; press('how', v); keep(); draw(); list(); } };
+$('me').onclick = () => {
+  if (!navigator.geolocation) { $('lp').textContent = 'This browser can\'t share a location.'; return; }
+  $('me').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(g => { $('me').textContent = 'Nearest to me'; S.me = [g.coords.latitude, g.coords.longitude]; S.st = $('st').value = ''; list(); const q = spots().slice(0, 5).map(x => [x.q[0], x.q[1]]); if (q.length) map.fitBounds(L.latLngBounds(q).extend(S.me), {padding: [40, 40]}); },
+    () => { $('me').textContent = 'Nearest to me'; $('lp').textContent = 'Your location didn\'t come through. Pick a state instead.'; }, {timeout: 15000});
+};
+let turn = 0;
+async function open() {
+  const [id, st] = decodeURIComponent(location.hash.slice(1)).split('/'), t = trails.find(x => x.id === id) || trails[0], n = ++turn;
+  if (/^[A-Z]{2}-\d+$/.test(id) && t.id !== id) { location.replace(`park.html#${id}`); return; }      // not scored yet
+  $('s').textContent = 'Loading the trail…'; $('pick').value = t.id;
+  try {
+    const [j, l] = await Promise.all([fetch(`t/${t.id}.json`).then(r => { if (!r.ok) throw new Error('trail'); return r.json(); }), line(t.id)]);
+    if (n !== turn) return;
+    T = {...j, line: l}; S.id = t.id; S.me = null; chosen = null; pin?.remove(); $('card').hidden = true;
+  } catch (e) { console.error(e); if (n === turn) $('s').textContent = 'The trail didn\'t load. Try again in a moment.'; return; }
+  document.title = `${T.name} | POTA Terrain`;
+  $('n').innerHTML = `${esc(T.name)} <small>${T.id}</small>`; $('s').textContent = 'Tap a spot, or anywhere on the colored line.';
+  $('st').innerHTML = '<option value="">All states</option>' + Object.keys(T.states).map(s => `<option value="${s}">${name(s)}</option>`).sort((a, b) => a.slice(20) < b.slice(20) ? -1 : 1).join('');
+  S.st = T.states[st] ? st : ''; $('st').value = S.st;
+  $('exact').textContent = T.exact || 'nobody has checked the line to 100 feet'; $('src').innerHTML = `Route: ${esc(T.credit)}. Public land: USGS PAD-US 4.1. Roads: Overture Maps and ${osm}. Elevation: USGS 3DEP.`;
+  draw(); list(); fit();
+}
+$('pick').onchange = () => { location.hash = $('pick').value; };
+addEventListener('hashchange', open);
+layer('map'); press('how', S.how); $('to').value = S.to;
+trails = await fetch('t/trails.json').then(r => r.json()).catch(() => []);
+$('pick').innerHTML = trails.map(t => `<option value="${t.id}">${esc(t.n)}</option>`).join('');
+if (trails.length) open(); else $('s').textContent = 'The list of trails didn\'t load. Try again in a moment.';
+</script></body></html>
