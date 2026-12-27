@@ -119,6 +119,12 @@ To make them: push `main` to `region/<area>` once `results/<area>` exists. They 
 
 For the engine colors, push `main` to `colors/<area>` after both of those exist. The new colors and spots go back onto `shade/<area>` and `regions/<area>`.
 
+## Long trails
+
+The big national trails have no boundary, so `scoring/trail.py` follows the route itself, with a point every 100 m, and `trail.html` shows it. A point counts "by car" when a public road runs within 25 m of the route, bridges and tunnels left out, and "on foot" when the route there is on land the public owns outright (PAD-US). State trust land, tribal land, bases and closed land don't count. Everywhere else the line is gray. The C port of the engine scores every point, and each state's leaders go through the original engine, as in the parks.
+
+The weak spot is the line itself. Historic trails were mostly drawn from 1:100,000 scale maps, and POTA wants you within 100 feet of the trail. On the Old Spanish Trail, only 9 of the Park Service's 54 marked sites are within 100 feet of its own line. So the page says to look for trail signs. `scoring/trails.json` lists the trails and where each route comes from.
+
 ## Parks with the same name
 
 Some states have several unrelated parks of one name, such as New York's two Beaver Creek state forests. Only the pieces around the park's own pin are used: starting from the pin, pieces are joined while the next one is within 10 km. National parks, forests and refuges, trails and rivers keep all their pieces. After a boundary change, push `main` to `fix/<area>` to score only the parks it touched.

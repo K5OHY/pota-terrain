@@ -8,6 +8,8 @@ The search box finds any POTA park in the world. Parks without scores yet open o
 
 It covers all 50 states, Washington, DC, and all of Canada. Click a park's picture for a 3D view with the whole park colored by score. **3D print** there downloads the park as an STL file for a 3D printer, as a square block (`stl.js`, the same file as in HF Terrain Lab). **Trails and camps** adds hiking trails, camping areas, peaks and water from OpenStreetMap (`trails.js`, also the same file in both).
 
+Long trails, such as the Old Spanish Trail, have [their own map](https://k5ohy.github.io/pota-terrain/trail.html) with the best spots in each state.
+
 Every park has its best spot by car, on a trail and anywhere in the park, and the spot to avoid, for the US population and for long-haul DX, either all six DX regions averaged or just one, such as Europe or Japan. All the spots are also in [pota-spots.csv](pota-spots.csv).
 
 ## How it works
