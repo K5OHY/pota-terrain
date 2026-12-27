@@ -268,21 +268,22 @@ export async function open(box, o) {
     const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
     const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
     const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text}, n = ++turnNo;
-    spot = pin ? null : s; if (pin) { drop(null); return void o.click?.(s); }
+    spot = pin ? null : s;
+    const score = then => quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => { if (live && n === turnNo) then({...s, ...q, wait: false}, q); });
+    if (pin) { s.wait = true; drop(null); o.click?.(s); return void score(t => o.click?.(t)); }      // its label has the score toward the target; this adds every direction
     const near = [];                            // the colors around here: their squares can be very wide, so they only say whether this is in the park
     if (G) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) near.push(G.E[(Math.floor(y * G.ny) + a) * G.nx + Math.floor(x * G.nx) + b]);
     s.out = near.every(e => e === undefined || e === -128) && !!G; s.wait = true;
     drop({a: s.a, o: s.o, kind: 'here', text: 'Working it out…'}); o.click?.(s);
-    quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => {
-      if (!live || n !== turnNo) return;
-      spot = {...s, ...q, wait: false}; here.el.textContent = say(q); here.wide = 0; redraw(); o.click?.(spot);
+    score((t, q) => {
+      spot = t; here.el.textContent = say(q); here.wide = 0; redraw(); o.click?.(spot);
     });
   });
   const face = (deg = 0) => {                  // look that way from the same distance and tilt
     const a = cam.position.clone().sub(ctl.target), r = Math.hypot(a.x, a.z); deg *= Math.PI / 180; cam.position.set(ctl.target.x - r * Math.sin(deg), cam.position.y, ctl.target.z + r * Math.cos(deg)); ctl.update();
   };
   let aimed = 0; const target = async more => {     // score toward somewhere else, with the camera and the clicked spot left as they are
-    const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
+    if (!spot) turnNo++; const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
     if (G && !g) throw new Error(next.ground);
     o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; dotted();
     for (const m of marks.splice(0)) if (m !== here) gone(m);
