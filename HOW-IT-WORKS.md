@@ -85,6 +85,10 @@ Along the Gulf and East Coasts, from Texas to Maine, parks close to salt water a
 - Water comes from Overture Maps. Rivers, lakes and the fresher ends of estuaries are left out by hand (`FRESH`), and wide, brackish river mouths are added (`MOUTHS`). Water at 5 parts per thousand of salt does nearly as much as the sea. Salinity moves with rain and season, so treat estuaries as less certain.
 - Against a full two-way solution in eight cases, it was within 0.1 dB, except 0.8 dB too high at the edge of a narrow strip of water. It hasn't been checked on the air.
 
+### The plots in "Why not verticals?"
+
+They compare a 20 m dipole at 30 ft with a quarter-wave vertical, base at 4 ft, over flat ground of one kind: poor soil (relative permittivity 5, 0.001 S/m), good soil (20, 0.03) and salt water (81, 5). They use plane-wave (Fresnel) reflection only, with no radial or near-field loss. At 5 degrees the dipole changes by 0.2 dB, and the vertical by 5.6 dB from poor to good soil and 13.7 dB from poor soil to salt water.
+
 ## Questions for a reviewer
 
 1. Is −12 dB a sensible floor for a blocked direction?
