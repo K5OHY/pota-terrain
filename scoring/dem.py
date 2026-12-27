@@ -11,6 +11,9 @@ SOUTH = 13                                     # below this latitude USGS has no
 # Canadian areas use Canada's own bare-ground map wherever it has data, a little way into the US too, so there is no step at the border.
 # The USGS files do cover Canada, but with old data that is off by 30 to 100 m in much of the mountains and the north.
 MRDEM = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/mrdem-30/mrdem-30-dtm.tif"
+# An area's work folder must therefore say which area it is. Without that, Canadian parks would quietly get the USGS files.
+if os.path.isdir("work") and not os.path.exists("area.json"):
+    raise SystemExit("area.json is missing from this work folder, so the right elevation map isn't known")
 CANADA = os.path.exists("area.json") and json.load(open("area.json")).get("refs") == "CA-"
 NET = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY=6, GDAL_HTTP_RETRY_DELAY=1, GDAL_HTTP_TIMEOUT=60, GDAL_NUM_THREADS="ALL_CPUS", GDAL_HTTP_MULTIPLEX="YES", VSI_CACHE="TRUE")
 

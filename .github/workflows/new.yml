@@ -5,26 +5,36 @@ on:
   workflow_dispatch:
     inputs:
       area: { description: "Area, such as on", required: true }
+      scores: { description: "Score the parks first (off: keep the scores, and do only the colors and DX regions again)", type: boolean, default: true }
 permissions:
   contents: write
   actions: read
 jobs:
   score:
+    if: ${{ inputs.scores }}
     uses: ./.github/workflows/score.yml
     with: { area: "${{ inputs.area }}" }
   ground:
     needs: score
+    if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/ground.yml
-    with: { area: "${{ inputs.area }}" }
+    with:
+      area: ${{ inputs.area }}
+      again: ${{ !inputs.scores }}
   region:
     needs: score
+    if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/region.yml
-    with: { area: "${{ inputs.area }}" }
+    with:
+      area: ${{ inputs.area }}
+      again: ${{ !inputs.scores }}
   colors:
     needs: [ground, region]
+    if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/colors.yml
     with: { area: "${{ inputs.area }}" }
   lines:
     needs: ground
+    if: ${{ !failure() && !cancelled() && inputs.scores }}
     uses: ./.github/workflows/lines.yml
     with: { areas: "${{ inputs.area }}", fresh: true }
