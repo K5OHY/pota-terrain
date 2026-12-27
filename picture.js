@@ -43,9 +43,11 @@ export const heights = (bb, nx, ny) => once(`h${bb}|${nx}`, async () => {
   // Around Alaska those tiles have cliffs in the sea that aren't there, so take the USGS heights: for a big park's sharp view from the next
   // smaller copy, a quarter of the download. The Aleutians in one picture would need over a thousand files, so they stay as they are.
   // In Canada those tiles come from the same old data as the USGS files, so take the map the scores were made from.
-  if ((S > 50 || canada) && (E - W) * (N - S) < 150) {
+  // Zoomed out this far (up to 10), those tiles come from the space shuttle's radar, which put spikes up to hundreds of meters tall on
+  // lakes and counted the treetops as ground. Closer in they are USGS data already. South of 13 degrees the USGS has nothing.
+  if ((S > 50 || canada || (z <= 10 && N > 13)) && (E - W) * (N - S) < 150) {
     const P = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) P.push([N - (N - S) * j / (ny - 1), W + (E - W) * i / (nx - 1)]);
-    (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1), canada).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = Math.max(0, z); });
+    (await elevations(P, (N - S) * 111320 / ny * (nx > 400 ? 2 : 1), canada).catch(e => (console.error(e), []))).forEach((z, i) => { if (!Number.isNaN(z)) H[i] = below ? z : Math.max(0, z); });
   }
   return H;
 });
