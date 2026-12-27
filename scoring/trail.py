@@ -185,6 +185,15 @@ def private(ar):                                            # as in search.py
     return bool(ar) and ("as_private" in ar or "as_employee" in ar or ("'access_type': denied" in ar or "'access_type': 'denied'" in ar) and ("'when': NULL" in ar or "'when': None" in ar))
 
 
+def no_cars(rules):
+    """Closed to motor vehicles in both directions, such as a trail mapped as a track."""
+    for r in rules or []:
+        w = r.get("when") or {}
+        if r["access_type"] == "denied" and {"motor_vehicle", "car"} & set(w.get("mode") or []) and not any(w.get(k) for k in ("heading", "during", "vehicle", "recognized", "using")):
+            return True
+    return False
+
+
 def ground(g, flags):
     """A road without its bridges and tunnels."""
     cut = sorted(f.get("between") or [0, 1] for f in flags or [] if {"is_bridge", "is_tunnel", "is_covered"} & set(f["values"] or []))
@@ -215,7 +224,7 @@ def access(P, lines):
                     own[i], name[i] = True, name[i] or n
     R = []
     for s, c, n, ar, fl, g in zip(*[seg[k].to_pylist() for k in ROWS]):
-        if s == "road" and c in ROAD | LANE and not private(str(ar) if ar else ""):
+        if s == "road" and c in ROAD | LANE and not private(str(ar) if ar else "") and not no_cars(ar):
             R += [(c, (n or {}).get("primary") or "", l) for l in ground(wkb.loads(g), fl)]
     print(len(R), "roads", flush=True)
     flat = lambda g, k: shapely.transform(g, lambda q: q * [k * M, M])
@@ -377,7 +386,7 @@ def write(t, dest):
             for i in use:
                 v, z = F[i]
                 o["spots"].append([round(spot[i, 0], 5), round(spot[i, 1], 5), "car" if k == 2 else "foot", road[i][0], road[i][1], land[i], round(z), *[round(float(x), 1) for x in v]])
-    json.dump(dict(id=ref, name=t["name"], t=T, step=STEP, credit=t["credit"], exact=t.get("exact", ""), states=out), open(f"{dest}/{ref}.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    json.dump(dict(id=ref, name=t["name"], t=T, step=STEP, credit=t["credit"], exact=t.get("exact", ""), states={s: o for s, o in out.items() if o["spots"]}), open(f"{dest}/{ref}.json", "w"), separators=(",", ":"), ensure_ascii=False)
     # the line: runs of points, each a varint count, then zigzag steps in 1e-5 degree, then the kinds, then the scores in half dB by target
     runs, a = [], 0
     for i in range(1, len(P) + 1):
