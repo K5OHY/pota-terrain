@@ -4,7 +4,7 @@ OUT/<area>-<park>.gz holds one or two layers, first the card's close-up and then
 view, the whole park. Each layer: uint16 length of a JSON head {"bb": edges, "n": lines}, the head, then every line as
 varints: 4 x points + kind (0 outline ring, 1 road, 2 trail), then zigzag x, y steps on a grid of GX x GY from the north-west corner."""
 import gzip, json, os, pickle, sys
-import numpy as np, shapely
+import numpy as np, shapely, shapely.prepared
 from shapely import wkb
 
 GX, GY = 2880, 1840
@@ -28,10 +28,12 @@ def layer(bb, park, roads):
     groups = [(0, []), (1, []), (2, [])]
     near = shapely.box(w - .01 * (e - w), s - .01 * (n - s), e + .01 * (e - w), n + .01 * (n - s))
     rings = [shapely.boundary(p) for p in shapely.get_parts(shapely.intersection(park, near)) if p.geom_type == "Polygon"]      # closed just outside the view
+    wide, inside = e - w > .8, shapely.prepared.prep(shapely.buffer(park, .001))
     for cl, _, _, b in roads:
-        if e - w > .8 and cl not in ("primary", "secondary", "tertiary"):       # a wide picture would be all roads
+        g = wkb.loads(b)
+        if wide and cl not in ("primary", "secondary", "tertiary") and not inside.intersects(g):       # small roads outside a wide park would fill the picture
             continue
-        groups[2 if cl in TRAIL else 1][1].append(wkb.loads(b))
+        groups[2 if cl in TRAIL else 1][1].append(g)
     out, count = bytearray(), 0
     for kind, L in groups:
         if kind == 0:
