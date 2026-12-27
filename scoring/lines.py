@@ -28,7 +28,8 @@ def layer(bb, park, roads):
     groups = [(0, []), (1, []), (2, [])]
     near = shapely.box(w - .01 * (e - w), s - .01 * (n - s), e + .01 * (e - w), n + .01 * (n - s))
     rings = [shapely.boundary(p) for p in shapely.get_parts(shapely.intersection(park, near)) if p.geom_type == "Polygon"]      # closed just outside the view
-    wide, inside = e - w > .8, shapely.prepared.prep(shapely.buffer(shapely.simplify(park, .0002), .001)) if e - w > .8 else None
+    wide = e - w > .8
+    inside = wide and shapely.prepared.prep(shapely.buffer(shapely.simplify(park, .0002), .001))
     for cl, _, _, b in roads:
         g = wkb.loads(b)
         if wide and cl not in ("primary", "secondary", "tertiary") and not inside.intersects(g):       # small roads outside a wide park would fill the picture
@@ -40,8 +41,9 @@ def layer(bb, park, roads):
             parts = [l for g in rings for l in shapely.get_parts(shapely.simplify(grid(g), .8))]
         elif L:
             g = shapely.intersection(np.array(L, object), box)
-            g = grid(shapely.union_all(shapely.get_parts(g[~shapely.is_empty(g)])))
-            parts = shapely.get_parts(shapely.simplify(shapely.line_merge(g) if g.geom_type == "MultiLineString" else g, .8))
+            g = shapely.get_parts(g[~shapely.is_empty(g)])
+            g = grid(shapely.union_all(g[shapely.get_type_id(g) == 1]))      # a road that only touches the view's edge leaves a point, and mixed with lines those would all be lost
+            parts = shapely.simplify(shapely.get_parts(shapely.line_merge(g) if g.geom_type == "MultiLineString" else g), .8)      # one line at a time: all together takes an hour in a city
         else:
             parts = []
         for l in parts:

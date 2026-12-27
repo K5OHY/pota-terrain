@@ -130,7 +130,7 @@ export async function picture(url, bb, width, wide, strict) {
   g.fillStyle = 'rgba(14,21,28,.5)'; g.fill(out, 'evenodd');                                         // the land outside is dimmer
   const roads = path(1), trails = path(2);
   let ink = 0; for (const l of V.L) if (l.kind === 1) for (let i = 2; i < l.xy.length; i += 2) ink += Math.hypot(l.xy[i] - l.xy[i - 2], l.xy[i + 1] - l.xy[i - 1]);
-  const thin = Math.min(1, Math.max(.28, .1 / (ink * GX / 720 * 1.6 / GX / GY || .01)));                // a city's streets would run together into a white sheet: finer and fainter there
+  const thin = Math.min(1, Math.max(far ? .2 : .28, (far ? .06 : .1) / (ink * GX / 720 * 1.6 / GX / GY || .01)));                // a city's streets would run together into a white sheet: finer and fainter there
   c.lines = g => {                               // on their own as well, to go over the score colors
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = 'rgb(150,165,150)'; g.lineWidth = one; g.stroke(trails);
