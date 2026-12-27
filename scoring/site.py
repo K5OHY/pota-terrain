@@ -138,6 +138,55 @@ def anywhere(aid):
         o.write("[\n" + ",\n".join(json.dumps(p, separators=(",", ":"), ensure_ascii=False) for p in parks) + "\n]\n")
 
 
+def road_near(f):
+    """Whether a park's close-up (l/<area>-<park>.gz, from lines.py) shows any road a car can use."""
+    b = gzip.open(f).read()
+    p = 2 + int.from_bytes(b[:2], "little")
+    for _ in range(json.loads(b[2:p])["n"]):
+        steps, seen = None, 0                    # a line is a varint 4 x points + kind, then two varints a point
+        while steps is None or seen < steps:
+            v = shift = 0
+            while True:
+                c = b[p]
+                p += 1
+                v |= (c & 127) << shift
+                shift += 7
+                if c < 128:
+                    break
+            if steps is None:
+                if v & 3 == 1:
+                    return True
+                steps = 2 * (v >> 2)
+            else:
+                seen += 1
+    return False
+
+
+def cut_off(aid):
+    """Small sites count as "by car" anywhere on the grounds. Where the close-up shows no road at all, the site is an island or
+    far from any road, so mark its spots as having no link to a public road (gate 2) and the page leaves it out of the ranking."""
+    parks, R = json.load(open(f"{aid}.json")), {k: json.load(open(f"r/{aid}-{k}.json")) for k in score.REG if os.path.exists(f"r/{aid}-{k}.json")}
+    hit = 0
+    for p in parks:
+        car, f = p["m"].get("drive"), f"l/{aid}-{p['id']}.gz"
+        if p["src"] == "pin" or not car or car["e"]["k"] != "grounds" or not os.path.exists(f) or road_near(f):
+            continue
+        hit += 1
+        for s in car.values():
+            if isinstance(s, dict) and s.get("k") == "grounds":
+                s["gt"] = 2
+        for r in R.values():
+            for x in (r.get(p["id"], {}).get("drive") or {}).values():
+                if isinstance(x, list) and len(x) > 8 and x[2] == "grounds":
+                    x[8] = 2
+    if hit:
+        with open(f"{aid}.json", "w") as o:
+            o.write("[\n" + ",\n".join(json.dumps(p, separators=(",", ":"), ensure_ascii=False) for p in parks) + "\n]\n")
+        for k, r in R.items():
+            json.dump(r, open(f"r/{aid}-{k}.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    return hit
+
+
 def regions(aid, src):
     """Put region.py's results on the page: r/<area>-<region>.json with every park's spots, and q/<area>-<park>.gz with the colors."""
     os.makedirs("r", exist_ok=True)
@@ -170,6 +219,7 @@ if __name__ == "__main__":
     A = [entry(a) for a in have if os.path.exists(a + ".json")]
     for a in A:
         anywhere(a["id"])
+        cut_off(a["id"])
     A.sort(key=lambda a: (a["state"], a["label"]))
     draft = {a for a in have if json.load(open(f"areas/{a}.json")).get("preview")}
     if draft:
