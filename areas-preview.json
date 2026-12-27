@@ -392,6 +392,7 @@
 ]
 },
 {
+"salt": true,
 "id": "hi",
 "label": "Hawaii",
 "where": "Hawaii",
@@ -1437,6 +1438,7 @@
 ]
 ],
 "canada": true,
+"salt": true,
 "id": "pe",
 "label": "Prince Edward Island",
 "where": "Prince Edward Island",
