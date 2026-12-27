@@ -7,7 +7,7 @@ import {LineSegmentsGeometry} from './lib/LineSegmentsGeometry.js';
 import {LineMaterial} from './lib/LineMaterial.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js?v=3';
-import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=7';
+import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=8';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
