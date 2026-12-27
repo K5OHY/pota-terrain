@@ -41,7 +41,7 @@ jobs:
     with: { areas: "${{ inputs.area }}", fresh: true }
   next:                     # one area at a time leaves machines free to put the site live
     needs: [colors, lines]
-    if: ${{ always() && inputs.then != '' }}
+    if: ${{ !cancelled() && inputs.then != '' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: write
