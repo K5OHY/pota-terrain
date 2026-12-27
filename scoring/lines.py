@@ -28,7 +28,7 @@ def layer(bb, park, roads):
     groups = [(0, []), (1, []), (2, [])]
     near = shapely.box(w - .01 * (e - w), s - .01 * (n - s), e + .01 * (e - w), n + .01 * (n - s))
     rings = [shapely.boundary(p) for p in shapely.get_parts(shapely.intersection(park, near)) if p.geom_type == "Polygon"]      # closed just outside the view
-    wide, inside = e - w > .8, shapely.prepared.prep(shapely.buffer(park, .001))
+    wide, inside = e - w > .8, shapely.prepared.prep(shapely.buffer(shapely.simplify(park, .0002), .001)) if e - w > .8 else None
     for cl, _, _, b in roads:
         g = wkb.loads(b)
         if wide and cl not in ("primary", "secondary", "tertiary") and not inside.intersects(g):       # small roads outside a wide park would fill the picture
