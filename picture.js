@@ -1,6 +1,6 @@
 // A park's picture, drawn here instead of stored: shaded relief from the public AWS elevation tiles, with the park's
 // outline, roads and trails from l/<area>-<park>.gz (made by scoring/lines.py). The look follows scoring/export.py.
-import {elevations, inCanada, setCanada} from './usgs.js?v=2';
+import {elevations, inCanada, setCanada} from './usgs.js?v=3';
 export {setCanada};
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';

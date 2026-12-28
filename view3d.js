@@ -6,8 +6,9 @@ import {LineSegments2} from './lib/LineSegments2.js';
 import {LineSegmentsGeometry} from './lib/LineSegmentsGeometry.js';
 import {LineMaterial} from './lib/LineMaterial.js';
 import {ground, shade} from './ground.js';
-import {quick} from './quick.js?v=3';
-import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=9';
+import {quick} from './quick.js?v=4';
+import {sharpen} from './sharp.js?v=1';
+import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=10';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
 const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 2880];
@@ -47,6 +48,7 @@ async function dots(url) {
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
+ * sharp: called with {step: meters, share: 0 to 1} while finer colors are worked out for the ground in view (sharp.js); without it they stay as stored.
  * Returns {height(k), clear(), free(), target({target, region, dots, any, aims, pins}): the same view scored toward somewhere else, land(): the land itself, for stl.js}.
  */
 export async function open(box, o) {
@@ -57,6 +59,7 @@ export async function open(box, o) {
   const [H, sheet] = sharp || await load(PLAIN, n => picture(o.lines, B, n, !!G?.own)), [NX, NY, PW] = sharp ? size0 : PLAIN;
   const wide = (B[2] - B[0]) * 111320 * k, w = 100, dep = w * (B[3] - B[1]) / ((B[2] - B[0]) * k), unit = w / wide;
   let lo = Infinity, hi = -Infinity; for (const h of H) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  const close = o.sharp ? Math.min(1, 900 * unit) : 1;      // under 1 in a very wide park with finer colors: how much closer the camera may come
   let D = await D0;
   const auto = Math.min(4, Math.max(1, 10 / Math.max((hi - lo) * unit, .01)));
   const at = (x, y) => {                        // height in scene units at a fraction of the picture
@@ -73,22 +76,24 @@ export async function open(box, o) {
   const floor = (X, Z) => {
     const u = Math.min(1, Math.max(0, X / w + .5)) * (FX - 1), v = Math.min(1, Math.max(0, Z / dep + .5)) * (FY - 1), i = Math.min(FX - 2, Math.floor(u)), j = Math.min(FY - 2, Math.floor(v)), a = u - i, b = v - j, q = j * FX + i;
     const out = Math.hypot(Math.max(0, Math.abs(X) - w / 2), Math.max(0, Math.abs(Z) - dep / 2));
-    return ((over[q] * (1 - a) + over[q + 1] * a) * (1 - b) + (over[q + FX] * (1 - a) + over[q + FX + 1] * a) * b) * ex + 1.5 - 1.5 * out;
+    return ((over[q] * (1 - a) + over[q + 1] * a) * (1 - b) + (over[q + FX] * (1 - a) + over[q + FX + 1] * a) * b) * ex + 1.5 * close - 1.5 * out;
   };
 
   const R = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); box.append(R.domElement);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 1000), ctl = new OrbitControls(cam, R.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5 * close, 1000), ctl = new OrbitControls(cam, R.domElement);
   scene.background = new T.Color('#0e151c'); 
   const dome = new T.HemisphereLight('#dfeaf2', '#39424a', 2.1); scene.add(dome); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
-  ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.enableDamping = true;
+  ctl.maxPolarAngle = 1.5; ctl.minDistance = 8 * close; ctl.enableDamping = true;
 
   const c = document.createElement('canvas'); let tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   let sky = null, colored = true;                // sky: the satellite photo, while that is the look
   let trails = null, board = null;               // trails, camps and peaks (trails.js), while they are shown
   let scored = !G, roads = null, bare = null;    // scored: roads and trails are colored by score; roads: their lines; bare: the land without them
+  const near = {fineMap: {value: null}, roughMap: {value: null}, fineAt: {value: new T.Vector4()}, fineSize: {value: new T.Vector2(1, 1)}, fineOn: {value: 0}};
+  const blend = () => { near.fineOn.value = colored && near.fineMap.value ? sky ? .5 : .75 : 0; };
   const paint = (on = colored) => {             // the park's picture, with the ground scores over it. Roads and trails are lines on the land instead (colorRoads), unless they didn't load
     colored = on; const only = !!roads, page = only && sheet.plain ? bare ??= sheet.plain() : sheet;
-    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
+    blend(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
     if (sky) { g.drawImage(sky, 0, 0, c.width, c.height); if (on && tint) { g.globalAlpha = .5; g.drawImage(tint, 0, 0, c.width, c.height); } g.globalAlpha = .8; sheet.lines?.(g, only); g.globalAlpha = 1; return; }
     g.drawImage(page, 0, 0, c.width, c.height); if (only) sheet.lines?.(g, true);
     if (on && tint) { g.globalAlpha = .75; g.drawImage(tint, 0, 0, c.width, c.height); g.globalAlpha = .7; sheet.lines?.(g, only); g.globalAlpha = 1; }
@@ -96,14 +101,28 @@ export async function open(box, o) {
   const put = (lon, lat) => [(lon - B[0]) / (B[2] - B[0]), (B[3] - lat) / (B[3] - B[1])];
   paint(true);
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(sharp ? 4 : 16, R.capabilities.getMaxAnisotropy());
+  // The finer colors of the ground in view take the place of the stored ones when the land is drawn: the picture, less the stored color on it, with the finer color on top.
+  const small = src => { const t = new T.CanvasTexture(src); t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.premultiplyAlpha = true; return t; };
+  const skin = new T.MeshLambertMaterial({map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2});
+  if (o.sharp && G) skin.onBeforeCompile = s => {
+    Object.assign(s.uniforms, near);
+    s.fragmentShader = `uniform sampler2D fineMap, roughMap; uniform vec4 fineAt; uniform vec2 fineSize; uniform float fineOn;\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 place = vec2(vMapUv.x, 1. - vMapUv.y), part = (place - fineAt.xy) / (fineAt.zw - fineAt.xy);
+      if (fineOn > 0. && part.x >= 0. && part.y >= 0. && part.x <= 1. && part.y <= 1.) {
+        vec4 fine = texture2D(fineMap, (part * (fineSize - 1.) + .5) / fineSize) * fineOn, rough = texture2D(roughMap, place) * fineOn;
+        vec3 c = mix(diffuseColor.rgb * 12.92, 1.055 * pow(diffuseColor.rgb, vec3(1. / 2.4)) - .055, step(.0031308, diffuseColor.rgb));
+        c = clamp((c - rough.rgb) / (1. - rough.a), 0., 1.) * (1. - fine.a) + fine.rgb;
+        diffuseColor.rgb = mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c));
+      }`);
+  };
   const land = new T.Group(); scene.add(land);  // scaled in y for the height slider
   const geo = new T.PlaneGeometry(w, dep, NX - 1, NY - 1); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
   for (let i = 0; i < P.count; i++) P.setY(i, (H[i] - lo) * unit); geo.computeVertexNormals();
-  land.add(new T.Mesh(geo, new T.MeshLambertMaterial({map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2})));
-  const fine = geo.index, step = COARSE[NX], few = []; let coarse = fine;
+  land.add(new T.Mesh(geo, skin));
+  const full = geo.index, step = COARSE[NX], few = []; let fewer = full;
   if (step) {                                   // the same points and shading, fewer triangles
     for (let j = 0; j < NY - 1; j += step) for (let i = 0; i < NX - 1; i += step) { const a = j * NX + i, b = a + step * NX; few.push(a, b, a + step, b, b + step, a + step); }
-    coarse = new T.BufferAttribute(new Uint32Array(few), 1);
+    fewer = new T.BufferAttribute(new Uint32Array(few), 1);
   }
   const rim = [], wall = (i, j) => { const q = j * NX + i, x = P.getX(q), z = P.getZ(q); rim.push([x, P.getY(q), z]); };      // the cut edge of the block
   for (let i = 0; i < NX; i++) wall(i, NY - 1); for (let j = NY - 1; j >= 0; j--) wall(NX - 1, j); for (let i = NX - 1; i >= 0; i--) wall(i, 0); for (let j = 0; j < NY; j++) wall(0, j);
@@ -151,12 +170,12 @@ export async function open(box, o) {
       for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const s = point(i + a, j + b), q = Math.abs(1 - a - x + i) * Math.abs(1 - b - y + j); if (s !== null) { v += q * s; all += q; } }
       return all ? v / all : null;
     };
-    return (la, lo) => {
-      const g = G ? ground(la, lo) : null; if (g !== null) return g;
+    return Object.assign((la, lo) => {
+      const g = fine?.at(la, lo) ?? (G ? ground(la, lo) : null); if (g !== null) return g;
       const x = (lo - B0[0]) / (B0[2] - B0[0]) * X, y = (B0[3] - la) / (B0[3] - B0[1]) * Y, a = Math.floor(x / far), b = Math.floor(y / far); let best = far, v = null;
       if (near.size) for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of near.get(i + ',' + j) || []) { const m = Math.hypot(q[0] - x, q[1] - y); if (m < best) { best = m; v = q[2]; } }
       return v;
-    };
+    }, {ground});
   };
   const colorRoads = () => {
     unwire(tints); if (!roads) return;
@@ -181,6 +200,29 @@ export async function open(box, o) {
     for (const [b, pts] of P) if (b === null) wire(tints, pts, 1.2, '#cfd8dd', 10, .55); else wire(tints, pts, 5, '#0a1218', 11);
     for (const [b, pts] of P) if (b !== null) wire(tints, pts, 3, o.color(b), 12);
   };
+
+  let fine = null, coarse = null;                // the finer colors of the ground in view (sharp.js), and the stored score of a place
+  const finer = () => {                          // once the view stands still
+    if (!fine || !colored) return;
+    const eye = cam.position, tops = [], dir = new T.Vector3(), hit = (x, y) => {      // where a line of sight meets the land, as fractions of the picture
+      dir.set(x, y, .5).unproject(cam).sub(eye).normalize(); let t = 0, was = 0;
+      for (let i = 0; i < 400 && t < far * 5; i++) {
+        const X = eye.x + dir.x * t, Z = eye.z + dir.z * t, u = X / w + .5, v = Z / dep + .5, up = eye.y + dir.y * t - (u >= 0 && u <= 1 && v >= 0 && v <= 1 ? at(u, v) * ex : -1.5);
+        if (up <= 0) { const m = (t + was) / 2; return [(eye.x + dir.x * m) / w + .5, (eye.z + dir.z * m) / dep + .5, m]; } was = t; t += Math.max(.05, t * .004, up * .4);
+      }
+      return null;
+    };
+    const mid = hit(0, -.1) || hit(0, -.5); if (!mid) return; for (let i = -1; i <= 1; i += .25) for (let j = -1; j <= 1; j += .25) { const p = hit(i, j); if (p && p[2] < mid[2] * 2) tops.push(p); }
+    const edge = (f, k) => Math.min(1, Math.max(0, f(...tops.map(p => p[k])))), all = [edge(Math.min, 0), edge(Math.min, 1), edge(Math.max, 0), edge(Math.max, 1)];
+    if (tops.length && all[2] > all[0] && all[3] > all[1] && !fine.look(all, mid, o.target)) { fine.rest(); o.sharp({step: 0, share: 1}); }
+  };
+  const rough = () => {                          // the stored colors changed: the finer ones of before go
+    if (!o.sharp || !G) return; fine?.clear(); near.fineMap.value?.dispose(); near.fineMap.value = null; near.roughMap.value?.dispose(); near.roughMap.value = small(tint); blend(); coarse = scorer().ground;
+    fine ??= sharpen({box: B, outline: sheet.outline, canada: o.canada, apart: (B[3] - B[1]) / G.ny * 111320, color: o.color, coarse: (la, lo) => coarse(la, lo), say: o.sharp, show({data, nx, ny, at, done}) {
+      const old = near.fineMap.value, t = near.fineMap.value = new T.DataTexture(data, nx, ny); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; old?.dispose();      // clear is all zeros, as the shader wants it
+      near.fineSize.value.set(nx, ny); near.fineAt.value.set(...at); blend(); redraw(); if (done && scored) colorRoads();
+    }});
+  }; rough();
 
   const pinned = () => {
     const pins = o.pins.map(p => ({...p}));
@@ -251,7 +293,7 @@ export async function open(box, o) {
   // Full detail when the view stands still, fewer triangles from the first move until it is let go and has settled, and nothing drawn when nothing changed.
   // A graphics chip that is nearly busy skips pictures on the screen though the page still counts 60 a second, so its own time is measured too, now and then.
   const gl = R.getContext(), timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let query = null, asked = false, turnN = 0; const chip = [];
-  const lighten = () => { if (!light) { light = true; if (moving) geo.setIndex(coarse); } else if (less > .6) { less *= .75; size(); } else return; chip.length = 0; };
+  const lighten = () => { if (!light) { light = true; if (moving) geo.setIndex(fewer); } else if (less > .6) { less *= .75; size(); } else return; chip.length = 0; };
   const drawn = () => {
     const ask = timer && moving && !asked && turnN++ % 6 === 0; if (ask) gl.beginQuery(timer.TIME_ELAPSED_EXT, query ??= gl.createQuery());
     R.render(scene, cam);
@@ -273,12 +315,12 @@ export async function open(box, o) {
     const still = !differs(1e-7), going = differs(3e-6 * Math.min(100, gap)); seen.copy(cam.matrixWorld);
     if (going) {
       moved = now;
-      if (!moving) { moving = true; n = late = 0; if (light) geo.setIndex(coarse); }
+      if (!moving) { moving = true; n = late = 0; if (light) geo.setIndex(fewer); }
       else if (gap < 500 && document.hasFocus()) {      // frames under about 40 a second, most of the time: fewer pixels from here on
         n++; if (gap > 25) late++; if (gaps.push(gap) > 240) gaps.shift();
         if (n >= 30) { if (late > 15) lighten(); n = late = 0; }
       }
-    } else if (moving && !held && now - moved > 350) { moving = false; geo.setIndex(fine); redraw(); }
+    } else if (moving && !held && now - moved > 350) { moving = false; geo.setIndex(full); redraw(); finer(); }
     if (still && --due < 0) return;
     if (still && due === 2 || !foot) { map = o.keep?.getBoundingClientRect(); foot = o.foot?.getBoundingClientRect().top || BH; for (const m of marks) m.wide = m.el.offsetWidth; for (const s of aims) s.half = s.el.offsetWidth / 2 + 8; }
     for (const {g} of marks) { const t = Math.min(1, cam.position.distanceTo(g.position) / 45); g.scale.set(t, 1, t); }      // up close, poles and arrows get thinner instead of filling the screen
@@ -351,10 +393,10 @@ export async function open(box, o) {
   let aimed = 0; const target = async more => {     // score toward somewhere else, with the camera and the clicked spot left as they are
     if (!spot) turnNo++; const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
     if (G && !g) throw new Error(next.ground);
-    o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; colorRoads();
+    o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; rough(); colorRoads();
     for (const m of marks.splice(0)) if (m !== here) gone(m);
     pins = pinned(); marks.push(...pins.map(mark)); if (here) { marks.push(here); if (!spot?.wait) here.el.textContent = say(spot?.r ? spot : null); here.wide = 0; }
-    for (const a of aims) gone(a); aims = high = arrows(); height(ex); if (spot) o.click?.(spot); return true;
+    for (const a of aims) gone(a); aims = high = arrows(); height(ex); finer(); if (spot) o.click?.(spot); return true;
   };
   roads = o.lines && await ways(o.lines, !!G?.own).catch(e => (console.error(e), null)); if (roads) {
     let far = 0; for (const {line} of roads) line.forEach(([a, l], i) => { if (i) far += Math.hypot((l - line[i - 1][1]) / (B[2] - B[0]) * w, (a - line[i - 1][0]) / (B[3] - B[1]) * dep); });
@@ -383,7 +425,7 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; }, height, box: B,
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; finer(); }, height, box: B,
     trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); trailed(); colorRoads(); redraw(); },
-    show: on => { scored = on; paint(); tex.needsUpdate = true; trailed(); colorRoads(); redraw(); }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
+    show: on => { scored = on; paint(); tex.needsUpdate = true; trailed(); colorRoads(); redraw(); }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; fine?.free(); near.fineMap.value?.dispose(); near.roughMap.value?.dispose(); for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }

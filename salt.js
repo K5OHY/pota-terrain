@@ -1,6 +1,6 @@
 // What salt water near one exact spot does for a vertical, worked out in the browser. The same sums as scoring/salt.py, which
 // explains them, on the map of salt water it saves for each park.
-import {aimed} from './quick.js?v=3';
+import {aimed} from './quick.js?v=4';
 
 const LAM = 299.792458 / 14.2, SOIL = [13, .005], SALT = [81, 5], CELL = 10, FAR = 3000, STEP = LAM / 4, NEAR = 400, HIGH = 30;
 const VERT = [-30, -13.1, -8.1, -5.5, -3.9, -2.8, -2.0, -1.4, -1.0, -0.7, -0.5, -0.4, -0.3, -0.3, -0.4, -0.5, -0.6, -0.8, -1.0];
