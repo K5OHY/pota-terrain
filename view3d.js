@@ -335,7 +335,7 @@ export async function open(box, o) {
     };
     for (const m of marks.map(m => { v.copy(m.g.position); v.y += 9; v.project(cam); return {m, x: (v.x + 1) / 2 * BW, y: (1 - v.y) / 2 * BH, z: v.z}; })) {
       const Y = m.y; for (const q of put_) if (Math.abs(q.x - m.x) < 118 && Math.abs(q.y - m.y) < 28) m.y = q.y - 30;       // keep labels off each other
-      m.y = Math.max(m.y, 104); m.x = Math.min(BW - 74, Math.max(74, m.x)); put_.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
+      m.y = Math.max(m.y, BW < 600 || BH < 520 ? 64 : 104); m.x = Math.min(BW - 74, Math.max(74, m.x)); put_.push(m); const [px, py] = ease(m.m, m.x, m.y, m.x, Y); m.m.el.hidden = m.z > 1; m.m.el.style.transform = `translate(-50%,-100%) translate(${px}px,${py}px)`;
     }
     const put2 = board ? put_.map(m => [m.x, m.y, (m.m.wide || 120) / 2, 28]) : null;
     board?.place(({p}) => {                      // signs of trails and camps give way to the scores' labels
