@@ -212,6 +212,7 @@ if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor, as_completed
     i, n = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (0, 1)
     L = sys.argv[3:] or sorted(os.path.basename(f)[:-4] for f in glob.glob("work/res/*.pkl"))
+    L = [r for r in L if export.B.get(r, (0, None))[1] is not None]      # scored once, but left out of the area since (areas/<area>.names.json)
     L.sort(key=lambda r: -export.B[r][1].area)
     with ProcessPoolExecutor(cfg.CORES) as p:
         jobs = {p.submit(ground, r): r for r in L[i::n]}

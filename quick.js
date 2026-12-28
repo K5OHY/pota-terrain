@@ -1,6 +1,6 @@
 // The score at one exact spot, worked out in the browser with the terrain engine itself (scoring/fast) and elevations
 // from USGS, as in the park scores (usgs.js). The public AWS terrain tiles stand in outside the US or when USGS doesn't answer.
-import {elevations} from './usgs.js?v=2';
+import {elevations} from './usgs.js?v=3';
 
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const STEP = 30, N = 148, FT = 3.28084, BLOCK = 12, R = 6371008.8, RAD = Math.PI / 180;
@@ -88,13 +88,18 @@ async function heights(points, z) {
 
 /** The terrain engine (scoring/fast/hfta.c): power at 1 to 34 degrees over a profile of N heights in meters, STEP apart. */
 let engine = null;
-const load = () => engine ??= fetch('lib/hfta.wasm').then(r => { if (!r.ok) throw new Error('engine'); return r.arrayBuffer(); }).then(b => WebAssembly.instantiate(b)).then(({instance: {exports: e}}) => {
+const load = () => engine ??= fetch('lib/hfta.wasm?v=2').then(r => { if (!r.ok) throw new Error('engine'); return r.arrayBuffer(); }).then(b => WebAssembly.instantiate(b)).then(({instance: {exports: e}}) => {
   const put = new Float64Array(e.memory.buffer, e.input(), N), got = new Float64Array(e.memory.buffer, e.output(), 140);
   return z => { for (let i = 0; i < N; i++) put[i] = z[i] * FT; e.run(N, STEP * FT, 30, 14.2, 13, .005); return Array.from({length: 34}, (_, k) => got[4 * k + 3]); };
 }).catch(e => { engine = null; throw e; });
 
 /** Mean of five values without the highest and lowest, as in scoring/search.py. */
 const steady = v => (sum(v) - Math.min(...v) - Math.max(...v)) / (v.length - 2);
+
+/** What sharp-worker.js scores many points with: the engine, and where the signal should go from a spot. */
+export async function kit() {
+  const [run] = await Promise.all([load(), table ??= await fetch('lib/quick.json').then(r => r.json())]); return {run, targets, N, STEP, BLOCK};
+}
 
 /** [[target 'e' or a region, heading, arrival angles, weight]] for a spot, as targets() has them (for salt.js). */
 export async function aimed(lat, lon) {

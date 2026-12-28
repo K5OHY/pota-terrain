@@ -7,9 +7,11 @@ on:
   workflow_dispatch:      # or run it by hand for one area
     inputs:
       area: { description: "Area, such as bc", required: true }
+      again: { description: "Do every park again, not only the new ones", type: boolean, default: false }
   workflow_call:          # from new.yml
     inputs:
       area: { type: string, required: true }
+      again: { type: boolean, default: false }
 permissions:
   contents: read
 concurrency:
@@ -34,11 +36,12 @@ jobs:
           key: cpcad-${{ inputs.area }}-${{ hashFiles(format('areas/{0}.json', inputs.area)) }}
       - run: scoring/prep.sh "${AREA#ground/}"
       - name: Get the scores
+        env: { AGAIN: "${{ inputs.again }}" }
         run: |
           a="${AREA#ground/}"; git fetch -q --depth 1 origin "results/$a"
           git show FETCH_HEAD:scores.tgz | tar xz -C "run/$a"
           git show FETCH_HEAD:redo.txt > /tmp/redo.txt 2>/dev/null || true
-          if git fetch -q --depth 1 origin "shade/$a"; then      # only parks scored again, without colors yet, or searched by an older version
+          if [ "$AGAIN" != true ] && git fetch -q --depth 1 origin "shade/$a"; then      # only parks scored again, without colors yet, or searched by an older version
             mkdir -p "run/$a/work/old"; git archive FETCH_HEAD g | tar x --strip-components 1 -C "run/$a/work/old" --wildcards 'g/*.gz'
             python scoring/current.py "run/$a/work/old" | sort > /tmp/have.txt
             for f in "run/$a"/work/res/*.pkl; do r=$(basename "$f" .pkl)
@@ -50,6 +53,7 @@ jobs:
           name: map-ground
           retention-days: 1
           path: |
+            run/*/area.json
             run/*/work/bounds.pkl
             run/*/work/roads.pkl
             run/*/work/reach.pkl

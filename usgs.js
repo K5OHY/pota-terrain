@@ -13,6 +13,14 @@ export async function part(url, from, size) {
   if (r.status !== 206) throw new Error(`${r.status} ${url}`);
   return r.arrayBuffer();
 }
+/** A piece that has to be there. A cut-off or missing answer would read as level ground at sea level, so it is asked for again, and then fails. */
+export async function piece(url, from, size) {
+  for (let i = 0; ; i++) {
+    const b = await part(url, from, size).catch(e => { if (i > 1) throw e; return null; }); if (b?.byteLength === size) return b;
+    if (i > 1) throw new Error(`incomplete: ${url}`);
+    await new Promise(r => setTimeout(r, 400 * 2 ** i));
+  }
+}
 export const keep = (map, key, most, make) => {
   if (!map.has(key)) { if (map.size >= most) map.delete(map.keys().next().value); const p = make(); map.set(key, p); p.catch(() => map.delete(key)); }
   return map.get(key);
@@ -58,7 +66,7 @@ export function unpack(src, size) {
 
 const block = (t, k, l, i) => keep(blocks, `${t}/${k}/${i}`, 24, async () => {
   const s = l.size, z = new Float32Array(s * s).fill(NaN); if (!l.bytes[i]) return z;
-  const raw = unpack(new Uint8Array(await part(URL1(t), l.at[i], l.bytes[i])), s * s * 4), four = new DataView(new ArrayBuffer(4));
+  const raw = unpack(new Uint8Array(await piece(URL1(t), l.at[i], l.bytes[i])), s * s * 4), four = new DataView(new ArrayBuffer(4));
   for (let y = 0; y < s; y++) {                 // every row was stored as differences between bytes, high bytes first
     const o = y * s * 4; for (let x = 1; x < 4 * s; x++) raw[o + x] += raw[o + x - 1];
     for (let x = 0; x < s; x++) { for (let b = 0; b < 4; b++) four.setUint8(b, raw[o + b * s + x]); const h = four.getFloat32(0); if (h > -500 && h < 9000) z[y * s + x] = h; }
@@ -69,7 +77,7 @@ const block = (t, k, l, i) => keep(blocks, `${t}/${k}/${i}`, 24, async () => {
 /** Heights in meters at [latitude, longitude] points about `apart` meters from each other. NaN where there are none. */
 export async function elevations(points, apart = 30, canada = canadian) {
   if (!canada) return usgs(points, apart);
-  const Z = await (await import('./canada.js')).elevations(points, apart), gaps = Z.map((z, i) => i).filter(i => Number.isNaN(Z[i]) && points[i][0] < 50);
+  const Z = await (await import('./canada.js?v=2')).elevations(points, apart), gaps = Z.map((z, i) => i).filter(i => Number.isNaN(Z[i]) && points[i][0] < 50);
   if (gaps.length) (await usgs(gaps.map(i => points[i]), apart)).forEach((z, k) => { Z[gaps[k]] = z; });      // over the border
   return Z;
 }

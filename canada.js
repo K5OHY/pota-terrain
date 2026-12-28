@@ -1,6 +1,6 @@
 // Elevation from Canada's MRDEM-30, the bare-ground map the Canadian park scores are made from (scoring/dem.py). It is one 84 GB
 // GeoTIFF, but it is tiled and has smaller copies inside, so a spot needs only a few pieces of it.
-import {part, keep, unpack} from './usgs.js?v=2';
+import {part, piece, keep, unpack} from './usgs.js?v=3';
 
 const FILE = 'https://canelevation-dem.s3.ca-central-1.amazonaws.com/mrdem-30/mrdem-30-dtm.tif';
 const SIZE = 512, LEFT = -2500020, TOP = 4000020, CELL = 30, PAGE = 512;      // block edge, corner and step in meters, index entries fetched at a time
@@ -34,13 +34,13 @@ const open = () => levels ??= (async () => {
 
 /** Entry i of a list of whole numbers in the file. */
 const entry = async (start, i, wide) => {
-  const k = Math.floor(i / PAGE), v = new DataView(await keep(pages, `${start}/${k}`, 200, () => part(FILE, start + k * PAGE * wide, PAGE * wide)));
+  const k = Math.floor(i / PAGE), v = new DataView(await keep(pages, `${start}/${k}`, 200, () => piece(FILE, start + k * PAGE * wide, PAGE * wide)));
   return wide === 8 ? Number(v.getBigUint64(i % PAGE * 8, true)) : v.getUint32(i % PAGE * 4, true);
 };
 
 const block = (k, l, i) => keep(blocks, `${k}/${i}`, 24, async () => {
   const z = new Float32Array(SIZE * SIZE).fill(NaN), [at, bytes] = await Promise.all([entry(l.at, i, 8), entry(l.bytes, i, 4)]); if (!bytes) return z;
-  const v = new DataView(unpack(new Uint8Array(await part(FILE, at, bytes)), SIZE * SIZE * 4).buffer);
+  const v = new DataView(unpack(new Uint8Array(await piece(FILE, at, bytes)), SIZE * SIZE * 4).buffer);
   for (let j = 0; j < z.length; j++) { const h = v.getFloat32(j * 4, true); if (h > -500 && h < 9000) z[j] = h; }
   return z;
 });

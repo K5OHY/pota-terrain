@@ -48,6 +48,7 @@ jobs:
           name: map-colors
           retention-days: 1
           path: |
+            run/*/area.json
             run/*/work/bounds.pkl
             run/*/work/roads.pkl
             run/*/work/reach.pkl
