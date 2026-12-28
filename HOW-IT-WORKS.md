@@ -111,6 +111,8 @@ The quick formula reads close to average nearly everywhere: good ground looks to
 
 In very large parks the grid points are over 100 m apart, and the ground between them can score quite differently: 12% to 22% of random clicks there were more than 3 dB from the color. The page says so on those parks.
 
+Until December 28, 2026, the colors, "Best anywhere" and single-region spots in Canada came from the USGS files instead of Canada's own map, and a quarter of the single-region labels were off by more than 1.5 dB. All were done again, and 860 new labels checked.
+
 To make them: push `main` to `ground/<area>` once `results/<area>` exists. The colors land on `shade/<area>`.
 
 ## One DX region at a time
