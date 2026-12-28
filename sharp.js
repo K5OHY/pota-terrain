@@ -105,5 +105,5 @@ export function sharpen(o) {
     const u = x - a, t = y - b; let s = 0, n = 0; for (const [q, w] of [[b * nx + a, (1 - u) * (1 - t)], [b * nx + a + 1, u * (1 - t)], [(b + 1) * nx + a, (1 - u) * t], [(b + 1) * nx + a + 1, u * t]]) if (V[q] === V[q]) { s += w * V[q]; n += w; }
     return n ? s / n : null;
   };
-  return {look, at, rest() { jobs = []; waiting.forEach(p => asked.delete(p)); waiting = []; turn++; }, clear() { this.rest(); clearTimeout(timer); timer = 0; view = null; }, free() { clearTimeout(timer); for (const w of crew) w.terminate(); crew = []; jobs = []; } };
+  return {look, at, rest() { jobs = []; waiting.forEach(p => asked.delete(p)); waiting = []; turn++; clearTimeout(timer); timer = 0; }, clear() { this.rest(); view = null; }, free() { clearTimeout(timer); for (const w of crew) w.terminate(); crew = []; jobs = []; } };
 }

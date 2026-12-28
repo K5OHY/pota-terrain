@@ -7,7 +7,7 @@ import {LineSegmentsGeometry} from './lib/LineSegmentsGeometry.js';
 import {LineMaterial} from './lib/LineMaterial.js';
 import {ground, shade} from './ground.js';
 import {quick} from './quick.js?v=4';
-import {sharpen} from './sharp.js?v=1';
+import {sharpen} from './sharp.js?v=2';
 import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=10';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.
@@ -48,7 +48,7 @@ async function dots(url) {
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
- * sharp: called with {step: meters, share: 0 to 1} while finer colors are worked out for the ground in view (sharp.js); without it they stay as stored.
+ * sharp: called with {step: meters, share: 0 to 1} while finer colors are worked out for the ground in view (sharp.js); without it they stay as stored. sharper: start with them on.
  * Returns {height(k), clear(), free(), target({target, region, dots, any, aims, pins}): the same view scored toward somewhere else, land(): the land itself, for stl.js}.
  */
 export async function open(box, o) {
@@ -90,7 +90,8 @@ export async function open(box, o) {
   let trails = null, board = null;               // trails, camps and peaks (trails.js), while they are shown
   let scored = !G, roads = null, bare = null;    // scored: roads and trails are colored by score; roads: their lines; bare: the land without them
   const near = {fineMap: {value: null}, roughMap: {value: null}, fineAt: {value: new T.Vector4()}, fineSize: {value: new T.Vector2(1, 1)}, fineOn: {value: 0}};
-  const blend = () => { near.fineOn.value = colored && near.fineMap.value ? sky ? .5 : .75 : 0; };
+  let sharper = !!(o.sharp && o.sharper);        // the finer colors are switched on
+  const blend = () => { near.fineOn.value = colored && sharper && near.fineMap.value ? sky ? .5 : .75 : 0; };
   const paint = (on = colored) => {             // the park's picture, with the ground scores over it. Roads and trails are lines on the land instead (colorRoads), unless they didn't load
     colored = on; const only = !!roads, page = only && sheet.plain ? bare ??= sheet.plain() : sheet;
     blend(); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
@@ -171,7 +172,7 @@ export async function open(box, o) {
       return all ? v / all : null;
     };
     return Object.assign((la, lo) => {
-      const g = fine?.at(la, lo) ?? (G ? ground(la, lo) : null); if (g !== null) return g;
+      const g = (sharper ? fine?.at(la, lo) : null) ?? (G ? ground(la, lo) : null); if (g !== null) return g;
       const x = (lo - B0[0]) / (B0[2] - B0[0]) * X, y = (B0[3] - la) / (B0[3] - B0[1]) * Y, a = Math.floor(x / far), b = Math.floor(y / far); let best = far, v = null;
       if (near.size) for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of near.get(i + ',' + j) || []) { const m = Math.hypot(q[0] - x, q[1] - y); if (m < best) { best = m; v = q[2]; } }
       return v;
@@ -203,7 +204,7 @@ export async function open(box, o) {
 
   let fine = null, coarse = null;                // the finer colors of the ground in view (sharp.js), and the stored score of a place
   const finer = () => {                          // once the view stands still
-    if (!fine || !colored) return;
+    if (!fine || !colored || !sharper) return;
     const eye = cam.position, tops = [], dir = new T.Vector3(), hit = (x, y) => {      // where a line of sight meets the land, as fractions of the picture
       dir.set(x, y, .5).unproject(cam).sub(eye).normalize(); let t = 0, was = 0;
       for (let i = 0; i < 400 && t < far * 5; i++) {
@@ -425,7 +426,8 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; finer(); }, height, box: B,
+  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; if (on) finer(); else fine?.rest(); }, height, box: B,
     trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); trailed(); colorRoads(); redraw(); },
+    sharper: on => { sharper = on; blend(); if (on) finer(); else { fine?.rest(); o.sharp({step: 0, share: 1}); } if (scored) colorRoads(); redraw(); },
     show: on => { scored = on; paint(); tex.needsUpdate = true; trailed(); colorRoads(); redraw(); }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; fine?.free(); near.fineMap.value?.dispose(); near.roughMap.value?.dispose(); for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
 }
