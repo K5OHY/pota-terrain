@@ -43,15 +43,20 @@ def entry(aid):
 
 def index():
     """parks.json: [number, name, areas it is listed in] for every park on the page, for the search box. The area whose middle is
-    nearest the park's pin comes first, and opens when the park is picked."""
-    L = {}
+    nearest the park's pin comes first, and opens when the park is picked.
+    places.json: [number, latitude, longitude, area] for every park whose whole ground is colored (g/ and q/<area>-<park>.gz). HF Terrain
+    Lab's desktop app shows them on its map and opens them (terrain_lab/ready.py there)."""
+    L, at = {}, {}
     for a in json.load(open("areas.json")):
         for p in json.load(open(a["id"] + ".json")):
             w, e, s, n = a["edges"]
             far = max(abs(p["p"][1] - (w + e) / 2) / (e - w), abs(p["p"][0] - (s + n) / 2) / (n - s))
             L.setdefault(p["id"], [p["id"], p["n"], []])[2].append((far, a["id"]))
+            if all(os.path.exists(f"{k}/{a['id']}-{p['id']}.gz") for k in "gq"):
+                at.setdefault(p["id"], []).append((far, *p["p"], a["id"]))
     rows = [[i, n, " ".join(x[1] for x in sorted(ar))] for i, n, ar in sorted(L.values(), key=lambda v: (len(v[0]), v[0]))]
     json.dump(rows, open("parks.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    json.dump([[r[0], round(la, 4), round(lo, 4), a] for r in rows if r[0] in at for _, la, lo, a in [min(at[r[0]])]], open("places.json", "w"), separators=(",", ":"))
 
 
 def us10():
