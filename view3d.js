@@ -84,6 +84,9 @@ export async function open(box, o) {
   scene.background = new T.Color('#0e151c'); 
   const dome = new T.HemisphereLight('#dfeaf2', '#39424a', 2.1); scene.add(dome); const sun = new T.DirectionalLight('#fff1d8', 2.2); sun.position.set(60, 70, -50); scene.add(sun);
   ctl.maxPolarAngle = 1.5; ctl.minDistance = 8 * close; ctl.enableDamping = true;
+  // As in most 3D programs, holding the wheel down slides the view, like the right button. Arrow keys slide it too once the map was clicked, with Shift they turn it, and + and - zoom.
+  ctl.mouseButtons.MIDDLE = T.MOUSE.PAN; R.domElement.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+  R.domElement.tabIndex = 0; R.domElement.style.outline = 'none'; R.domElement.setAttribute('aria-label', 'The park in 3D. Arrow keys slide it, Shift with arrow keys turns it, plus and minus zoom.'); ctl.keyPanSpeed = ctl.keyRotateSpeed = 25; ctl.listenToKeyEvents(R.domElement);
 
   const c = document.createElement('canvas'); let tint = G && shade(G, o.target, o.color); c.width = PW; c.height = Math.round(PW * 460 / 720);
   let sky = null, colored = true;                // sky: the satellite photo, while that is the look
@@ -289,6 +292,7 @@ export async function open(box, o) {
     e.preventDefault(); e.stopImmediatePropagation(); if (held) return;
     const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 500 : 1); zoom = Math.max(-1.5, Math.min(1.5, zoom + Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0007)));
   }, {passive: false, capture: true});
+  R.domElement.addEventListener('keydown', e => { const d = {'+': -1, '=': -1, '-': 1, '_': 1}[e.key]; if (d && !e.ctrlKey && !e.metaKey) { e.preventDefault(); zoom = Math.max(-1.5, Math.min(1.5, zoom + d * .17)); redraw(); } });
   const press = () => { held++; }, lift = () => { held = Math.max(0, held - 1); };
   R.domElement.addEventListener('pointerdown', press); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, lift);
   // Full detail when the view stands still, fewer triangles from the first move until it is let go and has settled, and nothing drawn when nothing changed.
