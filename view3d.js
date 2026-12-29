@@ -6,8 +6,8 @@ import {LineSegments2} from './lib/LineSegments2.js';
 import {LineSegmentsGeometry} from './lib/LineSegmentsGeometry.js';
 import {LineMaterial} from './lib/LineMaterial.js';
 import {ground, shade} from './ground.js';
-import {quick} from './quick.js?v=4';
-import {sharpen} from './sharp.js?v=2';
+import {quick} from './quick.js?v=5';
+import {sharpen} from './sharp.js?v=3';
 import {heights, picture, photo, photoAbroad, setCanada, ways} from './picture.js?v=10';
 
 // Height points across and down, and the picture's width: the plain view, then the sharp one for phones and for bigger screens.

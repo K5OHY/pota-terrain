@@ -1,6 +1,6 @@
 // Works for sharp.js: builds pieces of the elevation map, and scores points on them with the terrain engine.
 import {elevations} from './usgs.js?v=3';
-import {kit} from './quick.js?v=4';
+import {kit} from './quick.js?v=5';
 
 const PER = 20, CELLS = 180, W = CELLS + 1, RAD = Math.PI / 180, M = 111195;      // pieces a degree, cells across a piece (1 arc-second), meters a degree
 const land = new Map(), aims = new Map(); let tools = null, flat = null;
