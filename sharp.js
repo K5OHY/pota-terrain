@@ -16,7 +16,7 @@ export function sharpen(o) {
   const put = (w, m, move) => { w.busy = true; w.postMessage(m, move); };
   const hire = () => {
     crew = Array.from({length: count}, () => {
-      const w = new Worker(new URL('./sharp-worker.js?v=1', import.meta.url), {type: 'module'}); w.busy = false;
+      const w = new Worker(new URL('./sharp-worker.js?v=2', import.meta.url), {type: 'module'}); w.busy = false;
       w.onerror = e => { console.error(e.message); trouble = 99; };
       w.onmessage = ({data: m}) => {
         w.busy = false;

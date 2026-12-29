@@ -88,7 +88,7 @@ async function heights(points, z) {
 
 /** The terrain engine (scoring/fast/hfta.c): power at 1 to 34 degrees over a profile of N heights in meters, STEP apart. */
 let engine = null;
-const load = () => engine ??= fetch('lib/hfta.wasm?v=2').then(r => { if (!r.ok) throw new Error('engine'); return r.arrayBuffer(); }).then(b => WebAssembly.instantiate(b)).then(({instance: {exports: e}}) => {
+const load = () => engine ??= fetch('lib/hfta.wasm?v=3').then(r => { if (!r.ok) throw new Error('engine'); return r.arrayBuffer(); }).then(b => WebAssembly.instantiate(b)).then(({instance: {exports: e}}) => {
   const put = new Float64Array(e.memory.buffer, e.input(), N), got = new Float64Array(e.memory.buffer, e.output(), 140);
   return z => { for (let i = 0; i < N; i++) put[i] = z[i] * FT; e.run(N, STEP * FT, 30, 14.2, 13, .005); return Array.from({length: 34}, (_, k) => got[4 * k + 3]); };
 }).catch(e => { engine = null; throw e; });
