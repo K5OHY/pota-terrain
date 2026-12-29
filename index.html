@@ -19,6 +19,7 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 8px;font-weight:
 #spin{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;border:0;color:var(--ink);cursor:pointer;overflow:hidden;opacity:0;transition:opacity .5s;touch-action:pan-y}#spin.on{opacity:1}#spin canvas{position:absolute;inset:0;display:block}#spin span{position:absolute;left:10px;bottom:8px;font:13px Inter,sans-serif;color:var(--mute)}
 #spin i,#spin b,#spin u{position:absolute;left:0;top:0;will-change:transform;--c:var(--amber)}#spin i{width:2px;height:100px;margin-left:-1px;background:var(--c);transform-origin:0 0}#spin u{width:9px;height:9px;margin:-5px;border-radius:50%;background:var(--c);border:1px solid #0b1219}#spin b{z-index:1;font:600 13px/24px Inter,sans-serif;background:var(--c);color:#1a1206;border-radius:6px;padding:0 8px;white-space:nowrap;box-shadow:0 1px 4px #000a}#spin .foot{--c:var(--teal)}#spin .avoid{--c:#c22f4e}#spin b.avoid{color:#fff}#spin .any{--c:#fff}#spin .sea{--c:#4f9fee}
 header p+p{margin-top:8px}header p{margin:0;color:var(--mute);max-width:76ch}.more1{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}.more1 a{padding:4px 0}@media(min-width:1000px){.w>header>p{max-width:112ch}}
+header .what{font-size:clamp(16px,1.4vw,18px);line-height:1.45;color:#c6d3dd;max-width:68ch}.top1{padding-top:14px;font-size:13px;color:var(--mute)}.top1 h2{color:var(--ink);margin:0;text-wrap:balance}.top1+.main{padding-top:12px}
 h2{font-size:21px;margin:0 0 4px;line-height:1.2}h3{font-size:15px;margin:0 0 6px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
 .f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -140,8 +141,9 @@ html:has(#v3[open]){overflow:hidden}#v3{width:100%;height:100dvh;max-width:none;
 .vs[hidden]{display:none}</style></head><body>
 <div id="k5ohy-bar" data-app="pota" style="height:40px;background:#0b1412"><a href="https://k5ohy.github.io/" style="color:#ece6d9;font:700 17px/40px system-ui;padding:0 16px">K5OHY</a></div>
 <script async src="https://k5ohy.github.io/bar.js"></script>
-<div class="w"><header><div class="hd"><h1 id="ttl">POTA Terrain</h1><div class="bs"><button class="howb" data-how aria-haspopup="dialog">How it works</button><button class="howb alt" data-how="vert" aria-haspopup="dialog">Why not verticals?</button></div></div>
-<p>Every score is the dB your signal gains or loses from the ground at that spot, compared with the same antenna over flat land. Made for <b>horizontal antennas</b>: modeled with a 20 m dipole 30 ft up, broadside to each target.</p>
+<div class="w"><header><div class="hd"><h1>Find the best spot to set up in a POTA park</h1><div class="bs"><button class="howb" data-how aria-haspopup="dialog">How it works</button><button class="howb alt" data-how="vert" aria-haspopup="dialog">Why not verticals?</button></div></div>
+<p class="what">Hills can boost your signal or block it. Every dot on the map is a park, scored for where to put your antenna and where not to.</p>
+<p>Scores are dB better or worse than flat ground, for a <b>horizontal antenna</b> (20 m dipole, 30 ft up, broadside to each target).</p>
 <nav class="more1" aria-label="More on this site"><a href="#us10">10 best and 10 worst US parks</a><a href="trail.html">Long trails like the AT and PCT</a><a id="toq" href="#q">Find any park in the world</a><a href="park.html">World map: tap any spot</a><a href="#home">Score any land at home</a></nav></header>
 <div class="bar">
 <label class="f">Area<select id="area"></select></label>
@@ -155,6 +157,7 @@ html:has(#v3[open]){overflow:hidden}#v3{width:100%;height:100dvh;max-width:none;
 <label class="f">Near (grid or lat, lon)<input id="near" placeholder="EM12kp" autocomplete="off" spellcheck="false"></label>
 <label class="f">Within<select id="rad"><option value="25">25 miles</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="150">150 miles</option><option value="200">200 miles</option></select></label>
 <p class="full" id="mem" role="status"></p></div>
+<div class="top1" id="top1" hidden><span>Top of the list right now</span><h2 id="ttl"></h2></div>
 <section class="main"><div><div id="map" role="region" aria-label="Map with a dot for each park"></div><div class="key"><em>dB over flat ground</em><span>−12</span><i></i><span>+7 or more</span><button data-how="db" aria-haspopup="dialog">What’s a dB?</button></div></div><article id="park" aria-live="polite"><div class="pb"><p class="sub">Loading the parks…</p></div></article></section>
 <section><div class="lh"><h2 id="lt">Ranking</h2><p class="sub" id="cnt"></p><p class="sub" id="tie"></p><label class="ck" id="unl" title="Listed as closed, no road mapped inside, or no mapped link to a public road"><input id="un" type="checkbox"><span></span></label></div>
 <table><thead><tr><th>#</th><th>Park</th><th class="opt">Type</th><th class="n opt" id="dh"></th><th class="n" id="h1c"></th><th class="n opt" id="h2c"></th><th class="n" id="h3c"></th></tr></thead><tbody id="list"></tbody></table><button id="more">Show all parks</button></section>
@@ -326,7 +329,7 @@ let all=P.filter(p=>p.b&&(!S.type||p.ty===S.type)&&(!at||p.di<=R));const gem=S.m
 shown=all.filter(p=>!q||(p.n+' '+p.id).toLowerCase().includes(q)||plain(p.n).includes(plain(q)));
 if(!(keep||S.mine)||!shown.some(p=>p.id===S.sel)){S.sel=shown[0]?.id||null;S.mine=!!q&&!!S.sel}
 const A=AREA[S.ar],nm=p=>p.n.replace(/ (Natural )?State (Park|Conservation Area)$/,''),wh=at?`the parks within ${R} miles`:S.type?'this list':A.where;
-$('ttl').textContent=!all.length?'POTA Terrain':gem?`${nm(all[0])} is the best hidden gem for ${TN[S.t]}: ${f(all[0].v)} dB, activated ${times(LOG[all[0].id].activations)}`:S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
+$('top1').hidden=!all.length;$('ttl').textContent=!all.length?'':gem?`${nm(all[0])} is the best hidden gem for ${TN[S.t]}: ${f(all[0].v)} dB, activated ${times(LOG[all[0].id].activations)}`:S.m==='best'?`${nm(all[0])} tops ${wh} for ${TN[S.t]}: ${f(all[0].v)} dB over flat ground`:S.m==='worst'?`${nm(all[0])} has the spot to avoid for ${TN[S.t]}: ${f(all[0].v)} dB`:`Where you set up matters most at ${nm(all[0])}: ${all[0].v.toFixed(1)} dB between best and worst`;
 $('near').setCustomValidity('');const bad=$('near').value.trim()&&!at;
 $('cnt').textContent=bad?'Type a grid square like EM12 or EM12kp, or lat, lon':`${shown.length} parks${at?` within ${R} miles`:''}, ${S.a==='drive'?'spots by car':'spots by car or on a trail'}`;
 $('tie').textContent=gem?(ranked?'Good ground that few people activate: the better third for terrain and the least activated third. A quiet park can be hard to get into, so check access first.':'Waiting for POTA\'s activation counts. If they don\'t come, POTA isn\'t answering right now.'):ranked<2?'':`Scores within 1 dB of each other are a tie${ties>1&&!q?`, so the first ${ties} parks here are ${S.m==='best'?'equally good':'about the same'}`:''}.`;
