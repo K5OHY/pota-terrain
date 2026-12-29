@@ -229,16 +229,16 @@ export async function open(box, o) {
   }; rough();
 
   const pinned = () => {
-    const pins = o.pins.map(p => ({...p}));
+    const pins = o.pins.filter(p => p.o > B[0] && p.o < B[2] && p.a > B[1] && p.a < B[3]).map(p => ({...p}));      // a salt water spot can lie off the edge of a park's close-up
     if (G) (G[o.target] || (o.any ? [o.any] : [])).forEach(([a, l, v], i) => {      // best and worst ground; where a road spot is there too, or close by and as good (as in index.html), say so on its label
-      const same = pins.find(p => (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && Math.abs(p.v - v) <= 1);
+      const same = pins.find(p => p.kind !== 'sea' && (i ? p.kind === 'avoid' : p.kind !== 'avoid') && Math.hypot((p.a - a) * 111320, (p.o - l) * 111320 * k) < 40 && Math.abs(p.v - v) <= 1);
       if (same) same.text = same.text.replace(/ (?=\S+ dB$)/, i ? ', worst anywhere ' : ', best anywhere ');
       else pins.push({a, o: l, kind: i ? 'low' : 'top', text: `${i ? 'Worst' : 'Best'} anywhere ${o.db(v)} dB`});
     });
     return pins;
   };
   let pins = pinned();
-  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', here: '#7dff9b'}, mark = p => {
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', sea: '#4f9fee', here: '#7dff9b'}, mark = p => {
     const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
     const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
     const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
@@ -380,7 +380,7 @@ export async function open(box, o) {
     const off = m => Math.hypot(m.g.position.x - hit.point.x, m.g.position.z - hit.point.z);        // inside a pin's ring means that pin
     const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
     const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
-    const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text}, n = ++turnNo;
+    const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text, kind: pin?.p.kind}, n = ++turnNo;
     spot = pin ? null : s;
     const score = then => quick(s.a, s.o).catch(e => (console.error(e), null)).then(q => { if (live && n === turnNo) then({...s, ...q, wait: false}, q); });
     if (pin) { s.wait = true; drop(null); o.click?.(s); return void score(t => o.click?.(t)); }      // its label has the score toward the target; this adds every direction
