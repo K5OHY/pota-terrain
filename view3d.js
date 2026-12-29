@@ -15,7 +15,8 @@ const PLAIN = [360, 230, 1440], PHONE = [721, 461, 2048], SHARP = [1081, 691, 28
 const COARSE = {721: 2, 1081: 3};               // while the view moves, draw only every 2nd or 3rd height point, which has to land on the last one too
 let light = false;                               // draw fewer triangles while moving: a phone always, a computer once it can't keep up
 let less = 1;                                   // goes down, once and for all, on a computer that can't keep up: the share of the screen's pixels to draw, each way
-const phone = () => Math.min(screen.width, screen.height) < 600 || navigator.deviceMemory < 4;
+let low = false;                                 // fast mode: the phones' lighter view on any screen
+const phone = () => low || Math.min(screen.width, screen.height) < 600 || navigator.deviceMemory < 4;
 
 /** Edges [W, S, E, N] of the park's picture. Older data has no `bb`, so work them out from the spots drawn on it. */
 export function edges(p) {
@@ -48,11 +49,11 @@ async function dots(url) {
  * ground: where the whole-park scores are, names: the words for the best and worst ground}
  * aims: [{deg, text, line: true to draw it across the park}], the headings to mark. keep, foot: elements their labels stay clear of and above.
  * click(s): called with {a, o, m: elevation in meters, label: the pin's text if one was clicked, wait: true until e and d, the quick scores, are ready, out: true outside the park}.
- * sharp: called with {step: meters, share: 0 to 1} while finer colors are worked out for the ground in view (sharp.js); without it they stay as stored. sharper: start with them on.
+ * sharp: called with {step: meters, share: 0 to 1} while finer colors are worked out for the ground in view (sharp.js); without it they stay as stored. sharper: start with them on. low: a lighter view, for slow computers.
  * Returns {height(k), clear(), free(), target({target, region, dots, any, aims, pins}): the same view scored toward somewhere else, land(): the land itself, for stl.js}.
  */
 export async function open(box, o) {
-  light ||= phone(); setCanada(o.canada);
+  low = !!o.low; light ||= phone(); setCanada(o.canada);
   let G = o.ground && await ground(o.ground, o.region), B0 = edges(o.park), B = G ? G.bb : B0, k = Math.cos((B[1] + B[3]) / 2 * Math.PI / 180);
   const load = ([nx, ny, width], draw) => Promise.all([heights(B, nx, ny), draw(width)]), size0 = o.lines && (phone() ? PHONE : SHARP), D0 = dots(o.dots);
   const sharp = size0 && await load(size0, n => picture(o.lines, B0, n, !!G?.own, true)).catch(e => (console.error(e), null));
@@ -255,7 +256,7 @@ export async function open(box, o) {
 
   let BW = 1, BH = 1;                             // the view's size, kept because asking the page for it in every frame is slow
   // A new size empties the canvas, so it is drawn again at once: left for the next frame, the land would blink out.
-  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); BW = a; BH = b; cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); R.render(scene, cam); }, ro = new ResizeObserver(size); ro.observe(box); size();
+  const size = () => { redraw(); const a = box.clientWidth, b = box.clientHeight; R.setPixelRatio(Math.min(low ? 1 : 2, devicePixelRatio, Math.sqrt(4e6 / Math.max(1, a * b))) * less); R.setSize(a, b); BW = a; BH = b; cam.aspect = a / b; cam.fov = a < b ? 60 : 42; cam.updateProjectionMatrix(); R.render(scene, cam); }, ro = new ResizeObserver(size); ro.observe(box); size();
   const v = new T.Vector3(); let live = true;
   
   const sides = [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].map(([t, x, z]) => {      // letters on the ground at the block's edges

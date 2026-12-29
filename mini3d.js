@@ -5,12 +5,12 @@ import {heights, setCanada} from './picture.js?v=10';
 
 const NX = 260, NY = 166, W = 100, WIDTH = 1440, TURN = 40;      // height points, width of the land in the scene, the picture's width, seconds for one turn
 
-/** Put the map into `box`. still: don't turn it. Returns {show({bb, canada, sheet: the park's picture, ground, region, target, color, pins: [{a, o, kind, text}]}), pause(on), dragged(): whether the last press turned the map}. */
-export function mini(box, still) {
+/** Put the map into `box`. still: don't turn it. slow(): called once if this computer can't keep the map turning smoothly. Returns {show({bb, canada, sheet: the park's picture, ground, region, target, color, pins: [{a, o, kind, text}]}), pause(on), dragged(): whether the last press turned the map}. */
+export function mini(box, still, slow) {
   const R = new T.WebGLRenderer({antialias: true, alpha: true}); R.setPixelRatio(Math.min(1.5, devicePixelRatio)); box.prepend(R.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 1000), sun = new T.DirectionalLight('#fff1d8', 2.9);
   scene.add(new T.HemisphereLight('#dfeaf2', '#39424a', 2.6), sun); sun.position.set(60, 70, 50);
-  let land = null, asked = 0, held = false, seen = true, last = 0, queued = 0, pins = [], over = false, grab = null, moved = false;
+  let land = null, asked = 0, held = false, seen = true, last = 0, queued = 0, pins = [], over = false, grab = null, moved = false, bad = 0; const gaps = [];
   const at = new T.Vector3();
   // Draw the map, then move the labels over it. A label that would cover another one glides up; its line stays on the spot.
   const view = ease => {
@@ -25,9 +25,14 @@ export function mini(box, still) {
   };
   const size = () => { const a = box.clientWidth, b = box.clientHeight; if (!a || !b) return; R.setSize(a, b); cam.aspect = a / b; cam.position.set(0, 74, 158).multiplyScalar(Math.max(1, 1.5 / cam.aspect)); cam.lookAt(0, 4, 0); cam.updateProjectionMatrix(); if (land) view(1); };
   new ResizeObserver(size).observe(box);
+  // Under about 18 pictures a second in two stretches of 40 in a row, so one busy moment doesn't count.
+  const pace = gap => {
+    if (gap > 1000 || bad > 1) return; if (gaps.push(gap) < 40) return;
+    bad = gaps.sort((a, b) => a - b)[20] > 55 ? bad + 1 : 0; gaps.length = 0; if (bad > 1) slow?.();
+  };
   const frame = now => {                         // about 30 pictures a second is plenty here
     queued = 0; if (!land || held || !seen || document.hidden) return;
-    if (!still) { queued = requestAnimationFrame(frame); const gap = now - last; if (gap < 30) return; if (!over && !grab) land.rotation.y += Math.min(100, gap) / 1000 * 2 * Math.PI / TURN; last = now; }
+    if (!still) { queued = requestAnimationFrame(frame); const gap = now - last; if (gap < 30) return; if (!over && !grab) land.rotation.y += Math.min(100, gap) / 1000 * 2 * Math.PI / TURN; last = now; pace(gap); }
     view(.15);
   };
   const go = () => { queued ||= requestAnimationFrame(frame); };
