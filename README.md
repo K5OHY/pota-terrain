@@ -6,7 +6,7 @@ Where to set up in a Parks on the Air park, and where not to, judged by how the 
 
 The search box finds any POTA park in the world. Parks without scores yet open on a map (`park.html`), where you tap a spot and open it in HF Terrain Lab. `python scoring/world.py` refreshes that list of parks.
 
-It covers all 50 states, Washington, DC, and all of Canada. Click a park's picture for a 3D view with the whole park colored by score. **3D print** there downloads the park as an STL file for a 3D printer, as a square block (`stl.js`, the same file as in HF Terrain Lab). **Trails and camps** adds hiking trails, camping areas, peaks and water from OpenStreetMap (`trails.js`, also the same file in both).
+It covers all 50 states, Washington, DC, and all of Canada. Click a park's picture for a 3D view with the whole park colored by score. **3D print** there downloads the park as an STL file for a 3D printer, as a square block (`stl.js`, the same file as in HF Terrain Lab). **Puzzle** cuts it into jigsaw pieces or stacking layers first (`puzzle.js`, `puzzle-cut.js` and `puzzle-worker.js`, also the same files there, with [Manifold](https://github.com/elalish/manifold), Apache-2.0, in `vendor/manifold`). **Trails and camps** adds hiking trails, camping areas, peaks and water from OpenStreetMap (`trails.js`, also the same file in both).
 
 Long trails, such as the Old Spanish Trail, have [their own map](https://k5ohy.github.io/pota-terrain/trail.html) with the best spots in each state.
 
