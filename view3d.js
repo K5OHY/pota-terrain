@@ -239,7 +239,7 @@ export async function open(box, o) {
     return pins;
   };
   let pins = pinned();
-  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', sea: '#4f9fee', here: '#7dff9b'}, mark = p => {
+  const COL = {car: '#f0a63a', foot: '#5ec8d8', avoid: '#e0385c', top: '#ffffff', low: '#ffffff', sea: '#4f9fee', here: '#7dff9b', a: '#d38cff', b: '#5ec8d8'}, mark = p => {
     const [x, y] = put(p.o, p.a), g = new T.Group(), color = COL[p.kind], y0 = at(x, y);
     const ring = new T.Mesh(new T.RingGeometry(1.1, 1.7, 40), new T.MeshBasicMaterial({color, side: T.DoubleSide, transparent: true, opacity: .9, depthTest: false})); ring.rotation.x = -Math.PI / 2;
     const pole = new T.Mesh(new T.CylinderGeometry(.13, .13, 9, 8), new T.MeshBasicMaterial({color})); pole.position.y = 4.5;
@@ -369,17 +369,24 @@ export async function open(box, o) {
     if (here) { marks.splice(marks.indexOf(here), 1); gone(here); here = null; }
     if (p) { marks.push(here = mark(p)); height(ex); } redraw();
   };
+  // The two spots being compared, q: {a, b: 'lat,lon'}: A is purple, B blue. A clicked place that is B turns its own mark blue.
+  let two = []; const compare = q => {
+    for (const m of two) { marks.splice(marks.indexOf(m), 1); gone(m); } two = [];
+    if (here) { const b = !!q?.b && q.b === `${here.p.a.toFixed(5)},${here.p.o.toFixed(5)}`; here.el.classList.toggle('b', b); here.wide = 0; here.g.children.forEach(c => c.material.color.set(b ? COL.b : COL.here)); if (b) q = {a: q.a}; }
+    for (const k of ['a', 'b']) if (q?.[k]) { const [a, l] = q[k].split(',').map(Number); if (l > B[0] && l < B[2] && a > B[1] && a < B[3]) two.push(mark({a, o: l, kind: k, text: k.toUpperCase()})); }
+    marks.push(...two); height(ex);
+  };
   R.domElement.addEventListener('pointerdown', e => { down = !e.isPrimary ? {far: true, n: (down?.n || 1) + 1} : {x: e.clientX, y: e.clientY, t: e.timeStamp, n: 1}; });
   const up = e => { const d = down; if (d && --d.n < 1) down = null; return d && !d.far && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7 && e.timeStamp - d.t < 1000; };
   R.domElement.addEventListener('pointercancel', up);
   R.domElement.addEventListener('pointerup', e => {
     if (!up(e) || e.button) return;
-    const tag = marks.find(m => { const b = m.el.getBoundingClientRect(); return m !== here && !m.el.hidden && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; });
+    const tag = marks.find(m => { if (two.includes(m)) return false; const b = m.el.getBoundingClientRect(); return m !== here && !m.el.hidden && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; });
     const c = R.domElement.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), cam);
     const hit = !tag && ray.intersectObject(ground3)[0]; if (!tag && !hit) return;
     const off = m => Math.hypot(m.g.position.x - hit.point.x, m.g.position.z - hit.point.z);        // inside a pin's ring means that pin
-    const pin = tag || marks.filter(m => m !== here && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
+    const pin = tag || marks.filter(m => m !== here && !two.includes(m) && off(m) < 1.7).sort((a, b) => off(a) - off(b))[0];
     const [x, y] = pin ? put(pin.p.o, pin.p.a) : [hit.point.x / w + .5, hit.point.z / dep + .5];
     const s = {a: pin ? pin.p.a : B[3] - y * (B[3] - B[1]), o: pin ? pin.p.o : B[0] + x * (B[2] - B[0]), m: at(x, y) / unit + lo, label: pin?.p.text, kind: pin?.p.kind}, n = ++turnNo;
     spot = pin ? null : s;
@@ -400,8 +407,8 @@ export async function open(box, o) {
     if (!spot) turnNo++; const n = ++aimed, next = {...o, ...more}, [g, d] = await Promise.all([next.ground && ground(next.ground, next.region), D || dots(next.dots)]); if (!live || n !== aimed) return false;
     if (G && !g) throw new Error(next.ground);
     o = next; G = g; D = d; tint = G && shade(G, o.target, o.color); paint(); tex.needsUpdate = true; rough(); colorRoads();
-    for (const m of marks.splice(0)) if (m !== here) gone(m);
-    pins = pinned(); marks.push(...pins.map(mark)); if (here) { marks.push(here); if (!spot?.wait) here.el.textContent = say(spot?.r ? spot : null); here.wide = 0; }
+    for (const m of marks.splice(0)) if (m !== here && !two.includes(m)) gone(m);
+    pins = pinned(); marks.push(...pins.map(mark), ...two); if (here) { marks.push(here); if (!spot?.wait) here.el.textContent = say(spot?.r ? spot : null); here.wide = 0; }
     for (const a of aims) gone(a); aims = high = arrows(); height(ex); finer(); if (spot) o.click?.(spot); return true;
   };
   roads = o.lines && await ways(o.lines, !!G?.own).catch(e => (console.error(e), null)); if (roads) {
@@ -431,7 +438,7 @@ export async function open(box, o) {
     dome.intensity = on ? 2.5 : 2.1; redraw(); return true;
   };
   const land3 = () => ({wide, deep: dep / unit, outline: sheet.outline, stretch: () => ex, heights: ([x0, y0, x1, y1], n) => heights([B[0] + x0 * (B[2] - B[0]), B[3] - y1 * (B[3] - B[1]), B[0] + x1 * (B[2] - B[0]), B[3] - y0 * (B[3] - B[1])], n, n)});
-  return {auto, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; if (on) finer(); else fine?.rest(); }, height, box: B,
+  return {auto, pair: compare, land: land3, face, bare: !sheet.lines, satellite: sharp && satellite, clear: () => { turnNo++; spot = null; drop(null); }, target, get roads() { return !!roads?.length; }, ground: G && G.n, tint: on => { redraw(); paint(on); tex.needsUpdate = true; if (on) finer(); else fine?.rest(); }, height, box: B,
     trails(m, data) { board?.free(); board = null; trails = data && {m, data}; if (data) board = m.board(box, m.signs(data, box.clientWidth < 600 ? 30 : 60)); trailed(); colorRoads(); redraw(); },
     sharper: on => { sharper = on; blend(); if (on) finer(); else { fine?.rest(); o.sharp({step: 0, share: 1}); } if (scored) colorRoads(); redraw(); },
     show: on => { scored = on; paint(); tex.needsUpdate = true; trailed(); colorRoads(); redraw(); }, speed: () => gaps, gpu: () => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'}, ${R.domElement.width} x ${R.domElement.height}, ${chip.length ? [...chip].sort((a, b) => a - b)[chip.length >> 1].toFixed(1) + ' ms to draw' : 'drawing time unknown'}${light ? ', lighter' : ''}`; }, free() { live = false; fine?.free(); near.fineMap.value?.dispose(); near.roughMap.value?.dispose(); for (const t of ['pointerup', 'pointercancel']) removeEventListener(t, lift); ro.disconnect(); ctl.dispose(); scene.traverse(q => { q.geometry?.dispose(); q.material?.map?.dispose(); q.material?.dispose(); }); R.dispose(); R.forceContextLoss(); box.replaceChildren(); }};
